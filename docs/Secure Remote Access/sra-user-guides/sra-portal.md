@@ -14,7 +14,7 @@ Use this page to sign in to the Secure Remote Access (SRA) portal and discover a
 
 The Secure Remote Access Portal is available through the main console at `http://Your-Akeyless-Gateway-URL:8000/sra/portal` or through the public SaaS console at `https://zerotrust.akeyless.io`.
 
-All Akeyless-supported [resource types](https://docs.akeyless.io/docs/sra-resource-types) can be accessed using the **SRA Portal**, [CLI](https://docs.akeyless.io/docs/cli), or the [Desktop Application](https://docs.akeyless.io/docs/sra-desktop-application).
+All Akeyless-supported [resource types](https://docs.akeyless.io/docs/sra-resource-types) can be accessed using the **SRA Portal**, [CLI](https://docs.akeyless.io/docs/cli), or the [Desktop Application](https://docs.akeyless.io/docs/sra-desktop-application-beta).
 
 **Note**: If you are managing multiple Secure Remote Access sessions concurrently, your web browser might suspend background tabs to save system resources. As a result, inactive SRA connections may unexpectedly terminate when you navigate back to them.
 

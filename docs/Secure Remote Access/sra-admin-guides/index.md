@@ -19,7 +19,7 @@ Use this page as the entry point for administration tasks after baseline SRA dep
 
 Use this path based on the immediate objective:
 
-1. Access policy, entitlement, and security controls: [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-and-policies)
+1. Access policy, entitlement, and security controls: [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-policies)
 2. Session visibility, recordings, and runtime monitoring: [Session Management](https://docs.akeyless.io/docs/sra-session-management)
 3. Runtime topology, scaling, storage planning, and troubleshooting: [Infrastructure and Capacity Planning](https://docs.akeyless.io/docs/sra-infrastructure-and-capacity-planning)
 4. Integrations and automation workflows: [Integrations and Automation](https://docs.akeyless.io/docs/sra-integrations-and-automation)

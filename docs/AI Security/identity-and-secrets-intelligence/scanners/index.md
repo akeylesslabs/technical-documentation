@@ -20,11 +20,11 @@ From the Akeyless Console, under **Products > Identity & Secrets Intelligence > 
 
 ## Scanner Types
 
-- [Akeyless Scanner​](doc:akeyless-scanner)
-- [AWS Scanner](doc:aws-scanner)
-- [Azure Scanner](doc:azure-scanner)
-- [Claude Scanner](doc:claude-scanner)
-- [GCP Scanner](doc:gcp-scanner)
-- [GitHub Scanner](doc:github-scanner)
-- [GitLab Scanner](doc:gitlab-scanner)​
-- [Kubernetes Scanner](doc:kubernetes-scanner)
+- [Akeyless Scanner​](https://docs.akeyless.io/docs/akeyless-scanner)
+- [AWS Scanner](https://docs.akeyless.io/docs/aws-scanner)
+- [Azure Scanner](https://docs.akeyless.io/docs/azure-scanner)
+- [Claude Scanner](https://docs.akeyless.io/docs/claude-scanner)
+- [GCP Scanner](https://docs.akeyless.io/docs/gcp-scanner)
+- [GitHub Scanner](https://docs.akeyless.io/docs/github-scanner)
+- [GitLab Scanner](https://docs.akeyless.io/docs/gitlab-scanner)​
+- [Kubernetes Scanner](https://docs.akeyless.io/docs/kubernetes-scanner)

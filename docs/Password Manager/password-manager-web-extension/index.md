@@ -84,4 +84,4 @@ find, fill and share credentials without leaving the page you are on.
 ## Related products
 
 - [Password Manager Web Console](https://docs.akeyless.io/docs/password-manager-web-console)
-- [Password Manager Mobile Application](https://docs.akeyless.io/docs/password-manager-mobile-application)
+- [Password Manager Mobile Application](https://docs.akeyless.io/docs/password-manager-mobile)

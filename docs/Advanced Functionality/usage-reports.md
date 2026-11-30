@@ -10,7 +10,7 @@ metadata:
 ---
 
 Akeyless Usage Reports help administrators monitor secrets, keys, and password manager activity across their organization.
-These reports track requests, actions, and usage trends for secrets and keys, password manager interactions, and billing across users, applications, and service accounts. For details on password manager reporting, see the [Password Manager Usage Report for Admins](https://docs.akeyless.io/docs/password-manager-usage-report-for-admins).
+These reports track requests, actions, and usage trends for secrets and keys, password manager interactions, and billing across users, applications, and service accounts. For details on password manager reporting, see the [Password Manager Usage Report for Admins](https://docs.akeyless.io/docs/password-manager-web-console).
 To enable organization-wide views, contact your Account Manager.
 
 ## Data scope and retention
@@ -154,7 +154,7 @@ Admins can access a dedicated report for password management activity, including
 * Number of stored passwords
 * Usage by authentication type (SAML, OIDC, LDAP, Email)
 
-See [Password Manager Usage Report for Admins](https://docs.akeyless.io/docs/password-manager-usage-report-for-admins) for details.
+See [Password Manager Usage Report for Admins](https://docs.akeyless.io/docs/password-manager-web-console) for details.
 
 ## Troubleshooting
 

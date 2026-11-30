@@ -10,7 +10,7 @@ metadata:
 next:
   description: ''
 ---
-For centralized policy guidance on entitlements, username claim mapping, redirect hardening, and session controls, see [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-and-policies).
+For centralized policy guidance on entitlements, username claim mapping, redirect hardening, and session controls, see [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-policies).
 
 ## SSH Legacy Algorithm
 

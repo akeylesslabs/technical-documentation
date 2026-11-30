@@ -19,18 +19,18 @@ Each scanner covers one or more object types, selected when the scanner is creat
 
 Every distinct MCP server URL found across the agents of the organization is also shown once, with its host, the names agents gave it, and how many agents and credentials connect to it.
 
-The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read.
+The scanner covers the whole Anthropic organization behind the [Claude Target](https://docs.akeyless.io/docs/claude-target), fanning out across every workspace the target's API key can read.
 
 ## Prerequisites
 
 - An Akeyless account with the Identity & Secrets Intelligence license.
-- A deployed and connected [Akeyless Gateway](doc:gateway-overview).
-- A Gateway with [Akeyless AI Insights](doc:akeyless-ai-insight) configured.
-- A [Claude Target](doc:claude-target) representing the Anthropic organization to scan.
-- The Claude Target configured with the API key described under [Required Anthropic Credentials](doc:claude-scanner#required-anthropic-credentials) below.
+- A deployed and connected [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
+- A Gateway with [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) configured.
+- A [Claude Target](https://docs.akeyless.io/docs/claude-target) representing the Anthropic organization to scan.
+- The Claude Target configured with the API key described under [Required Anthropic Credentials](https://docs.akeyless.io/docs/claude-scanner#required-anthropic-credentials) below.
 - Access to configure and run the scanner, granted via:
-  - `Manage ISI Scanners` or `Admin` [Gateway Permission](doc:gateway-access-permissions-reference).
-  - `Identity & Secrets Intelligence` [Administrative Rule](doc:rbac#administrative-rules) set to `Scoped` or `All`.
+  - `Manage ISI Scanners` or `Admin` [Gateway Permission](https://docs.akeyless.io/docs/gateway-access-permissions-reference).
+  - `Identity & Secrets Intelligence` [Administrative Rule](https://docs.akeyless.io/docs/rbac#administrative-rules) set to `Scoped` or `All`.
   - `List` permission on the Claude Target.
 
 ## Required Anthropic Credentials
@@ -81,6 +81,6 @@ Claude findings are evaluated against the following Identity & Secrets Intellige
 - **Shared Credential Across Agents** (High)
 - **Static/Long-Lived Credential in Use** (High)
 
-For more information, see [AI Agent Policies](doc:ai-agents-policies).
+For more information, see [AI Agent Policies](https://docs.akeyless.io/docs/ai-agents-policies).
 
-Vault credentials are also evaluated against the regular [Secret Policies](doc:secret-policies), once the scanner knows how a credential is used by an agent.
+Vault credentials are also evaluated against the regular [Secret Policies](https://docs.akeyless.io/docs/secret-policies), once the scanner knows how a credential is used by an agent.

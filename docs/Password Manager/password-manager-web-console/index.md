@@ -65,4 +65,4 @@ See [Downloads: Extension and Desktop App](https://docs.akeyless.io/docs/pwm-con
 ## Related
 
 - [Password Manager Web Extension](https://docs.akeyless.io/docs/password-manager-web-extension)
-- [Password Manager Web Console For Admins](https://docs.akeyless.io/docs/password-manager-web-console-for-admin)
+- [Password Manager Web Console For Admins](https://docs.akeyless.io/docs/password-manager-web-console)

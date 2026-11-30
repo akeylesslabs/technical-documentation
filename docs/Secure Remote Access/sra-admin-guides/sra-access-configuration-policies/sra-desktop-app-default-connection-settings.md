@@ -111,6 +111,6 @@ If desktop connections fail after a default update:
 3. Confirm issuer permissions and SRA enablement state.
 4. Review desktop client logs and compare with gateway-side session signals.
 
-For client-side setup and mapping behavior, see [Desktop Application](https://docs.akeyless.io/docs/sra-desktop-application).
+For client-side setup and mapping behavior, see [Desktop Application](https://docs.akeyless.io/docs/sra-desktop-application-beta).
 
 For runtime diagnostics and health signals, see [Cluster and Instance Health](https://docs.akeyless.io/docs/sra-cluster-and-instance-health).
