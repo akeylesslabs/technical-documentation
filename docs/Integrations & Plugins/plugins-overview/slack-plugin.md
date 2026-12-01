@@ -2,7 +2,7 @@
 title: Slack Plugin
 excerpt: ''
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   title: ''
   description: ''
@@ -10,6 +10,12 @@ metadata:
 next:
   description: ''
 ---
+<Callout icon="far fa-octagon-exclamation" theme="error">
+  ### Deprecated&#x20;
+
+  This **OTP&#x20;**&#x6F;ption is deprecated and cannot be used.&#x20;
+</Callout>
+
 A **One-time Password** (OTP), also known as a one-time PIN, is a password valid for only one login session or transaction, on a computer system or other digital device. Akeyless can be used as a **Slack** app to share **OTP** easily inside your Organization **Slack** account.
 
 ## Configuration
