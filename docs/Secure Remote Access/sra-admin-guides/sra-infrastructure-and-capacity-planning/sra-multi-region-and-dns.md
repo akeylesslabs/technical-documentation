@@ -7,24 +7,24 @@ metadata:
 ---
 This page explains how to run [Secure Remote Access (SRA)](https://docs.akeyless.io/docs/secure-remote-access) in more than one region and send users to the closest region with latency-based DNS, such as AWS Route 53 latency-based routing.
 
-## The problem
+## Sessions are regional
 
-A common first attempt is to deploy the same [Gateway](https://docs.akeyless.io/docs/gateway-overview) with SRA in several regions and put a latency-based DNS record in front of each URL: one record for the Gateway URL and one for the SRA URL. DNS resolves each URL on its own, so one user can reach the Gateway in one region and the SRA bastion in another. The session then fails, because the bastion looks for the connection in its own region's cache and does not find it.
+Each SRA deployment keeps its sessions in its own [cache](https://docs.akeyless.io/docs/gateway-caching), and SRA does not share session state between regions. Every request in a session must therefore reach the same region.
 
-SRA does not share session state between regions. Each deployment keeps its sessions in its own [cache](https://docs.akeyless.io/docs/gateway-caching). To use latency-based DNS, every request in a session must reach the same region. The configuration on this page does that.
+Plan your DNS with this in mind. If the [Gateway](https://docs.akeyless.io/docs/gateway-overview) URL and the SRA URL each have their own latency-based record, DNS resolves them separately, and one user can reach the Gateway in one region and the SRA bastion in another. The bastion then can't find the session in its region's cache, and the connection fails. The configuration on this page keeps each session in one region.
 
 ## How a session uses the cache
 
 An SRA session is set up in two steps: the first step saves the session in the cache, and the second step reads it. Both steps must reach the same deployment.
 
-**Browser sessions through the [SRA portal](https://docs.akeyless.io/docs/sra-portal)**
+**Browser sessions through the&#x20;**[SRA portal](https://docs.akeyless.io/docs/sra-portal)
 
 1. The Gateway authenticates the user and checks their [SRA permissions](https://docs.akeyless.io/docs/sra-rbac-model).
 2. The Gateway returns its **Cluster URL** to the portal, and the portal sends the session requests to that URL.
 3. The web bastion prepares the session and saves it in the cache.
 4. The browser opens the session connection. The web bastion pod that receives it reads the session from the cache. If the connection reaches a deployment that doesn't have the session, the user sees `WebSocket session <id> not found`.
 
-**CLI sessions through [Akeyless Connect](https://docs.akeyless.io/docs/sra-akeyless-connect)**
+**CLI sessions through&#x20;**[Akeyless Connect](https://docs.akeyless.io/docs/sra-akeyless-connect)
 
 1. `akeyless connect` sends a setup request to the Gateway given with `-g` (`--gateway-url`).
 2. The SSH bastion creates a one-time session user and saves it in the cache.
