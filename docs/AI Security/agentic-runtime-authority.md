@@ -19,7 +19,7 @@ Agentic Runtime Authority allows AI agents to securely communicate with protecte
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant C as Claude Desktop
+    participant C as AI Agent
     participant M as akeyless-RTA-mcp
     participant A as Akeyless API
     participant G as Akeyless Gateway
