@@ -92,7 +92,7 @@ You can find the complete list of additional parameters for this command in the 
 4. Enter the fields:
    - **Certificate Name:** The certificate name in ACM.
    - **Certificate ARN:** Optional. Relevant only when renewing or overwriting an existing certificate. If left blank, ACM provisions a new certificate resource.
-5. Select the **Gateway** through which the certificate will be provisioned.
+5. Select the **Gateway** through which the certificate will be provisioned. Choose a Gateway that has network access to the AWS Certificate Manager API, so provisioning goes through the right Gateway.
 6. Click **Save**.
 
 ## How the Certificate Is Stored in ACM

@@ -73,7 +73,7 @@ If `certificate-format` is not set to `pfx`, provisioning fails with the error: 
 4. Enter the following parameters:
 
 - **Target Name** - Choose an existing Windows Target from the drop-down list.
-- **Gateway** - Choose the Gateway that provisions the certificate.
+- **Gateway** - Choose the Gateway that provisions the certificate. The Gateway must have network access to the Windows server over WinRM, so provisioning goes through the right Gateway.
 - **Certificate Remote Path** - The path, or Windows certificate store path, where the certificate is provisioned.
 - **Certificate Format** - The file format the certificate is provisioned in: **PEM** (default), **PFX**, or **JKS**. JKS requires a file path, not a certificate store path.
 - **Keystore Password** - Required when **Certificate Format** is **JKS**. The password that protects the keystore.
