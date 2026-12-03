@@ -68,7 +68,7 @@ Apply:
 kubectl apply -f akl_gw_token_reviewer.yaml
 ```
 
-### Bearer Token Extraction for Kubernetes Server V1.23 or Lower
+#### Bearer Token Extraction for Kubernetes Server V1.23 or Lower
 
 1. Extract the `gateway-token-reviewer` ServiceAccount secret name:
 
