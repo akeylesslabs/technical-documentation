@@ -62,7 +62,7 @@ You can find the complete list of parameters for `assoc-target-item` in the [CLI
 4. Enter the following parameters:
 
 - **Target Name** - Choose an existing SSH Target from the drop-down list.
-- **Gateway** - Choose the Gateway that provisions the certificate.
+- **Gateway** - Choose the Gateway that provisions the certificate. The Gateway must have network access to the SSH server, so provisioning goes through the right Gateway.
 - **Certificate Remote Path** - The path where the certificate is provisioned.
 - **Certificate Format** - The file format the certificate is provisioned in: **PEM** (default), **PFX**, or **JKS**.
 - **Keystore Password** - Required when **Certificate Format** is **JKS**. The password that protects the keystore.

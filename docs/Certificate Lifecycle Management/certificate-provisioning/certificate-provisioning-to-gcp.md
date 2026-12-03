@@ -61,7 +61,7 @@ You can find the complete list of additional parameters for this command in the 
 4. Enter the fields:
    - **Certificate Name:** The certificate name in GCP.
    - **Location Scope:** `global`, or a specific region (for example, `us-central1`).
-5. Select the **Gateway** through which the certificate will be provisioned.
+5. Select the **Gateway** through which the certificate will be provisioned. Choose a Gateway that has network access to the GCP Certificate Manager API, so provisioning goes through the right Gateway.
 6. Click **Save**.
 
 ## How the Certificate Is Stored in GCP Certificate Manager

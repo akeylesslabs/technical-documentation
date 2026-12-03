@@ -54,7 +54,7 @@ You can find the complete list of parameters for `assoc-target-item` in the [CLI
 4. Enter the following parameters:
 
 - **Target Name** - Choose an existing F5 Target from the drop-down list.
-- **Gateway** - Choose the Gateway that provisions the certificate.
+- **Gateway** - Choose the Gateway that provisions the certificate. The Gateway must have network access to the F5 BIG-IP management API, so provisioning goes through the right Gateway.
 - **Certificate Remote Path** - The certificate object, in the `/<partition>/<name>` format.
 - **Private Key Remote Path** - The private key object, in the same format.
 - **Certificate Chain Path** - The chain object, in the same format.

@@ -55,7 +55,7 @@ You can find the complete list of additional parameters for this command in the 
 4. Enter the fields:
    - **Certificate Name:** The certificate name in Azure Key Vault.
    - **Key Vault Name:** The Azure Key Vault where the certificate object will be stored.
-5. Select the **Gateway** through which the certificate will be provisioned.
+5. Select the **Gateway** through which the certificate will be provisioned. Choose a Gateway that has network access to the Azure Key Vault API, so provisioning goes through the right Gateway.
 6. Click **Save**.
 
 ## How the Certificate Is Stored in Azure Key Vault
