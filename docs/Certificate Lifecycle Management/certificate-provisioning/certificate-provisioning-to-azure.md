@@ -34,7 +34,7 @@ akeyless assoc-target-item \
 --target-name <Azure Target name> \
 --gateway-url 'https://<Your-Akeyless-GW-URL>:8000' \
 --certificate-name <Certificate name in Key Vault> \
---key-vault-name <Key Vault name>
+--key-vault <Key Vault name>
 ```
 
 Where:
@@ -43,7 +43,7 @@ Where:
 - `target-name`: The Azure Target item name to provision the certificate with.
 - `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
 - `certificate-name`: The name of the certificate in Azure Key Vault.
-- `key-vault-name`: The name of the Azure Key Vault where the certificate will be stored.
+- `key-vault`: The name of the Azure Key Vault where the certificate will be stored.
 
 You can find the complete list of additional parameters for this command in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference) section.
 
