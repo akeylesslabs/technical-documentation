@@ -58,6 +58,8 @@ cd .akeyless/profiles/
 
 The CLI also stores default-profile settings in `.akeyless/settings`.
 
+The CLI also stores CLI-wide settings in `.akeyless/settings.` These apply to every profile: the default profile and Gateway routing (`force_gateway_routing, gateway_url`). For Gateway routing, see [Route all CLI traffic through the Gateway](https://docs.akeyless.io/docs/cli#route-all-cli-traffic-through-the-gateway).
+
 ### Use a profile on a command
 
 After creating an additional profile, add the `--profile` flag with the profile name to any `akeyless` command:
@@ -141,11 +143,17 @@ For example:
   legacy_signing_alg = 'true|false'
 ```
 
+<Callout icon="far fa-circle-info" theme="info">
+  ### Note
+
+  `force_gateway_routing` is not a profile setting. It's stored in `.akeyless/settings` and applies to every profile. See [Route all CLI traffic through the Gateway](https://docs.akeyless.io/docs/cli#route-all-cli-traffic-through-the-gateway).
+</Callout>
+
 With these defaults in place, the CLI can reuse them automatically. For example, `default_location_prefix = 'non-production'` lets a command such as `akeyless get-secret-value --name app/db-password` inherit the common prefix instead of requiring the full item path each time. If a command already uses a full path that starts with the same prefix, the CLI does not prepend it again.
 
 Where:
 
-* `gateway_url`: Default Akeyless Gateway URL for commands that support the `--gateway-url` flag. Use port `8000` for Gateway Configuration Manager workflows. For setup details and usage patterns, see [Working with the Gateway](https://docs.akeyless.io/docs/cli#working-with-the-gateway). For general CLI API calls through a non-public Gateway, use `AKEYLESS_GATEWAY_URL` instead.
+* `gateway_url`: Default Akeyless Gateway URL for commands that support the `--gateway-url` flag. Use port `8000` for Gateway Configuration Manager workflows. For setup details and usage patterns, see [Working with the Gateway](https://docs.akeyless.io/docs/cli#working-with-the-gateway). To route all CLI calls through a Gateway, use `--force-gateway-routing` or `AKEYLESS_GATEWAY_URL`.
 * `default_location_prefix`: Global default prefix for the `name` flag. This is useful when multiple commands operate under the same path prefix, such as `non-production`, `prod/team-a`, or another shared folder structure.
 * `cert_issuer_name`: Default [SSH certificate issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) name used by the [get-ssh-certificate CLI reference](https://docs.akeyless.io/docs/cli-reference-certificates#get-ssh-certificate).
 * `cert_username`: Default username used by the [get-ssh-certificate CLI reference](https://docs.akeyless.io/docs/cli-reference-certificates#get-ssh-certificate) when issuing the SSH certificate.
