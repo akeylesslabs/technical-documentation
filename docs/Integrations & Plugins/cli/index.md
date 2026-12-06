@@ -258,6 +258,18 @@ For this scenario, the profile field `gateway_url` is not used for general CLI A
 
 If your Gateway uses a self-signed certificate that is not trusted by your machine, set the environment variable `AKEYLESS_TRUSTED_TLS_CERTIFICATE_FILE` with the location of your `PEM` file.
 
+### Route all CLI traffic through the Gateway
+
+Starting with CLI version `1.154.0`, you can make the Gateway the CLI's permanent route, so you don't have to set `AKEYLESS_GATEWAY_URL` in every session:
+
+```shell
+akeyless configure --access-id <Access-ID> --access-key <Access-Key> --gateway-url 'https://<Gateway-URL>:8000' --force-gateway-routing
+```
+
+* Use the Gateway Configuration Manager URL on port 8000.&#x20;
+* The setting is saved in `~/.akeyless/settings` and applies to **all profiles**, not only the one being configured.
+* If `AKEYLESS_GATEWAY_URL` is set, it takes precedence over this setting.
+
 ## Working With Zero-Knowledge Encryption
 
 You can work with items that are protected by [Zero-Knowledge Encryption](https://docs.akeyless.io/docs/zero-knowledge) with the CLI without specifying the Gateway, as Akeyless will automatically detect it based on the **Customer Fragment ID**.
