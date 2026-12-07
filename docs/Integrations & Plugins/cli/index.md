@@ -132,6 +132,12 @@ curl -o akeyless.exe https://<gateway_url>:8000/api/v1/Akeyless_Artifacts/Window
 
 Replace `<gateway_url>` with your Gateway's hostname or IP address. `8000` is the Gateway's default port.
 
+<Callout icon="📘" theme="info">
+  ### Note
+
+  The Gateway doesn't serve a **Linux ARM64** binary. On Linux ARM64 hosts, download the CLI from the public S3 endpoint instead (the **Linux ARM** tab at the top of this section) or install it with a package manager.
+</Callout>
+
 ## Configuration
 
 Running the CLI for the first time prompts for basic setup.
