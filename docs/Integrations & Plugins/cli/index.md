@@ -106,6 +106,32 @@ dnf clean all && dnf makecache && dnf install -y akeyless
 
 To download the latest version of the CLI, ensure that the `https://akeyless-cli.s3.*` endpoint is trusted.
 
+### Download from an Akeyless Gateway
+
+If you have an Akeyless Gateway deployed, you can also download the CLI binary directly from it, instead of from the public S3 endpoint. The path varies depending on your OS:
+
+```shell Linux
+curl -o akeyless https://<gateway_url>:8000/api/v1/Akeyless_Artifacts/Linux/CLI/akeyless
+chmod +x akeyless
+./akeyless
+```
+```shell macOS Intel
+curl -o akeyless https://<gateway_url>:8000/api/v1/Akeyless_Artifacts/MacOS/CLI/akeyless
+chmod +x akeyless
+./akeyless
+```
+```shell macOS Apple Silicon
+curl -o akeyless https://<gateway_url>:8000/api/v1/Akeyless_Artifacts/MacOS/CLI/akeyless-arm
+chmod +x akeyless
+./akeyless
+```
+```powershell Windows
+curl -o akeyless.exe https://<gateway_url>:8000/api/v1/Akeyless_Artifacts/Windows/CLI/akeyless.exe
+.\akeyless.exe
+```
+
+Replace `<gateway_url>` with your Gateway's hostname or IP address. `8000` is the Gateway's default port.
+
 ## Configuration
 
 Running the CLI for the first time prompts for basic setup.
