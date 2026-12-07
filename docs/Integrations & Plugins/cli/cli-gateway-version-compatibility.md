@@ -10,34 +10,71 @@ metadata:
 next:
   description: ''
 ---
-Most [Akeyless CLI](https://docs.akeyless.io/docs/cli) commands work against any currently supported [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview) version, since the CLI calls the same API whether it reaches the Akeyless SaaS directly or through a Gateway. There is no single blanket version pairing that the CLI or Gateway enforces.
+The [Akeyless CLI](https://docs.akeyless.io/docs/cli) and the [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview) don't check each other's version, and no fixed list of supported CLI and Gateway pairs exists. The CLI calls the same API whether it reaches Akeyless SaaS directly or goes through a Gateway, so compatibility is decided feature by feature, not by CLI and Gateway version pairs.
 
-Some CLI flags and Gateway features, however, depend on a minimum CLI or Gateway version. If you use one of these features against an older CLI or Gateway, the command or flag isn't recognized or the operation fails. Before upgrading or pinning a CLI or Gateway version, check the requirements below against the features you rely on.
+Version requirements depend on the feature:
 
-## Known minimum version requirements
+* **Gateway features**: Akeyless checks the version of your Gateway for the features listed in [Gateway Version Requirements](#gateway-version-requirements). An older Gateway can cause the request to be rejected, return a warning, or silently skip the feature.
+* **CLI commands and flags**: each new command or flag needs the CLI version it was released in. An older CLI doesn't recognize it. To see when a command or flag was added, check the CLI changelog. Keep the CLI current with `akeyless update`.
 
-| Feature | Minimum version | Notes |
-| --- | --- | --- |
-| [Route all CLI traffic through the Gateway](https://docs.akeyless.io/docs/cli#route-all-cli-traffic-through-the-gateway) (`--force-gateway-routing`) | CLI `1.154.0` | Persists Gateway routing in `.akeyless/settings` for all profiles. |
-| [Set or view the default CLI profile](https://docs.akeyless.io/docs/cli-profiles#manage-the-default-profile) (`set-default-profile`, `get-default-profile`) | CLI `1.142.0` | |
-| [AI Security MCP integrations](https://docs.akeyless.io/docs/mcp) | CLI `1.130.0` | Required for MCP server command support. |
-| [JKS certificate provisioning](https://docs.akeyless.io/docs/certificate-provisioning-to-ssh) (`--certificate-format jks`) | Gateway `5.8.0` | Also applies to JKS provisioning for Azure Key Vault targets. |
-| [PFX certificate provisioning for Azure Key Vault targets](https://docs.akeyless.io/docs/cli-reference-encryption-keys#assoc-target-item) (`--certificate-format pfx`) | Gateway `5.8.0` | |
-| [IIS certificate binding](https://docs.akeyless.io/docs/cli-reference-encryption-keys#assoc-target-item) (`--iis-*` flags) | Gateway `5.8.0` | Requires `--certificate-format pfx`; relevant to Windows targets over WinRM and their linked targets. |
-| `AND`/`OR` operators in [Access Role and group sub-claims](https://docs.akeyless.io/docs/sub-claims) | Gateway `4.19.0` | |
+## Gateway Version Requirements
+
+Akeyless checks the Gateway version for the following features. This is the complete list of features with a minimum Gateway version.
+
+| Feature                                                                                                                                                       | Minimum Gateway version | With an older Gateway                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Changing Gateway permissions, other than the Admin permission                                                                                                 | `3.32.0`                | The request is rejected.                                                                                                                        |
+| Secure Remote Access (SRA) rules in Access Roles                                                                                                              | `3.46.0`                | The rules are **silently left out** of the role when the Gateway reads it. Users get no SRA access through that Gateway, and no error is shown. |
+| `AND`/`OR` operators in [Access Role and group sub-claims](https://docs.akeyless.io/docs/sub-claims)                                                          | `4.19.0`                | A warning asks you to upgrade your Gateways. The configuration is saved.                                                                        |
+| Runtime Authority rules in Access Roles                                                                                                                       | `4.23.0`                | The rules are **silently left out** of the role when the Gateway reads it. No error is shown.                                                   |
+| [PFX certificate provisioning to remote hosts](https://docs.akeyless.io/docs/cli-reference-encryption-keys#assoc-target-item) (`--certificate-format pfx`)    | `5.5.0`                 | The request is rejected. Older Gateways would write the certificate in PEM format.                                                              |
+| [JKS certificate provisioning](https://docs.akeyless.io/docs/certificate-provisioning-to-ssh) (`--certificate-format jks`)                                    | `5.8.0`                 | The request is rejected. Older Gateways would write the certificate in PEM format.                                                              |
+| [PFX certificate provisioning to Azure Key Vault](https://docs.akeyless.io/docs/cli-reference-encryption-keys#assoc-target-item) (`--certificate-format pfx`) | `5.8.0`                 | The request is rejected.                                                                                                                        |
+| [IIS certificate binding](https://docs.akeyless.io/docs/cli-reference-encryption-keys#assoc-target-item) (`--iis-*` flags)                                    | `5.8.0`                 | The request is rejected. Older Gateways import the PFX certificate but don't bind it to the IIS website. Requires `--certificate-format pfx`.   |
 
 <Callout icon="📘" theme="info">
   ### Note
 
-  This list reflects version gates that Akeyless has documented or confirmed in the product source. It isn't a complete, continuously updated matrix of every CLI and Gateway version combination. If a command or flag you rely on isn't listed here, check its entry in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference) or [Gateway Overview](https://docs.akeyless.io/docs/gateway-overview) for a version requirement, or contact Akeyless support.
+  Upgrade every instance in a Gateway cluster. If any instance is older than the minimum version, the feature behaves as described for an older Gateway.
 </Callout>
 
-## Deprecated functionality
+## Deprecated Functionality
 
-Akeyless tracks functionality that is deprecated alongside a major Gateway version, including the Gateway version in which the change takes effect, on the [Breaking Changes](https://docs.akeyless.io/docs/gateway-v500) pages. Review the relevant breaking-changes page before upgrading to a new major Gateway version.
+Deprecated commands and flags still work. Replace them in your scripts and automation before you upgrade, so they aren't affected when they're removed.
 
-## Recommendations
+### CLI Commands and API Actions
 
-* Keep the CLI and Gateway up to date to avoid missing features or fixes tied to a minimum version.
-* Before upgrading the Gateway or CLI in an environment with automation or scripts, check the [Breaking Changes](https://docs.akeyless.io/docs/gateway-v500) pages for the versions you're moving across.
-* When a command or flag fails unexpectedly after an upgrade, confirm the CLI and Gateway versions in use and compare them against the requirements above.
+| Deprecated                                                                                                                          | Use instead                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `get-target`                                                                                                                        | `target get`                                                   |
+| `delete-target`                                                                                                                     | `target delete`                                                |
+| `update-target-details`, and its aliases `update-web-target-details`, `update-ldap-target-details`, and `update-ssh-target-details` | `target update <target-type>`, for example `target update ssh` |
+| `rotate-token`                                                                                                                      | `uid-rotate-token`                                             |
+
+The API actions for these commands are deprecated in the same way.
+
+### CLI Flags
+
+| Command                                                                                      | Deprecated flag                       | Use instead                              |
+| -------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------- |
+| Item create and update commands                                                              | `--metadata` (`-m`), `--new-metadata` | `--description` (CLI `1.62.0` and later) |
+| Item create and update commands                                                              | `--comment`, `--new-comment`          | `--description` (CLI `1.63.0` and later) |
+| `update-secret-val`, `update-rotated-secret`, `gateway-update-item`, `update-target-details` | `--new-version`                       | `--keep-prev-version`                    |
+| `update-ssh-target`                                                                          | `--update-version`                    | `--keep-prev-version`                    |
+| `gateway-create-rotated-secret`, `update-rotated-secret`                                     | `--ssh-username`                      | `--rotated-username`                     |
+| `gateway-create-rotated-secret`, `update-rotated-secret`                                     | `--ssh-password`                      | `--rotated-password`                     |
+| `gateway-create-rotated-secret`                                                              | `--rotator-creds-type`                | `--authentication-credentials`           |
+| `create-auth-method-azure-ad`                                                                | `--audience`                          | None. Remove the flag.                   |
+| `decrypt-file`                                                                               | `--cyphertext-header`                 | None. Remove the flag.                   |
+
+### Gateway
+
+Functionality deprecated in a major Gateway version, and the version where the change takes effect, is listed on the Breaking Changes page for that version. For example, Gateway `5.0.0` removes the built-in telemetry and internal log forwarding. See [Gateway v5.0.0](https://docs.akeyless.io/docs/gateway-v500).
+
+## Before You Upgrade
+
+1. Check your versions. For the CLI, run `akeyless --version`. For the Gateway, open **Gateways** in the Akeyless Console.
+2. If you use a feature in [Gateway Version Requirements](#gateway-version-requirements), upgrade every Gateway instance to at least that version. Check the SRA and Runtime Authority rows first, because an older Gateway causes no error for those.
+3. Search your scripts and pipelines for the commands and flags in [Deprecated Functionality](#deprecated-functionality), and replace them.
+4. Before a major Gateway upgrade, read the Breaking Changes page for the versions you're moving across.
+5. Upgrade a non-production environment first, and run your automation against it.
