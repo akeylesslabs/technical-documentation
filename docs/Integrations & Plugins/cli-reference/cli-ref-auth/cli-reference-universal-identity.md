@@ -142,6 +142,17 @@ akeyless uid-auto-rotate uninstall
 
 `-i, --token-file-path`: Optional. Path to the rotated UID token file. If omitted, Akeyless uses `~/.akeyless/uid_rotator/uid-token` on Unix-like systems or `PROGRAMDATA\akeyless\uid_rotator\uid-token` on Windows.
 
+### Troubleshooting Auto-Rotation
+
+Run `akeyless uid-auto-rotate status` to check whether automatic rotation is configured and running for the token file in use. If `init`, `rotate`, or `status` fails, the command prints an error describing the cause. Common causes include:
+
+- The Gateway configured with `--gateway-api-url` (or `AKEYLESS_GATEWAY_URL`) is unreachable.
+- The token file at `--token-file-path` (or the default location) can't be read or written, for example due to file permissions.
+- The scheduler for the selected `--scheduling-mode` (`cron`, `systemd`, or `windows-task`) could not be installed or is not running.
+- `--rotation-interval` was set to a value other than `1`, `15`, `60`, `240`, or `1440`.
+
+Review the command's error output against these causes before escalating to Akeyless Support.
+
 ## `uid-create-child-token`
 
 Create a new child token using Akeyless Universal Identity
