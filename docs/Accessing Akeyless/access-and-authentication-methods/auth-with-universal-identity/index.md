@@ -106,6 +106,21 @@ akeyless uid-auto-rotate init --uid-token u-XXXXXXXX
 
 For command details and available flags, see [CLI Reference - Universal Identity: uid-auto-rotate](https://docs.akeyless.io/docs/cli-reference-universal-identity#uid-auto-rotate).
 
+#### Troubleshooting Auto-Rotation
+
+Run `akeyless uid-auto-rotate status` to see the token file in use and whether a rotation schedule is installed (`[active]` / `[inactive]`).
+
+Scheduled rotations run in the background, so their errors are written to a log file next to the token file: `<token-file-path>.log` (by default `~/.akeyless/uid_rotator/uid-token.log`, or `%PROGRAMDATA%\akeyless\uid_rotator\uid-token.log` on Windows). Monitor this file for `level=WARN` and `level=ERROR` entries.
+
+Common causes of failure:
+
+- **Authentication error (not retrying)**: the UID token expired, was revoked, or rotation is denied for it. Make sure the rotation interval is shorter than the token TTL, then re-run `init` with a valid token.
+- **Rotation failed after 2 retries**: the Gateway set with `--gateway-api-url` (or `AKEYLESS_GATEWAY_URL`) is unreachable. If neither is set, Akeyless SaaS is unreachable.
+- **Token file not found, empty, or not writable**: check the path given with `--token-file-path` (or the default location) and its file permissions.
+- **Scheduler is not available** (on `init`): the selected `--scheduling-mode` (`cron`, `systemd`, or `windows-task`) isn't installed or running. `--cron-mode system` requires root.
+- **Invalid rotation interval**: `--rotation-interval` must be `1`, `15`, `60`, `240`, or `1440`.
+- **Legacy entry detected**: run `akeyless uid-auto-rotate uninstall`, then re-run `init`.
+
 If custom automation is required, use `uid-rotate-token` in your own script.
 
 If you wish to write your own script, here are some useful parts you might want to include:
