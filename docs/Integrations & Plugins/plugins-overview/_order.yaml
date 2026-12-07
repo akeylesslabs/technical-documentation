@@ -28,3 +28,4 @@
 - teamcity-akeyless-plugin
 - terraform-provider
 - venafi-integration
+- copy-of-gitlab-secrets-plugin
