@@ -33,7 +33,7 @@ service is not reachable from the client.
 
 ### Prerequisites
 
-- An Akeyless Gateway reachable from  the client over **HTTPS** at its Configuration Manager address (default port `8000`) See [TLS Settings](https://docs.akeyless.io/docs/gateway-tls-settings) for enabling HTTPS on the Gateway. Also [Cluster Cache](/docs/cluster-cache-ha) enabled.
+- An Akeyless Gateway reachable from  the client over **HTTPS** at its Configuration Manager address (default port `8000`) See [TLS Settings](https://docs.akeyless.io/docs/gateway-tls-settings) for enabling HTTPS on the Gateway. Also [Cluster Cache](https://docs.akeyless.io/docs/cluster-cache-ha) enabled.
 - **Admin** permission on the target Gateway. Enabling or changing the Gateway binding on an<br />Authentication Method modifies the Gateway configuration, so it requires the Admin capability in<br />the Gateway's access permissions. See[ Gateway Access Permissions Reference](https://docs.akeyless.io/docs/gateway-access-permissions-reference) and [Authentication and Access](https://docs.akeyless.io/docs/gateway-authentication-and-access).
 - The Gateway's own Authentication Method has **read** permission on the SAML Authentication Method being configured, so the Gateway can retrieve its configuration to validate sign-ins on its behalf. See [Access Roles](https://docs.akeyless.io/docs/rbac) for permission setup.
 - Administrative access to the IdP application, so its SAML endpoints can be repointed to the Gateway.
