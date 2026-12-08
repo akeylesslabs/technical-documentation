@@ -69,11 +69,10 @@ akeyless set-role-rule \
 akeyless assoc-role-am \
 --role-name /GitLab/CI-Role \
 --am-name /GitLab/JWT \
---sub-claims project_id=42 \
---sub-claims ref=main \
---sub-claims ref_type=branch \
---sub-claims ref_protected=true
+--sub-claims project_id=42
 ```
+
+To restrict access further, for example to jobs on a protected `main` branch only, add more Sub-Claims such as `ref=main`, `ref_type=branch`, and `ref_protected=true`.
 
 **Console:** Create the role under **Access Roles**, add a rule granting **Read** on the relevant path(s), then associate it with the `/GitLab/JWT` Auth Method and add the Sub-Claims.
 
