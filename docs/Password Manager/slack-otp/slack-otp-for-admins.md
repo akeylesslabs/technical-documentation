@@ -94,7 +94,7 @@ Akeyless OTP is installed from the link above. Sharing a password does not open 
 - Passwords people send, and notices when a password is viewed, arrive in that person’s **Akeyless OTP** messages.
 - Point the team at [Use Akeyless OTP](slack-otp-for-users). Senders need the company Akeyless sign-in. Recipients only need Slack.
 
-![Akeyless OTP in the Slack sidebar, and the /akeyless commands in a DM](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-1.jpg)
+![Akeyless OTP in the Slack sidebar, and the /akeyless commands in a DM](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-1.jpg?v=20261208)
 
 ## Set a one-click company sign-in
 
