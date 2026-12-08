@@ -10,11 +10,11 @@ metadata:
 next:
   description: ''
 ---
-Akeyless integrates with GitLab CI/CD pipelines by way of GitLab's native HashiCorp Vault integration, using the Akeyless HashiCorp Vault Proxy (HVP) as the Vault server. GitLab authenticates to HVP and reads secrets from it using the same `vault` configuration it would use against a real HashiCorp Vault server, while HVP transparently exchanges GitLab's token for an Akeyless token and fetches the secret from Akeyless.
+Akeyless integrates with GitLab CI/CD pipelines through GitLab's native Vault Integration, using Akeyless [HVP](https://docs.akeyless.io/docs/hashicorp-vault-proxy) as the backend server. GitLab authenticates to HVP and reads secrets from it using its standard `vault` configuration, with no changes to its built-in Vault Integration, while HVP transparently exchanges GitLab's token for an Akeyless token and fetches the secret from Akeyless.
 
 ## Prerequisites
 
-* A GitLab tier that includes the Vault integration. GitLab lists this as available on Premium and Ultimate; check GitLab's documentation to confirm this applies to your plan.
+* A GitLab tier that includes the Vault Integration. GitLab lists this as available on Premium and Ultimate; check GitLab's documentation to confirm this applies to your plan.
 * The `id_tokens` keyword in your `.gitlab-ci.yml`.
 * An Akeyless account.
 
@@ -48,7 +48,7 @@ akeyless auth-method create oauth2 \
 
 ### 2. Create an Access Role and Associate Sub-Claims
 
-Create an [Access Role](https://docs.akeyless.io/docs/rbac) with `read` permission on the secret(s) the pipeline needs, and associate it with the Auth Method using [Sub-Claims](https://docs.akeyless.io/docs/sub-claims) to restrict which GitLab jobs can authenticate. Sub-Claims are the Akeyless equivalent of Vault's `bound_claims`. Use the claims GitLab includes in its ID token payload, such as `project_id` or `namespace_id`, `ref`, `ref_type`, and `ref_protected`.
+Create an [Access Role](https://docs.akeyless.io/docs/rbac) with `read` permission on the secret(s) the pipeline needs, and associate it with the Auth Method using [Sub-Claims](https://docs.akeyless.io/docs/sub-claims) to restrict which GitLab jobs can authenticate. Use the claims GitLab includes in its ID token payload, such as `project_id` or `namespace_id`, `ref`, `ref_type`, and `ref_protected`.
 
 <Callout icon="⚠️" theme="warn">
   ### **Warning:**
@@ -94,7 +94,7 @@ akeyless create-secret \
 
 ## Set CI/CD Variables
 
-In your GitLab project, go to **Settings > CI/CD > Variables** and add:
+In your GitLab project, go to **Settings > CI/CD > Variables** and add the following variables, which GitLab's Vault Integration uses:
 
 | Variable           | Required | Description                                                                                                            |
 | :----------------- | :------- | :--------------------------------------------------------------------------------------------------------------------- |
@@ -103,15 +103,15 @@ In your GitLab project, go to **Settings > CI/CD > Variables** and add:
 | `VAULT_AUTH_PATH`  | No       | The auth mount path. HVP only serves logins at `jwt`, which is also GitLab's default, so you can leave this unset.     |
 
 <Callout icon="ℹ️" theme="info">
-  ### **No Vault Namespaces:**
+  ### **No Namespaces:**
 
-  Don't set `VAULT_NAMESPACE`. HVP does not implement Vault namespaces.
+  Don't set `VAULT_NAMESPACE`. HVP does not support namespaces.
 </Callout>
 
 <Callout icon="⚠️" theme="warn">
   ### **VAULT_AUTH_ROLE is required:**
 
-  In Vault, a role is optional at login. Against HVP it is required. HVP uses it as the Access ID of the Akeyless Auth Method to authenticate against, and rejects the login if it's missing.
+  GitLab's Vault Integration treats the role as optional, but HVP requires it. HVP uses it as the Access ID of the Akeyless Auth Method to authenticate against, and rejects the login if it's missing.
 </Callout>
 
 ## Use Secrets in a CI/CD Job
