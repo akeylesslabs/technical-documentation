@@ -37,7 +37,7 @@ To send it only to specific people, name them at the end. This works in any conv
 
 Named people receive the link from the **Akeyless OTP** app, under **Apps** in their sidebar.
 
-![Typing /akeyless in a DM. Slack lists each Akeyless OTP command on its own row.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-1.jpg)
+![Typing /akeyless in a DM. Slack lists each Akeyless OTP command on its own row.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-1.jpg?v=20261208)
 
 ### Sign in the first time
 
@@ -49,7 +49,7 @@ Your Akeyless email must be the same as your Slack email. You stay signed in for
 
 If sign-in takes too long to post the link, Slack opens the share form with the password already filled in. Choose the people and click **Encrypt & share**.
 
-![The sign-in window. The password is held encrypted for 20 minutes while you sign in with Akeyless.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-3.jpg)
+![The sign-in window. The password is held encrypted for 20 minutes while you sign in with Akeyless.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-3.jpg?v=20261208)
 
 ## Add a note or a shorter expiry
 
@@ -70,7 +70,7 @@ Click **Encrypt & share**.
 
 A password sent with `/akeyless` and the password on the same line lasts 24 hours if nobody opens it.
 
-![The share form: people, password, note, and how long an unopened link lasts.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-4.jpg)
+![The share form: people, password, note, and how long an unopened link lasts.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-4.jpg?v=20261208)
 
 ### Where the messages go
 
@@ -82,7 +82,7 @@ A password sent with `/akeyless` and the password on the same line lasts 24 hour
 
 The link itself stays in the recipient’s **Akeyless OTP** messages. Type the password only in `/akeyless` or in the form, never in the normal message box.
 
-![The recipient’s Akeyless OTP messages: Open password link, then a notice that the password was viewed and deleted.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-2.jpg)
+![The recipient gets Open password link. After they open it, you get a message that they viewed it and it was deleted.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-2.jpg?v=20261208)
 
 ## Open a password someone sent you
 
@@ -96,7 +96,7 @@ The password is deleted from storage the moment you reveal it. The sender is tol
 
 A link posted in a chat with `/akeyless` and no names opens for the first person in the workspace who reveals it, other than the sender. A link sent with `@someone` opens only for that person. Forwarding either link does not let someone else read the password.
 
-![The reveal page. The password is shown once, then the page clears it.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-5.jpg)
+![The reveal page. The password is shown once, then the page clears it.](https://slack-akeyless-272976565430.us-central1.run.app/assets/shot-5.jpg?v=20261208)
 
 ## Commands
 
