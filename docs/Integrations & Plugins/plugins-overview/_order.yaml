@@ -15,6 +15,7 @@
 - gitlab-secrets-plugin
 - copy-of-gitlab-secrets-plugin
 - gitlab-component-plugin
+- gitlab-hvp-plugin
 - akeyless-grpc
 - hashicorp-vault-proxy
 - jenkins
@@ -29,4 +30,3 @@
 - teamcity-akeyless-plugin
 - terraform-provider
 - venafi-integration
-- gitlab-hvp-plugin
