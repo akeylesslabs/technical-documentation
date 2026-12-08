@@ -1,0 +1,101 @@
+---
+title: AI Connectors
+excerpt: >-
+  List, create, and manage AI Connectors in the Akeyless Console for Agentic
+  Runtime Authority.
+deprecated: false
+hidden: false
+metadata:
+  title: AI Connectors
+  description: >-
+    Use the Akeyless Console AI Connectors page to list, create, and edit the
+    secrets agents reach through Agentic Runtime Authority.
+  robots: index
+---
+An **AI Connector** is an existing Akeyless item — a static, dynamic, or rotated secret, or an SSH Certificate Issuer — that is marked so AI agents can reach it through [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) (ARA). The **AI Connectors** page in the Console, under **Agentic Runtime Authority** next to **Sessions**, lists every AI Connector in the account in one place, and lets you create or edit one without leaving the page. The **Sessions** page itself is unchanged; it continues to show ARA runtime sessions.
+
+## AI Connectors List
+
+The AI Connectors page lists the account's AI Connectors, with search to filter by name. When no AI Connectors exist yet, the page shows an empty state with an option to add one.
+
+Use **Add** to open the create wizard, or select an existing row to open its details drawer.
+
+## Create An AI Connector
+
+The create wizard has three steps:
+
+1. **Select Type** — Choose **Remote MCP** or **Local MCP & Connectors**.
+2. **Basic Configuration** — Fields depend on the type chosen in step 1.
+3. **Agentic Runtime Authority** — Turn on Agentic Runtime Authority, then configure rules and AI Quorum.
+
+### Step 1: Select Type
+
+* **Remote MCP** creates a brand-new static secret that holds the authentication configuration for a remote MCP server, in one flow that also turns the new secret into an AI Connector.
+* **Local MCP & Connectors** attaches Agentic Runtime Authority to an **existing** dynamic or rotated secret. Static secrets never appear in this picker; use Remote MCP to create one instead.
+
+### Step 2: Basic Configuration
+
+**For Remote MCP**, this step collects the fields of the new static secret:
+
+* **Name** — the AI Connector's name is the secret's name; there is no separate display name.
+* **Location** — the path the secret is saved under.
+* **Description**
+* **Tags**
+* **Delete Protection**
+* **Type** — one of:
+  * **Bearer Token**
+  * **OAuth 2.1 Client Credentials**
+  * **OAuth 2.1 Authorization Code**
+* **Protection Key** — the encryption key used for the secret value; the account default is used when none is chosen.
+* **Value** — the fields required by the selected type (for example the bearer token, or the OAuth client ID, client secret, token URL, scopes, and redirect URI).
+
+**For Local MCP & Connectors**, this step is a picker of existing secrets. Only dynamic and rotated secrets of a type Agentic Runtime Authority supports are listed:
+
+| Category | Supported types |
+| --- | --- |
+| Local MCP (cloud and platform) | AWS (dynamic, rotated), Google Cloud (dynamic, rotated), Azure (rotated), Kubernetes, EKS, and GKE (dynamic), GitHub (dynamic) |
+| Direct connector — databases (dynamic, rotated) | MySQL, PostgreSQL, SQL Server, Oracle, Snowflake, SAP HANA, Redshift, MongoDB, Redis, Cassandra |
+| Direct connector — hosts | SSH (rotated), Windows and LDAP (dynamic, rotated), RDP (dynamic), a linked target (rotated), plus dynamic secrets on a linked target |
+
+### Step 3: Agentic Runtime Authority
+
+Agentic Runtime Authority is required to finish the wizard:
+
+* Turn on **Enable Agentic Runtime Authority**. Rules and AI Quorum are unavailable, and **Finish** stays disabled, until this toggle is on.
+* Configure **Input Rules** and **Output Rules** to control what the agent can send and receive.
+* Configure **AI Quorum** to validate each action against multiple LLMs instead of one. See [AI Quorum](https://docs.akeyless.io/docs/agentic-runtime-authority#ai-quorum).
+* Select **Finish** to save the AI Connector.
+
+## View And Edit An AI Connector
+
+Selecting an AI Connector from the list opens a details drawer with two tabs:
+
+* **General** — the Basic Configuration fields from the create wizard.
+* **Agentic Runtime Authority** — the input rules, output rules, and AI Quorum setting.
+
+Saving changes from either tab updates the underlying secret.
+
+## Remove An AI Connector
+
+Removing an AI Connector from the list clears only its AI Connector marking. It does not delete the secret, and it does not clear the secret's stored Agentic Runtime Authority rules or AI Quorum setting — those values stay on the secret in case it is added back as an AI Connector later. Because the Gateway refuses every Agentic Runtime Authority call on a secret that is not currently marked as an AI Connector, removing it stops agents from reaching it through Agentic Runtime Authority even though the stored rules are not cleared.
+
+## CLI And API Parity
+
+Every AI Connectors page action maps to an existing CLI command, which is also available through the API and SDKs:
+
+| Console action | CLI |
+| --- | --- |
+| List | `ai-connector list` (or `list-items --ai-connector-only`) |
+| View | `describe-item` |
+| Create a Remote MCP connector | `create-mcp-secret bearer-token`, `create-mcp-secret oauth-client-credentials`, or `create-mcp-secret oauth-authorization-code` |
+| Add an existing secret as a connector | `ai-connector add --name <name>` |
+| Edit Agentic Runtime Authority settings | `ai-connector add --name <name>` with `--enable-agentic-runtime-authority`, `--ara-enabled`, `--enable-ai-quorum`, `--input-rule`, and `--output-rule` |
+| Remove | `ai-connector remove --name <name>` |
+
+For Remote MCP secret fields and update syntax, see `create-mcp-secret` and `update-mcp-secret` in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference). For Agentic Runtime Authority rule and AI Quorum syntax, see [Configure Agentic Runtime Authority With The CLI](https://docs.akeyless.io/docs/agentic-runtime-authority#configure-agentic-runtime-authority-with-the-cli).
+
+## Related AI Guides
+
+* [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority)
+* [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight)
+* [MCP Server](https://docs.akeyless.io/docs/mcp)
