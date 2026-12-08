@@ -93,6 +93,8 @@ akeyless gateway update remote-access-session-forwarding -h
 
 For provider-specific commands and flags, see [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra).
 
+The recording content settings below (Capture Output, Capture Keystrokes, Masking, and Custom Mask Patterns) can also be viewed and changed from the Console, the CLI, and the API/SDK, without editing this deployment configuration. See [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings).
+
 ### What a Session Log Contains
 
 * **Input:** The command as the terminal showed it when Enter was pressed, reflecting Tab completion, command history, and line edits - not the raw keystrokes used to produce it.

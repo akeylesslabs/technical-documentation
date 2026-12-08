@@ -20,7 +20,7 @@ For complete syntax and flag behavior, use the Gateway CLI reference area and th
 
 ## Command Families
 
-* `gateway-update-remote-access`: Configure core SRA bastion behavior, such as allowed URLs, session TTL, username claim mapping, and SSH key exchange settings.
+* `gateway-update-remote-access`: Configure core SRA bastion behavior, such as allowed URLs, session TTL, username claim mapping, SSH key exchange settings, and SSH session recording content (output, keystrokes, and masking).
 * `gateway-update-remote-access-rdp-recording`: Configure RDP session recording storage, quality, compression, and encryption.
 * `gateway-update-remote-access-desktop-app`: Configure Secure Remote Access Desktop Application defaults and control-path settings.
 * `gateway-update-remote-access-session-forwarding-*`: Configure session log forwarding providers.
