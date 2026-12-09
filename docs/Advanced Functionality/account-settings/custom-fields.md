@@ -21,6 +21,8 @@ Administrators can define which fields are available for each object type in Ake
 
 > ℹ️ **Note:** Currently, Custom Fields supports only **Items**.
 
+> 🚧 **Not for secret values:** Account-level custom field values are stored as unencrypted display metadata, so they are visible without decrypting the item. Do not use them to hold secrets such as a TOTP/OTP seed. For password items, use the dedicated `--custom-field` flag on `create-secret --type password` instead — its values are stored inside the encrypted secret. See [Adding and Using One-Time Passwords](https://docs.akeyless.io/docs/adding-and-using-otp-1).
+
 ## Manage Custom Field
 
 ### Create a Custom Field
