@@ -45,6 +45,43 @@ akeyless gateway update remote-access \
 
 Use only approved algorithms required by your organization.
 
+## Access ID Allow and Block Lists
+
+Gateway remote access configuration supports allow and block lists of access IDs that may open Remote Access sessions:
+
+```shell
+akeyless gateway update remote-access \
+  --allowed-access-ids <ACCESS_ID_1> \
+  --allowed-access-ids <ACCESS_ID_2> \
+  --blocked-access-ids <ACCESS_ID_3> \
+  --gateway-url https://<YOUR_AKEYLESS_GW_URL>:8000
+```
+
+* `--allowed-access-ids`: When this list is not empty, only the listed access IDs can open Remote Access sessions. An empty list allows every identity that passes RBAC.
+* `--blocked-access-ids`: Listed access IDs are refused, even when they are also on the allowed list.
+
+Repeat a flag to list several access IDs. An empty value clears that list, and a flag left out of a command keeps its previously saved list.
+
+Each list holds up to 1,000 access IDs. Blank and duplicate entries are ignored. Access IDs are lowercase (`p-xxxxxxxxxxxx`); an invalid entry rejects the whole update and is named by position only.
+
+`akeyless gateway get remote-access` returns the current lists as `allowed_access_ids` and `blocked_access_ids` under `global`.
+
+These lists add to RBAC - the identity still needs SRA permissions on the target.
+
+## Auditing Remote Access Configuration Changes
+
+Every Remote Access configuration change, whether made from the Console, the CLI, or the API, writes an account Audit Logs event, `update_gateway_remote_access_configuration`, carrying the access ID that made the change.
+
+The Gateway audit log also writes one line per kind of setting changed, with the caller and the old and new values, for example:
+
+```
+SRA session recording settings changed by p-abc123def456: capture_output: true -> false, mask_patterns: 0 -> 2 rules
+SRA SSH forwarding settings changed by p-abc123def456: allow_agent_forwarding: false -> true
+SRA access ID list settings changed by p-abc123def456: blocked_access_ids: +p-1234abcd5678
+```
+
+Mask patterns are counted, never printed. Access list changes show up to 20 added and 20 removed IDs, then a count of the rest. A change to a setting that is fixed by a bastion deployment variable is suffixed `(fixed by a bastion deployment, whose value stays in effect)`.
+
 ## DLP Attachment (ZTWA)
 
 For web session controls, ZTWA supports DLP integration under dispatcher and worker deployment configuration.

@@ -109,7 +109,45 @@ For provider-specific commands and flags, see [CLI Reference - Gateway Secure Re
 
 ### Session Recording Settings
 
-These are environment variables on the SSH bastion, set as part of your deployment in the `sra.env` config file:
+Session recording is controlled by four settings, managed from the Gateway management Console, the CLI (`akeyless gateway update remote-access`), or the API (`gateway-update-remote-access`). Changes reach running SSH bastions without a restart and apply to new sessions.
+
+| Setting | CLI flag | Default | Behavior |
+| --- | --- | --- | --- |
+| Capture Output | `--capture-output` | `true` | Records the target's output. When `false`, only commands are recorded. |
+| Capture Keystrokes | `--capture-keystrokes` | `false` | Also records every key as typed, including keys at hidden prompts (passwords). |
+| Mask Secrets | `--mask-secrets` | `true` | Replaces known secret formats with `[masked]`. |
+| Patterns To Mask | `--mask-patterns` | empty | Extra [RE2 regular expressions](https://github.com/google/re2/wiki/Syntax), one per flag (repeat the flag to add more than one). Matching text becomes `[masked]` even when Mask Secrets is off. |
+
+Flags left out of a command keep their previously saved values.
+
+```shell
+akeyless gateway update remote-access \
+  --capture-output true \
+  --capture-keystrokes false \
+  --mask-secrets true \
+  --mask-patterns '<regex-1>' \
+  --mask-patterns '<regex-2>' \
+  --gateway-url https://<Your-Akeyless-GW-URL>:8000
+```
+
+Mask pattern rules:
+
+* Up to 50 patterns, each up to 1,024 characters. Blank entries are ignored.
+* A pattern that matches empty text (for example, `x*`) is rejected.
+* `--mask-patterns=''` clears all custom patterns.
+* An invalid pattern rejects the whole update and names the pattern by position, for example: `invalid mask pattern 2 "corp-([": missing closing ]`.
+
+To read back the current values:
+
+```shell
+akeyless gateway get remote-access --gateway-url https://<Your-Akeyless-GW-URL>:8000
+```
+
+The `ssh_bastion` section of the response includes `capture_output`, `capture_keystrokes`, `mask_secrets`, and `mask_patterns`. A Gateway that never saved these settings returns the defaults above.
+
+In the Console, go to **Manage Gateway → Remote Access → Session Recording → Session Log Forwarding**. The page has a **Log Destination** section (where logs go) and a **Recording Content** section with the four settings above, including the **Patterns To Mask** field.
+
+These settings can also be fixed at the deployment level with environment variables on the SSH bastion, set as part of your deployment in the `sra.env` config file:
 
 * `SRA_RECORDING_CAPTURE_OUTPUT` (default `true`): Set to `false` to record commands only, without their output.
 
@@ -126,10 +164,18 @@ SRA_RECORDING_MASKING=true
 SRA_RECORDING_MASK_PATTERNS=
 ```
 
+When a deployment variable is set, it takes precedence over the Gateway-managed value for that setting, and the Console shows that field read-only ("Set in deployment configuration"). To manage a setting centrally instead, remove its variable from the deployment.
+
 <Callout icon="⚠️" theme="warn">
   ### Keystroke capture
 
   Keystroke capture records every key exactly as typed, including passwords typed at hidden prompts, and sends them to your log destination in clear text. Enable it only if your compliance requirements call for keystroke-level evidence, and restrict access to the destination.
+</Callout>
+
+<Callout icon="⚠️" theme="warn">
+  ### Mask Secrets off
+
+  With Mask Secrets off, known secret formats are sent to your log destination in clear text. Masking is best effort even when Mask Secrets is on.
 </Callout>
 
 ## RDP Recordings
@@ -163,15 +209,23 @@ SSH_SERVER_ALIVE_INTERVAL=120
 SSH_SERVER_ALIVE_COUNT_MAX=2
 ```
 
-## SSH Agent Forwarding
+## SSH Port and Agent Forwarding
 
-Starting with SRA `v3.5.0`, multi-hop SSH sessions support SSH agent forwarding. To enable it, set the `SSH_ALLOW_AGENT_FORWARDING` variable as part of your deployment in the `sra.env` config file:
+Gateway remote access configuration includes two settings, both off by default, for SSH forwarding through the bastion:
 
-```yaml
-SSH_ALLOW_AGENT_FORWARDING=true
+* `--allow-port-forwarding` (default `false`): Allow SSH port forwarding through the bastion.
+* `--allow-agent-forwarding` (default `false`): Allow SSH agent forwarding, so a session can hop on to further hosts.
+
+```shell
+akeyless gateway update remote-access \
+  --allow-port-forwarding true \
+  --allow-agent-forwarding true \
+  --gateway-url https://<Your-Akeyless-GW-URL>:8000
 ```
 
-Users then pass `-A` through to the SSH client when connecting:
+These are returned as `allow_port_forwarding` and `allow_agent_forwarding` under `ssh_bastion` in `akeyless gateway get remote-access`.
+
+With agent forwarding on, users pass `-A` through to the SSH client when connecting:
 
 ```shell
 akeyless connect \
@@ -181,10 +235,18 @@ akeyless connect \
 
 The SSH key remains on the bastion and is not forwarded to the remote host. The destination server must also permit agent forwarding - set `AllowAgentForwarding yes` in its `sshd_config`.
 
+Agent forwarding can also be fixed at the deployment level by setting the `SSH_ALLOW_AGENT_FORWARDING` variable as part of your deployment in the `sra.env` config file:
+
+```yaml
+SSH_ALLOW_AGENT_FORWARDING=true
+```
+
+When set, this deployment variable takes precedence over the Gateway setting.
+
 <Callout icon="⚠️" theme="warn">
   ### **Security considerations:**
 
   Agent forwarding exposes the bastion's agent socket to every host in the session chain. A user with root on any of those hosts can use that socket to authenticate as the bastion identity to further systems, for as long as the session is open.
 
-  This variable applies to the whole deployment, not to individual sessions. Enabling it affects every session on that bastion, not only the multi-hop ones that need it.
+  This setting applies to every session on the Gateway's SSH bastions, not only the multi-hop ones that need it.
 </Callout>
