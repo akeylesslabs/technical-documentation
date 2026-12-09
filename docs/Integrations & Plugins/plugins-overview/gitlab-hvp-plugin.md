@@ -117,11 +117,7 @@ In your GitLab project, go to **Settings > CI/CD > Variables** and add the follo
 | `VAULT_AUTH_ROLE`  | Yes      | The Akeyless Access ID of the OAuth2.0/JWT Auth Method created above.                                                                                                                        |
 | `VAULT_AUTH_PATH`  | No       | The auth mount path. HVP only serves logins at `jwt`, which is also GitLab's default, so you can leave this unset.                                                                           |
 
-<Callout icon="ℹ️" theme="info">
-  ### **No Namespaces:**
-
-  Don't set `VAULT_NAMESPACE`. HVP does not support namespaces.
-</Callout>
+Don't set `VAULT_NAMESPACE`. HVP does not support namespaces.
 
 <Callout icon="⚠️" theme="warn">
   ### **VAULT_AUTH_ROLE is required:**
@@ -215,6 +211,12 @@ job:
 
 Reference a Rotated Secret with the `kv-v1` engine. HVP returns its credentials as `username` and `password`.
 
+<Callout icon="⚠️" theme="warn">
+  ### **Use&#x20;**`kv-v1`**&#x20;for Dynamic and Rotated Secrets:**
+
+  HVP returns Dynamic and Rotated Secret values in KV v1 format. A `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
+</Callout>
+
 ```yaml
 job:
   id_tokens:
@@ -247,6 +249,12 @@ job:
 
 Reference a Dynamic Secret with the `kv-v1` engine. Each read generates a new credential, which expires at the end of the Dynamic Secret's TTL. HVP returns the credential's keys at the top level, with `user` renamed to `username`.
 
+<Callout icon="⚠️" theme="warn">
+  ### **One credential per&#x20;**`secrets:`**&#x20;entry:**
+
+  GitLab fetches each `secrets:` entry with a separate request, and each request to a Dynamic Secret generates a new credential. If a job reads `username` and `password` as two entries, they come from two different credentials. When a job needs a matching username and password, use a Rotated Secret.
+</Callout>
+
 ```yaml
 job:
   id_tokens:
@@ -266,16 +274,7 @@ job:
     - echo "Fetching a dynamic credential from Akeyless"
 ```
 
-<Callout icon="⚠️" theme="warn">
-  ### **Use&#x20;**`kv-v1`**&#x20;for Dynamic and Rotated Secrets:**
+Where:
 
-  HVP returns Dynamic and Rotated Secret values in KV v1 format. A `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
-</Callout>
-
-<Callout icon="⚠️" theme="warn">
-  ### **One credential per&#x20;**`secrets:`**&#x20;entry:**
-
-  GitLab fetches each `secrets:` entry with a separate request, and each request to a Dynamic Secret generates a new credential. If a job reads `username` and `password` as two entries, they come from two different credentials. When a job needs a matching username and password, use a Rotated Secret.
-</Callout>
-
-##
+* `production/mysql-dynamic` is the Dynamic Secret's path under the `secret` mount. The Akeyless item `/secret/production/mysql-dynamic` (or `/production/mysql-dynamic`) must exist, and the Access Role must grant `read` on it.
+* `password` is one of the keys the Dynamic Secret returns. The available keys depend on the Dynamic Secret's type.
