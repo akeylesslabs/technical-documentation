@@ -278,10 +278,4 @@ job:
   GitLab fetches each `secrets:` entry with a separate request, and each request to a Dynamic Secret generates a new credential. If a job reads `username` and `password` as two entries, they come from two different credentials. When a job needs a matching username and password, use a Rotated Secret.
 </Callout>
 
-## Troubleshooting
-
-* **TLS error for a self-signed Gateway certificate**: Set the `VAULT_CACERT` CI/CD variable to the Gateway's CA certificate, or trust that CA on the GitLab Runner.
-* **Connection refused on port 8200**: Set `gateway.service.hvp.enabled: true` in the Gateway Helm values and allow port 8200 through your network, or use `https://<Your-Gateway-URL>:8000/hvp` instead.
-* `secret not found`: Confirm the mount and path resolve to an existing Akeyless item (`/<mount>/<path>` or `/<path>`), and that the Access Role associated with the Auth Method grants `read` on that path.
-* **Field is empty for a Dynamic or Rotated Secret**: Confirm the job uses `engine.name: kv-v1`.
-* **Login fails**: Confirm `VAULT_AUTH_ROLE` is set to the Auth Method's Akeyless Access ID, the `aud` in `id_tokens` matches the Auth Method's configured audience, and the job's claims (`project_id`/`namespace_id`, `ref`, `ref_type`, `ref_protected`) match the Sub-Claims on the role association.
+##
