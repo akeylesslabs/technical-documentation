@@ -12,7 +12,7 @@ metadata:
     secrets agents reach through Agentic Runtime Authority.
   robots: index
 ---
-An **AI Connector** is an existing Akeyless item — a static, dynamic, or rotated secret, or an SSH Certificate Issuer — that is marked so AI agents can reach it through [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) (ARA). The **AI Connectors** page in the Console, under **Agentic Runtime Authority** next to **Sessions**, lists every AI Connector in the account in one place, and lets you create or edit one without leaving the page. The **Sessions** page itself is unchanged; it continues to show ARA runtime sessions.
+An **AI Connector** is an Akeyless item that an AI agent can use to reach a resource without ever seeing its credentials (Secretless AI). The item can be a static secret, a rotated or dynamic secret, or an SSH Certificate Issuer. When an agent connects to the Akeyless Agentic Runtime Authority MCP server, it lists the AI Connectors available to it and uses one to act on a resource, such as a database, a cloud account, a Kubernetes cluster, a host, or a remote MCP server. Turn on [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) (ARA) on a connector to also check each action against input and output rules and, optionally, AI Quorum. The **AI Connectors** page, under **Agentic Runtime Authority** next to **Sessions**, is where you list, create, and edit these connectors.
 
 ## AI Connectors List
 
