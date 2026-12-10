@@ -30,6 +30,19 @@ Identity & Secrets Intelligence currently ships the following built-in Secret Po
 | **Excessive Versions**                       | Low      | A secret with more than 10 retained versions                                            | AWS, Akeyless, GCP                            |
 | **Unvalidated Secret Pattern in Code**       | Low      | A secret-like pattern found in code that hasn't been validated as a real credential     | GitHub and GitLab code secrets                |
 
+## Dynamic Secrets
+
+The [Akeyless Scanner](doc:akeyless-scanner) discovers dynamic secrets as placeholder nodes with no stored value, rotation schedule, or version history. Policies that depend on those properties don't run against them. Only these six policies evaluate a dynamic secret, and three of them are redefined for it:
+
+| Policy                              | Applies as-is, or redefined for dynamic secrets                                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Orphaned Secret**                 | As-is: flags a dynamic secret with no owner tag or custom field.                                                                                                                             |
+| **Missing Metadata**                | As-is: flags a dynamic secret with no description or tags.                                                                                                                                   |
+| **Least Privilege Access Control**  | As-is, but the fix text focuses on narrowing which identities can generate credentials from the dynamic secret, instead of telling you to rotate it or move it to a dynamic secret.         |
+| **Unused Secret**                   | Redefined: "used" means a credential was generated from the dynamic secret, so this flags one that has never generated a credential.                                                         |
+| **Stale Secret**                    | Redefined: flags a dynamic secret that hasn't generated a credential in the last 90 days. The fix text doesn't tell you to rotate or update the secret.                                      |
+| **Stale Privileged Secret**         | Inherits the Stale Secret and Least Privilege Access Control redefinitions above, since it combines both.                                                                                    |
+
 ### What's Next
 
 - [Policies](doc:policies)
