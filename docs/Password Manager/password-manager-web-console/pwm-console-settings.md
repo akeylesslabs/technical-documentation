@@ -40,7 +40,7 @@ Shown only to account administrators.
 | **Manage extension configurations** | Install links for a [preconfigured extension](https://docs.akeyless.io/docs/web-extension-preconfigured-install) |
 | **Manage site field mappings** | The fields the extension fills on a chosen site |
 
-Site field mappings are the same records as **Settings → Site field mappings** in the browser extension. See [Site field mappings](https://docs.akeyless.io/docs/web-extension-site-field-mappings).
+Site field mappings are the same records as **Settings → Site field mappings** in the browser extension. See [Site field mappings](https://docs.akeyless.io/docs/pwm-console-site-field-mappings).
 
 ---
 
