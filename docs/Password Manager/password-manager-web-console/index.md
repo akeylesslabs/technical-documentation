@@ -64,7 +64,7 @@ See [Downloads: Extension and Desktop App](https://docs.akeyless.io/docs/pwm-con
 
 ## For administrators
 
-- [Site field mappings](https://docs.akeyless.io/docs/web-extension-site-field-mappings) — which fields the extension fills on a site. In the console, open **Settings → Web extension configuration → Manage site field mappings**.
+- [Site field mappings](https://docs.akeyless.io/docs/pwm-console-site-field-mappings) — which fields the extension fills on a site. Open **Settings → Web extension configuration → Manage site field mappings**.
 
 ## Related
 
