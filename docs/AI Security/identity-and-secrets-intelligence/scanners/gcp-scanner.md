@@ -5,7 +5,7 @@ hidden: false
 metadata:
   robots: index
 ---
-The GCP Scanner is a native scanner type that inspects a connected Google Cloud project, folder, or organization, discovering the full inventory of identities, including human and non-human identities such as Google Cloud users and groups, service accounts and their keys, and workload and workforce identity federation principals, and AI agents deployed on Agent Runtime and Cloud Run or listed in Agent Registry, along with secrets stored in Secret Manager and certificates managed through Private CA, Certificate Manager, and Compute Engine SSL certificates, as well as the relationships between them. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
+The GCP Scanner is a native scanner type that inspects a connected Google Cloud project, folder, or organization, discovering the full inventory of identities, including human and non-human identities such as Google Cloud users and groups, service accounts and their keys, and workload and workforce identity federation principals, and AI agents deployed on Agent Runtime and Cloud Run or listed in Agent Registry, along with secrets stored in Secret Manager and certificates managed through Private CA, Certificate Manager, and Compute Engine SSL certificates, and encryption keys in Cloud KMS, as well as the relationships between them. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
 
 ## What the GCP Scanner Discovers
 
@@ -17,6 +17,7 @@ Each scanner covers one or more object types, selected when the scanner is creat
 | **Certificates** | Private CA certificate authorities and issued certificates, Certificate Manager certificates, and global and regional Compute Engine SSL certificates, each with its location, labels, and source-specific details such as CA pool, tier, and revocation status for Private CA, and managed domains and subject alternative names for Google-managed certificates.                                                                                                               |
 | **Identities**   | Users, groups, service accounts and their user-managed keys, domains, workload and workforce identity federation principals, and public principals (`allUsers` and `allAuthenticatedUsers`), with the IAM roles they hold at the project, folder, and organization levels and on individual secrets and CA pools. Also IAM deny policies, service account impersonation paths, last-activity and last-authentication times, and the organization, folder, and project hierarchy. |
 | **AI Agents**    | Agent Runtime agents (formerly Vertex AI Agent Engine), Cloud Run services deployed as agents, and agents listed in Agent Registry, with the identities they run as, the secrets they reference and read, who can invoke them, and the controls that govern them. |
+| **Keys**         | Cloud KMS keys that have at least one version that isn't destroyed, with their state, algorithm, rotation period, labels, the IAM bindings on each key, its key ring, project, folders, and organization, and the resources that use each key for customer-managed encryption (CMEK). Read through Cloud Asset Inventory |
 
 The scanner's scope can be set to a single Project, a Folder, or an entire Organization.
 
@@ -53,6 +54,7 @@ For each object type selected on the scanner, grant the service account the pred
 | **Certificates** | `roles/privateca.auditor`, `roles/certificatemanager.viewer`, `roles/compute.viewer`                                                                                                                           |
 | **Identities**   | `roles/browser`, `roles/iam.securityReviewer`, `roles/policyanalyzer.activityAnalysisViewer`                                                                                                                   |
 | **AI Agents**    | `roles/aiplatform.viewer`, `roles/run.viewer`, `roles/agentregistry.viewer`, `roles/iam.securityReviewer`, `roles/logging.privateLogViewer`, `roles/monitoring.viewer`, `roles/modelarmor.floorSettingsViewer` |
+| **Keys**         | `roles/cloudasset.viewer` |
 
 For **Folder** or **Organization** scope, also grant `roles/browser` on the folder or organization, whatever object types are selected, so the scanner can list the projects and folders underneath it.
 
@@ -60,6 +62,14 @@ For **Folder** or **Organization** scope, also grant `roles/browser` on the fold
   ### Note
 
   For folder or organization scope, grant these roles at the folder or organization level so they inherit to all projects underneath. A project that does not inherit a role is reported as a gap in the scan details.
+</Callout>
+
+For **Keys**, grant `roles/cloudasset.viewer` on the scope root: the project, folder, or organization the scanner covers. Keys are read through Cloud Asset Inventory once for the whole scope.
+
+<Callout icon="📘" theme="info">
+  ### **Folder scope and organization bindings**
+
+  With **Folder** scope, IAM bindings set at the organization level are not read, so the access policies of those keys are not evaluated and the keys are listed as **Partially Evaluated**. To evaluate them, use **Organization** scope.
 </Callout>
 
 ### Granular Permissions
@@ -82,6 +92,7 @@ The permissions listed below are required for the scan to complete successfully.
 | **AI Agents**        | Discovering Agent Runtime agents                                                           | `aiplatform.reasoningEngines.list`                                                                                           | Skipped and reported as a gap                                                                                 |
 | **AI Agents**        | Discovering Cloud Run agents                                                               | `run.locations.list`, `run.services.list`                                                                                    | Skipped and reported as a gap                                                                                 |
 | **AI Agents**        | Discovering agents listed in Agent Registry, and checking which agents are registered      | `agentregistry.agents.list`                                                                                                  | Skipped and reported as a gap. Agents are not flagged as unregistered                                         |
+| **Keys**             | Discovering Cloud KMS keys, their IAM policies, and the resources that use each key for CMEK | `cloudasset.assets.searchAllResources`, `cloudasset.assets.searchAllIamPolicies` | Keys are skipped and reported as a gap |
 
 <br />
 
@@ -128,9 +139,11 @@ These permissions are optional. If missing, the scan still completes, but with r
 
 Granting the permissions above is not sufficient on its own, the following must also be in place:
 
-* **APIs enabled per scanned project**: Cloud Resource Manager, IAM, Secret Manager, and (per capability) Cloud Logging, Private CA, Certificate Manager, Compute Engine, Policy Analyzer, Gemini Enterprise Agent Platform, Cloud Run Admin , Agent Registry, Model Armor, and Cloud Monitoring. A disabled API is reported as a gap that names the API, granting a role does not fix it.
+* **APIs enabled per scanned project**: Cloud Resource Manager, IAM, Secret Manager, and (per capability) Cloud Logging, Private CA, Certificate Manager, Compute Engine, Policy Analyzer, Gemini Enterprise Agent Platform, Cloud Run Admin , Agent Registry, Model Armor, Cloud Monitoring, and Cloud Asset (for keys). A disabled API is reported as a gap that names the API, granting a role does not fix it.
 * **Data Access audit logs**: secret last-accessed dates and secret reads by AI agents require a `DATA_READ` audit-log configuration for Secret Manager (or all services) in the project.
 * **Workspace groups and users**: group expansion requires domain-wide delegation configured in the Google Workspace Admin Console, plus a Workspace admin email set in the scanner settings. Checking the Workspace users that created AI agents also requires the `admin.directory.user.readonly` scope on the same delegation.
+
+ISI doesn't read Cloud KMS Data Access audit logs, so the last use of GCP keys is not discovered, and the **Unused Key** policy doesn't run on them.
 
 ## Create a GCP Scanner
 

@@ -19,6 +19,7 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **Human Identity Without MFA**                   | High     | A human user account without multi-factor authentication enabled                                                                                                               |
 | **Credentials Not Rotated**                      | High     | Credentials that haven't been rotated in over 90 days                                                                                                                          |
 | **Credentials Expired**                          | High     | Credentials that have already expired                                                                                                                                          |
+| **Unrestricted Key Decrypt Permission**          | High     | An identity that can decrypt with every encryption key in its environment: on AWS, an IAM policy that allows `kms:Decrypt` or `kms:ReEncryptFrom` on `Resource: "*"` with no condition; on Akeyless, an Access Role with `read` on the whole account (`/*`) or on keys under more than one top-level folder |
 | **GitHub Workflow Default Token Permissions**    | High     | A workflow's `GITHUB_TOKEN` has write access with no release- or tag-based trigger gate                                                                                        |
 | **GitHub Workflow Static Cloud Credentials**     | High     | A workflow authenticates with long-lived cloud credentials instead of OIDC                                                                                                     |
 | **GitHub Workflow Automation Excessive Scope**   | High     | A scheduled automation can merge pull requests or publish packages                                                                                                             |
@@ -30,10 +31,17 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **Access Key Unused**                            | Low      | An AWS IAM user with an active access key that hasn't been used in 30 days                                                                                                     |
 | **IAM User Console Credentials Unused**          | Low      | An AWS IAM user whose console password hasn't been used in 30 days                                                                                                             |
 
+<Callout icon="📘" theme="info">
+  ### **Key decrypt permission**
+
+  **Unrestricted Key Decrypt Permission** applies to AWS and Akeyless identities, and is evaluated only when the scanner has both the **Identities** and **Keys** object types.
+</Callout>
+
 ### What's Next
 
 - [Policies](doc:policies)
 - [Secret Policies](doc:secret-policies)
 - [Certificate Policies](doc:certificate-policies)
+- [Key Policies](doc:key-policies)
 
 ###

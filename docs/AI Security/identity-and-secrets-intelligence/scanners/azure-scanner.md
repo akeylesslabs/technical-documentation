@@ -5,7 +5,7 @@ hidden: false
 metadata:
   robots: index
 ---
-The Azure Scanner is a native scanner type that inspects a connected Azure subscription, discovering the full inventory of identities such as Microsoft Entra ID users, groups, and service principals, secrets stored in Azure Key Vault, and certificates managed through Azure Key Vault, App Service, and Application Gateway, along with the relationships between them. <br />Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
+The Azure Scanner is a native scanner type that inspects a connected Azure subscription, discovering the full inventory of identities such as Microsoft Entra ID users, groups, and service principals, secrets and encryption keys stored in Azure Key Vault, and certificates managed through Azure Key Vault, App Service, and Application Gateway, along with the relationships between them. <br />Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
 
 ## What the Azure Scanner Discovers
 
@@ -16,8 +16,11 @@ Each scanner covers one or more object types, selected when the scanner is creat
 | **Secrets**      | Secrets stored in Azure Key Vault, with their creation, update, and expiration dates and enabled status, and Microsoft Entra ID app registration client secrets, with their expiration date, owner, and last sign-in               |
 | **Certificates** | Certificates managed through Azure Key Vault, App Service, and Application Gateway (SSL, trusted root, trusted client, and authentication certificates), and Microsoft Entra ID app registration client certificates               |
 | **Identities**   | Microsoft Entra ID users, groups, service principals, and managed identities, with their role assignments and the scope of each, deny assignments, group memberships, credentials, sign-in activity, and Key Vault access policies |
+| **Keys**         | Azure Key Vault keys, including soft-deleted keys, with their state, algorithm, rotation policy, expiration date, tags, the identities that can administer and use each key through role assignments and access policies, last use from the vault's audit logs, and the resources that reference each key. Keys that Key Vault creates for a certificate are listed but not scored |
 
 Each scanner covers one Azure subscription, the one set on the Azure Target. Key Vaults, App Service certificates, and Application Gateways are discovered across the whole subscription, in every region. Identities are discovered from the subscription's role assignments, so the scanner finds identities that hold a role assignment in the subscription, and the members of groups that do. Likewise, Microsoft Entra ID client secrets and certificates are discovered only for service principals that hold a role assignment in the subscription. To cover several subscriptions, create an Azure Target and a scanner for each subscription.
+
+Keys in Azure Key Vault Managed HSM are not discovered.
 
 ## Prerequisites
 
@@ -51,13 +54,14 @@ For each object type selected on the scanner, assign the built-in Azure roles at
 | **Secrets**      | `Reader`, `Key Vault Reader` | `Application.Read.All`, `AuditLog.Read.All`                                               |
 | **Certificates** | `Reader`, `Key Vault Reader` | `Application.Read.All`                                                                    |
 | **Identities**   | `Reader`                     | `Application.Read.All`, `Directory.Read.All`, `GroupMember.Read.All`, `AuditLog.Read.All` |
+| **Keys**         | `Reader`, `Key Vault Reader` | None |
 
 All Microsoft Graph application permissions require tenant admin consent.
 
 <Callout icon="ℹ️" theme="info">
   ### Note
 
-  For vaults using access policies instead of Azure RBAC, also add a per-vault access policy granting **Secret List** and **Certificate List** permissions, role assignments alone do not grant data-plane access on these vaults.
+  For vaults using access policies instead of Azure RBAC, also add a per-vault access policy granting **Secret List**, **Certificate List**, and, for keys, **Key List**, **Key Get**, and **Key Get Rotation Policy** permissions, role assignments alone do not grant data-plane access on these vaults.
 </Callout>
 
 ### Granular Permissions
@@ -72,7 +76,7 @@ The permissions listed below are required for the scan to complete successfully.
 
 | Object Type                                           | Used for                                                                                                                             | Permission                                     | If missing     |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | -------------- |
-| **Secrets**<br />**Certificates**<br />**Identities** | Key Vault discovery, and reading the access policies of each vault                                                                   | `Microsoft.KeyVault/vaults/read`               | The scan fails |
+| **Secrets**<br />**Certificates**<br />**Identities**<br />**Keys** | Key Vault discovery, and reading the access policies of each vault                                                                   | `Microsoft.KeyVault/vaults/read`               | The scan fails |
 | **Secrets**<br />**Certificates**<br />**Identities** | Identity discovery and access mapping, and finding the service principals whose Entra ID client secrets and certificates are scanned | `Microsoft.Authorization/roleAssignments/read` | The scan fails |
 | **Secrets**<br />**Certificates**                     | Entra ID application client secrets and certificates                                                                                 | Graph `Application.Read.All`                   | The scan fails |
 
@@ -97,6 +101,11 @@ These permissions are optional. If missing, the scan still completes, but with r
 | **Identities**   | Graph `Directory.Read.All`                              | Identity display names, types, and enabled/disabled status (otherwise identities appear as bare GUIDs)                                                                                                      |
 | **Identities**   | Graph `GroupMember.Read.All`                            | Group membership expansion, required for group-based access paths in the Security Graph. If missing and an IdP Target is set on the scanner, group members are read from it instead, and no gap is reported |
 | **Identities**   | Graph `AuditLog.Read.All`                               | Last sign-in dates for users and service principals, powers stale/never-used identity detection                                                                                                             |
+| **Keys**         | `Microsoft.KeyVault/vaults/keys/read` | Listing the keys inside each vault, their versions, and soft-deleted keys. If missing, the keys of that vault are not discovered, and a gap is reported |
+| **Keys**         | `Microsoft.KeyVault/vaults/keyrotationpolicies/read` | The rotation policy of each key |
+| **Keys**         | `Microsoft.Authorization/roleAssignments/read`<br />`Microsoft.Authorization/roleDefinitions/read` | Who can administer and use each key through role assignments, for the separation of duties policy |
+| **Keys**         | `Microsoft.ResourceGraph/resources/read` | The resources that reference each key, such as storage accounts, disks, and databases encrypted with a customer-managed key |
+| **Keys**         | `Microsoft.Insights/logs/AzureDiagnostics/read`<br />`Microsoft.Insights/logs/AZKVAuditLogs/read` | The last cryptographic use of each key, from the vault's audit logs in Log Analytics. Requires the vault's diagnostic settings to send audit logs to a Log Analytics workspace with at least 90 days of data |
 
 Each gap entry names the skipped resource, the missing permission, and the built-in Azure role or Microsoft Graph permission that grants it.
 
