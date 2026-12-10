@@ -31,6 +31,19 @@ item hands the credential to the extension, which opens the site and signs in.
 
 ---
 
+## Web extension configuration
+
+Shown only to account administrators.
+
+| Link | Opens |
+|---|---|
+| **Manage extension configurations** | Install links for a [preconfigured extension](https://docs.akeyless.io/docs/web-extension-preconfigured-install) |
+| **Manage site field mappings** | The fields the extension fills on a chosen site |
+
+Site field mappings are the same records as **Settings → Site field mappings** in the browser extension. See [Site field mappings](https://docs.akeyless.io/docs/web-extension-site-field-mappings).
+
+---
+
 ## File storage
 
 How much of your account's file quota is used by file items.
