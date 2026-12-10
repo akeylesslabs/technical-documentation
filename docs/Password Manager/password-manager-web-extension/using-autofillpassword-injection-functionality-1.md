@@ -26,6 +26,14 @@ Credentials are matched to the page by domain, using the `Website URLs` on the i
 
 Some sites plant hidden fields to catch automated form fillers. The extension detects and skips them, so your credentials are not written into a trap field.
 
+## Sites that turn autocomplete off
+
+Some login forms set `autocomplete="off"` on the username or user ID. The extension still shows the icon in that field and can fill it. It looks at the field type, name, id, label, placeholder, and which text field sits immediately before the password.
+
+Hidden fields that a site adds to trap fillers are still skipped. See **Decoy fields** above.
+
+When automatic detection picks the wrong field, an account administrator can name the fields with a [site field mapping](https://docs.akeyless.io/docs/web-extension-site-field-mappings). Every site without a mapping keeps filling on its own.
+
 ## Turning it off
 
 Autofill follows your account's default on first sign-in. Changing the toggle in **Settings** overrides the account default from then on, on that browser.
@@ -35,3 +43,4 @@ Autofill follows your account's default on first sign-in. Changing the toggle in
 - [Launch: Open a Site Already Signed In](https://docs.akeyless.io/docs/web-extension-launch)
 - [Prompt to Save Password](https://docs.akeyless.io/docs/web-extension-save-prompt)
 - [Extension Settings](https://docs.akeyless.io/docs/web-extension-settings)
+- [Site field mappings](https://docs.akeyless.io/docs/web-extension-site-field-mappings)
