@@ -8,3 +8,4 @@
 - passwords
 - targets
 - secret-and-target-locking
+- totp-for-secrets-and-targets
