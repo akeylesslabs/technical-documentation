@@ -9,8 +9,8 @@ metadata:
   title: SCEP Server
   description: >-
     Configure a PKI Cert Issuer with a SCEP Server and static or dynamic
-    (Microsoft Intune) challenge authentication for automated device
-    certificate enrollment.
+    (Microsoft Intune) challenge authentication for automated device certificate
+    enrollment.
   robots: index
 ---
 [SCEP](https://datatracker.ietf.org/doc/html/rfc8894), or **Simple Certificate Enrollment Protocol**, allows network devices and endpoint management systems to request certificates automatically, without a person generating a CSR for each device. It is widely supported by MDM platforms, network equipment, and operating system certificate clients.
