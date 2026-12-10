@@ -13,6 +13,7 @@ HVP can serve Static Secrets, Dynamic Secrets, and Rotated Secrets to GitLab job
 
 * A GitLab tier that includes the Vault Integration. GitLab lists this as available on Premium and Ultimate; check GitLab's documentation to confirm this applies to your plan.
 * These sections are required in the job: `id_tokens`, `secrets`.
+* An Akeyless OAuth2.0/JWT Auth Method, created in the next section. GitLab's Vault Integration authenticates to HVP with JWT only, so other Auth Method types aren't supported for this workflow.
 * To use Dynamic Secrets or Rotated Secrets, an Akeyless Gateway.
 * Network access from your GitLab Runners to the HVP endpoint:
   * **Akeyless SaaS**: `https://hvp.akeyless.io`
@@ -129,7 +130,9 @@ Don't set `VAULT_NAMESPACE`. HVP does not support namespaces.
 
 In a job, declare an `id_tokens` entry whose `aud` matches the Auth Method's audience, then reference secrets with the `secrets:` keyword's `vault:` field and pass the token with `token: $VAULT_ID_TOKEN`.
 
-`vault:` can use the short form `<path>/<field>@<mount>`, or the long form with `engine`, `path`, and `field`. HVP resolves the secret by first looking for the Akeyless item at `/<mount>/<path>`, and if that doesn't exist, at `/<path>`. The `field` selects a key from the secret's value.
+`vault:` can use the short form `<path>/<field>@<mount>`, or the long form with `engine`, `path`, and `field`. HVP resolves the secret by first looking for the Akeyless item `/<mount>/<path>`, and if that doesn't exist, `/<path>`. The `field` selects a key from the secret's value.
+
+Paths in the job never start with a slash. Write the mount as `secret` and the path as `production/db`, not `/secret` or `/production/db`. HVP adds the leading slash when it looks up the Akeyless item, so the job path `production/db` under the mount `secret` resolves to the Akeyless item `/secret/production/db`. Paths are case-sensitive and must match the Akeyless item name exactly.
 
 By default, GitLab writes the fetched secret to a temporary file and points the CI/CD variable at that file's path. Set `file: false` to have GitLab put the secret value directly into the variable instead.
 
@@ -172,10 +175,12 @@ job:
     - echo "Fetching secrets from Akeyless"
 ```
 
+The `kv-v2` syntax, in both the short and the long form, works for Static Secrets only. For Dynamic Secrets and Rotated Secrets, use `kv-v1` as shown in [Rotated Secret](#rotated-secret) and [Dynamic Secret](#dynamic-secret) below.
+
 Where:
 
 * `VAULT_SERVER_URL` is set as a CI/CD variable, not in the YAML; the `aud` above should match it.
-* `secret` is the mount used in this example. The Akeyless item `/secret/production/db` (or `/production/db`) must exist, and the Access Role must grant `read` on it.
+* `secret` is the mount and `production/db` is the path, both without a leading slash. Together they resolve to the Akeyless item `/secret/production/db`, or `/production/db` if the first doesn't exist. The item must exist, and the Access Role must grant `read` on it.
 * `password` is a key in that item's JSON value.
 
 ### Static Secret, KV v1
@@ -276,5 +281,5 @@ job:
 
 Where:
 
-* `production/mysql-dynamic` is the Dynamic Secret's path under the `secret` mount. The Akeyless item `/secret/production/mysql-dynamic` (or `/production/mysql-dynamic`) must exist, and the Access Role must grant `read` on it.
+* `secret` is the mount and `production/mysql-dynamic` is the path, both without a leading slash. Together they resolve to the Akeyless item `/secret/production/mysql-dynamic`, or `/production/mysql-dynamic` if the first doesn't exist. The item must exist, and the Access Role must grant `read` on it.
 * `password` is one of the keys the Dynamic Secret returns. The available keys depend on the Dynamic Secret's type.
