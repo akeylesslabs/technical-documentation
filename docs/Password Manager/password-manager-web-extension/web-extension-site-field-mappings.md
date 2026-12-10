@@ -63,4 +63,5 @@ Open the mapping from the list.
 
 - [Using Autofill / Password Injection](https://docs.akeyless.io/docs/using-autofillpassword-injection-functionality-1)
 - [Extension Settings](https://docs.akeyless.io/docs/web-extension-settings)
+- [Site field mappings in the web console](https://docs.akeyless.io/docs/pwm-console-site-field-mappings)
 - [Web Console Settings](https://docs.akeyless.io/docs/pwm-console-settings)
