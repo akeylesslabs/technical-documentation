@@ -11,9 +11,16 @@ or leave in a shared drive.
 2. Choose **New File Item**.
 3. Give the item a `Name`.
 4. Select the file to upload.
-5. Choose the `Location` folder — Personal or Corporate, using the folder browser.
-6. Optionally set a `Description`, `Protection Key`, `Tags` and `Delete protection`.
-7. Select **Save**.
+5. Optionally set a `Value` — a short text value stored and encrypted alongside the file, for
+   example a password for the uploaded file. It does not replace the file itself.
+6. Choose the `Location` folder — Personal or Corporate, using the folder browser.
+7. Optionally set a `Description`, `Protection Key`, `Tags` and `Delete protection`.
+8. Select **Save**.
+
+<Callout icon="ℹ️" theme="info">
+  A personal file item protected by a classic key cannot store a `Value`. Use a DFC protection
+  key, or save the file without a value.
+</Callout>
 
 ## Storage quota
 
@@ -39,6 +46,9 @@ Check it under **Settings** → `File storage`, which shows:
 Open the item and select **Download file** in the item preview. The file is fetched from the
 vault at that moment rather than being cached in the browser. While it runs, the button reads
 **Downloading…**.
+
+If the item has a `Value`, it appears in the preview behind a reveal eye, the same as a secret
+item's value.
 
 ## Protection and encryption
 
