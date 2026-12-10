@@ -4,7 +4,7 @@ excerpt: >-
   List, create, and manage AI Connectors in the Akeyless Console for Agentic
   Runtime Authority.
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   title: AI Connectors
   description: >-
