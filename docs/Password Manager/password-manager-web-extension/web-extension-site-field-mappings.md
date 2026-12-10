@@ -22,7 +22,7 @@ A mapping is for the site, not for one password item.
 
 ## Create a mapping
 
-Select **New site mapping**.
+In the extension, select **New**. In the web console, select **New mapping**. The editor is titled **New site mapping**.
 
 | Field | Required | What to enter |
 |---|---|---|
@@ -33,7 +33,7 @@ Select **New site mapping**.
 | **One-time code** | | CSS selector for the one-time-password field, such as `input[name='otp']` |
 | **Submit** | | CSS selector for the button the extension presses after filling, such as `button[type='submit']` |
 
-Select **Create**. The extension picks up a new or changed mapping shortly after it is saved, and again the next time the browser starts. Users do not install anything.
+Select **Create** in the extension, or **Create mapping** in the console. The extension picks up a new or changed mapping shortly after it is saved, and again the next time the browser starts. Users do not install anything.
 
 An account can hold up to 100 mappings.
 
@@ -56,8 +56,8 @@ On a matching page, the Akeyless icon appears on the fields the mapping found. C
 
 Open the mapping from the list.
 
-- **Save** stores the change for every signed-in user of the account.
-- **Delete mapping** removes it. That site goes back to automatic detection.
+- **Save** in the extension, or **Save changes** in the console, stores the change for every signed-in user of the account.
+- **Delete mapping** in the extension, or **Delete** in the console, removes it. That site goes back to automatic detection.
 
 ## Related
 
