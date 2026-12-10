@@ -11,14 +11,14 @@ Akeyless Identity & Secrets Intelligence provides centralized discovery, risk as
 
 ## How It Works
 
-1. **Discover**: Scanners enumerate every secret, identity, certificate, and key across a connected environment.
-2. **Evaluate**: Policies assess that inventory against built-in rules for secret hygiene, identity privilege, certificate lifecycle, and key-management risk.
+1. **Discover**: Scanners enumerate every secret, identity, certificate, and encryption key across a connected environment.
+2. **Evaluate**: Policies assess that inventory against built-in rules for secret hygiene, identity privilege, certificate lifecycle risk, and key management.
 3. **Remediate**: Any object in violation surfaces as a finding in Inventory. Its **Security Graph** tab maps the roles, identities, and resources connected to that finding, and its **Remediate** tab, including **AI-Powered Remediation**, provides the fix.
 
 ## Key Features
 
-* Continuous discovery of secrets, identities, certificates, and keys across connected environments
-* Built-in policies covering secret hygiene, identity privilege, certificate lifecycle, and key-management risk
+* Continuous discovery of secrets, identities, certificates, and encryption keys across connected environments
+* Built-in policies covering secret hygiene, identity privilege, certificate lifecycle risk, and key management
 * Graph-based investigation of related objects and blast radius
 * AI-powered remediation assistance on individual findings
 * Dashboard with security posture, trends, and status indicators to prioritize investigation and remediation
@@ -69,7 +69,27 @@ Use these views to explore the product from high-level posture down to specific 
 | [Scanners](doc:scanners) | Manage scanners and review scan history and details.                                                                                                                                                                                                                    |
 | [Policies](doc:policies) | Review policy scope and status.                                                                                                                                                                                                                                         |
 
+## Encryption Keys
+
+Identity & Secrets Intelligence inventories customer-managed encryption keys as their own object type, next to secrets, certificates, and identities, and evaluates them against [Key Policies](doc:key-policies).
+
+| Source       | Keys discovered                                                                    |
+| ------------ | ---------------------------------------------------------------------------------- |
+| **AWS**      | AWS KMS keys in the region set on the AWS Target, including multi-Region replicas  |
+| **GCP**      | Cloud KMS keys in the scanned project, folder, or organization                     |
+| **Azure**    | Azure Key Vault keys in the scanned subscription, including soft-deleted keys      |
+| **Akeyless** | Classic keys and DFC keys                                                          |
+
+**Keys** is an opt-in object type. An existing scanner scans keys only after you add **Keys** to its **Object Type** scope.
+
+For each key, Inventory shows its state, algorithm, rotation settings, owner, last use where the provider records it, who can administer and use it in the **Security Graph**, and its **protected resources**: how many resources the key encrypts, with the first 50 names. A disabled key that still protects resources is raised to a higher severity, because the data it protects can't be read.
+
+* **Provider-managed keys**: AWS managed keys, Azure Key Vault keys created for a certificate, and the Akeyless account default key are listed in Inventory but not scored.
+* **Managed by Akeyless**: An AWS or GCP key attached to an Akeyless classic key through [External KMS](https://docs.akeyless.io/docs/external-kms) is marked **Managed by Akeyless** and links to the Akeyless key. Its owner, rotation, expiry, usage, and metadata policies are evaluated on the Akeyless key instead of the cloud key.
+* **Evaluation status**: When the scanner can list a key but can't read all of it, the key is kept and marked **Partially Evaluated** or **Not Evaluated**, and the checks that didn't run are listed on the key. A check that didn't run never raises a finding.
+
 ## Next Steps
 
 * [Scanners](doc:scanners) for scanner setup
 * [Policies](doc:policies) for view policies
+* [Key Policies](doc:key-policies) for the policies that evaluate encryption keys

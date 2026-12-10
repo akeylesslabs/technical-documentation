@@ -16,10 +16,10 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **Publicly Accessible Identity**                 | Critical | An identity reachable without IP or principal restrictions                                                                                                                     |
 | **Excessive Access / Least Privilege Violation** | High     | An identity holding more permissions than it needs (for example, more than 50 permissions on AWS/GCP, or more than 20 permissions, 10 roles, or 5 wildcard grants on Akeyless) |
 | **Missing Subject Claims or Conditions**         | High     | A trust policy that lacks the subject claims or conditions required for OIDC/SAML federation                                                                                   |
-| **Unrestricted Key Decrypt Permission**           | High     | An identity granted key-decrypt permission on a wildcard scope: all AWS KMS keys, a GCP project/folder/org-level decrypt role, an Azure management-group/subscription-level Key Vault Crypto User role, or an Akeyless access role with read access to a wildcard path covering keys in more than one folder |
 | **Human Identity Without MFA**                   | High     | A human user account without multi-factor authentication enabled                                                                                                               |
 | **Credentials Not Rotated**                      | High     | Credentials that haven't been rotated in over 90 days                                                                                                                          |
 | **Credentials Expired**                          | High     | Credentials that have already expired                                                                                                                                          |
+| **Unrestricted Key Decrypt Permission**          | High     | An identity that can decrypt with every encryption key in its environment: on AWS, an IAM policy that allows `kms:Decrypt` or `kms:ReEncryptFrom` on `Resource: "*"` with no condition; on Akeyless, an Access Role with `read` on the whole account (`/*`) or on keys under more than one top-level folder |
 | **GitHub Workflow Default Token Permissions**    | High     | A workflow's `GITHUB_TOKEN` has write access with no release- or tag-based trigger gate                                                                                        |
 | **GitHub Workflow Static Cloud Credentials**     | High     | A workflow authenticates with long-lived cloud credentials instead of OIDC                                                                                                     |
 | **GitHub Workflow Automation Excessive Scope**   | High     | A scheduled automation can merge pull requests or publish packages                                                                                                             |
@@ -30,6 +30,12 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **GitHub Workflow Self-Hosted Runner Exposure**  | Medium   | A self-hosted runner workflow accesses secrets or holds write permissions                                                                                                      |
 | **Access Key Unused**                            | Low      | An AWS IAM user with an active access key that hasn't been used in 30 days                                                                                                     |
 | **IAM User Console Credentials Unused**          | Low      | An AWS IAM user whose console password hasn't been used in 30 days                                                                                                             |
+
+<Callout icon="📘" theme="info">
+  ### **Key decrypt permission**
+
+  **Unrestricted Key Decrypt Permission** applies to AWS and Akeyless identities, and is evaluated only when the scanner has both the **Identities** and **Keys** object types.
+</Callout>
 
 ### What's Next
 

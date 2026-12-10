@@ -7,7 +7,7 @@ link:
 metadata:
   robots: index
 ---
-The AWS Scanner is a native scanner type that inspects a connected AWS account, discovering the full inventory of identities, including human and non-human identities such as IAM users, roles, and groups, and AI agents built on Amazon Bedrock Agents and Amazon Bedrock AgentCore, along with secrets stored in AWS Secrets Manager and certificates managed through AWS Certificate Manager, as well as the relationships between them. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
+The AWS Scanner is a native scanner type that inspects a connected AWS account, discovering the full inventory of identities, including human and non-human identities such as IAM users, roles, and groups, and AI agents built on Amazon Bedrock Agents and Amazon Bedrock AgentCore, along with secrets stored in AWS Secrets Manager, certificates managed through AWS Certificate Manager, and encryption keys in AWS KMS, as well as the relationships between them. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
 
 ## What the AWS Scanner Discovers
 
@@ -19,8 +19,9 @@ Each scanner covers one or more object types, selected when the scanner is creat
 | **Certificates** | Certificates managed through AWS Certificate Manager, and the identities that read them                                                               |
 | **Identities**   | IAM users, roles, and groups, with their credentials, MFA status, attached policies, and group memberships                                            |
 | **AI Agents**    | Amazon Bedrock Agents and Amazon Bedrock AgentCore agent runtimes, with the roles they run as, the tools they call, and the controls that govern them |
+| **Keys**         | Customer managed AWS KMS keys, with their state, algorithm, rotation, imported key material expiration, tags, last use, key policies and grants, the resources each key encrypts, and the identity that created each key. AWS managed keys are listed but not scored |
 
-Secrets, certificates, secret usage, and AI agents are discovered in the region configured on the AWS Target. IAM identities are global, so they are discovered for the whole account. To cover several regions, create an AWS Target and a scanner for each region.
+Secrets, certificates, secret usage, AI agents, and keys are discovered in the region configured on the AWS Target. A multi-Region key replica is discovered as a key of its own region. IAM identities are global, so they are discovered for the whole account. To cover several regions, create an AWS Target and a scanner for each region.
 
 ## Prerequisites
 
@@ -55,8 +56,9 @@ For each object type selected on the scanner, attach the AWS managed policies an
 | **Certificates** | `AWSCertificateManagerReadOnly`                                                                                                             | None                    |
 | **Identities**   | `IAMReadOnlyAccess`                                                                                                                         | None                    |
 | **AI Agents**    | `AmazonBedrockReadOnly`, `IAMReadOnlyAccess`, `AWSLambda_ReadOnlyAccess`, `AWSCloudTrail_ReadOnlyAccess`, `IAMAccessAnalyzerReadOnlyAccess` | `AIAgentsReadOnly`      |
+| **Keys**         | `AWSCloudTrail_ReadOnlyAccess` | `KeysReadOnly` |
 
-The custom policy below covers the services that have no read-only AWS managed policy: AWS Secrets Manager, Amazon Bedrock AgentCore, and AWS KMS. Keep the statement for each object type you selected, and remove the other:
+The custom policy below covers the services that have no read-only AWS managed policy: AWS Secrets Manager, Amazon Bedrock AgentCore, and AWS KMS. Keep the statement for each object type you selected, and remove the others:
 
 ```json
 {
@@ -85,6 +87,42 @@ The custom policy below covers the services that have no read-only AWS managed p
         "kms:GetKeyRotationStatus"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "KeysReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "kms:ListKeys",
+        "kms:ListAliases",
+        "kms:DescribeKey",
+        "kms:GetKeyRotationStatus",
+        "kms:ListKeyRotations",
+        "kms:ListResourceTags",
+        "kms:ListKeyPolicies",
+        "kms:GetKeyPolicy",
+        "kms:ListGrants",
+        "kms:GetKeyLastUsage",
+        "secretsmanager:ListSecrets",
+        "ec2:DescribeVolumes",
+        "ec2:DescribeSnapshots",
+        "rds:DescribeDBInstances",
+        "rds:DescribeDBClusters",
+        "s3:ListAllMyBuckets",
+        "s3:GetEncryptionConfiguration",
+        "lambda:ListFunctions",
+        "logs:DescribeLogGroups",
+        "ssm:DescribeParameters",
+        "elasticfilesystem:DescribeFileSystems",
+        "dynamodb:ListTables",
+        "dynamodb:DescribeTable",
+        "sqs:ListQueues",
+        "sqs:GetQueueAttributes",
+        "sns:ListTopics",
+        "sns:GetTopicAttributes",
+        "bedrock:ListAgents",
+        "bedrock:GetAgent"
+      ],
+      "Resource": "*"
     }
   ]
 }
@@ -96,6 +134,12 @@ The custom policy below covers the services that have no read-only AWS managed p
   ### Warning
 
   Do not use `SecretsManagerReadWrite`. It grants read and write access on secrets and is not a safe substitute.
+</Callout>
+
+<Callout icon="🚧" theme="warning">
+  ### **Key policies control access too**
+
+  Each KMS key's own key policy also controls what the scanner can read. A key whose key policy doesn't delegate access to IAM (no statement for the account root) needs a statement that allows the scanner's IAM Role. Otherwise, the key is listed as **Partially Evaluated**, and the policies that depend on the missing data are not evaluated.
 </Callout>
 
 ### Granular Permissions
@@ -116,6 +160,7 @@ The permissions listed below are required for the scan to complete successfully.
 | **AI Agents**    | `bedrock:GetAgent`                                 | Agents that can't be read are skipped and reported as a gap. The scan fails if no agent can be read        |
 | **AI Agents**    | `bedrock-agentcore:ListAgentRuntimes`              | AgentCore agents are skipped and reported as a gap. The scan fails if no Bedrock Agents were found either  |
 | **AI Agents**    | `bedrock-agentcore:GetAgentRuntime`                | Runtimes that can't be read are skipped and reported as a gap. The scan fails if no agent was found at all |
+| **Keys**         | `kms:ListKeys` | The scan fails |
 
 A failure in any selected object type marks the whole scan as failed.
 
@@ -146,8 +191,18 @@ These permissions are optional. If missing, the scan still completes, but with r
 | **AI Agents**  | `access-analyzer:ListAnalyzers`<br />`access-analyzer:ListFindings`                                                                                                                          | Agent execution roles and Lambda functions that IAM Access Analyzer reports as reachable from outside the account. Requires an IAM Access Analyzer in the Target's region                   |
 | **AI Agents**  | `kms:DescribeKey`<br />`kms:GetKeyRotationStatus`                                                                                                                                            | Whether automatic rotation is enabled on the customer managed KMS key that encrypts an agent                                                                                                |
 | **AI Agents**  | `bedrock-agentcore:ListGateways`<br />`bedrock-agentcore:ListGatewayTargets`                                                                                                                 | The number of MCP gateways in the account and the targets they route to                                                                                                                     |
+| **Keys**       | `kms:ListAliases` | Key names. If missing, keys are named by their key ID |
+| **Keys**       | `kms:DescribeKey` | Key state, algorithm, and key material origin. If missing, the key is listed as **Not Evaluated** |
+| **Keys**       | `kms:GetKeyRotationStatus`<br />`kms:ListKeyRotations` | Rotation status and last rotation date |
+| **Keys**       | `kms:ListResourceTags` | The key's `Owner` tag and other tags |
+| **Keys**       | `kms:ListKeyPolicies`<br />`kms:GetKeyPolicy`<br />`kms:ListGrants` | Who can administer and use each key: public access, cross-account access, separation of duties, and the number of identities that can use the key |
+| **Keys**       | `kms:GetKeyLastUsage` | The last cryptographic use of each key. If missing, it is read from CloudTrail instead |
+| **Keys**       | `cloudtrail:LookupEvents` | The last use of each key when KMS has no record of it, and the identity that created each key, from `CreateKey` events in the last 90 days |
+| **Keys**       | `secretsmanager:ListSecrets`<br />`ec2:DescribeVolumes`<br />`ec2:DescribeSnapshots`<br />`rds:DescribeDBInstances`<br />`rds:DescribeDBClusters`<br />`s3:ListAllMyBuckets`<br />`s3:GetEncryptionConfiguration`<br />`lambda:ListFunctions`<br />`logs:DescribeLogGroups`<br />`ssm:DescribeParameters`<br />`elasticfilesystem:DescribeFileSystems`<br />`dynamodb:ListTables`<br />`dynamodb:DescribeTable`<br />`sqs:ListQueues`<br />`sqs:GetQueueAttributes`<br />`sns:ListTopics`<br />`sns:GetTopicAttributes`<br />`bedrock:ListAgents`<br />`bedrock:GetAgent` | The resources each key encrypts: Secrets Manager secrets, EBS volumes and snapshots, RDS instances and Aurora clusters, S3 bucket default encryption, Lambda functions, CloudWatch Logs groups, SSM SecureString parameters, EFS file systems, DynamoDB tables, SQS queues, SNS topics, and Bedrock agents. Each resource type that can't be read is left out of the count and reported as a gap |
 
 Each gap entry names the skipped resource, the missing permissions, and the AWS managed policy or custom policy that grants them.
+
+To evaluate the **Unrestricted Key Decrypt Permission** identity policy, select both the **Identities** and **Keys** object types on the scanner.
 
 ## Create an AWS Scanner in the Akeyless Console
 
