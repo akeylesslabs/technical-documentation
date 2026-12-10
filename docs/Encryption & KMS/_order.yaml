@@ -8,5 +8,6 @@
 - key-rotation
 - kmip-server
 - passkey-1
+- post-quantum-classic-keys
 - tde
 - tokenization
