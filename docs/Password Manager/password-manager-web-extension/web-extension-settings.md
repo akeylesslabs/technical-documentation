@@ -158,6 +158,10 @@ Signing out clears your session but keeps your dark mode choice and your remembe
 method and Access ID, so signing back in is quick. See
 [Signing In to the Web Extension](https://docs.akeyless.io/docs/web-extension-sign-in).
 
+## Site field mappings
+
+Account administrators also see **Site field mappings** in Settings. Unlike the toggles above, a mapping applies to every signed-in user of the account, not only this browser. See [Site field mappings](https://docs.akeyless.io/docs/web-extension-site-field-mappings).
+
 ## Related
 
 - [Using Autofill / Password Injection](https://docs.akeyless.io/docs/using-autofillpassword-injection-functionality-1)

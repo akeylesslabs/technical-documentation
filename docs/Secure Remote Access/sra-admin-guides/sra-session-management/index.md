@@ -20,7 +20,8 @@ Use this section to move from reactive troubleshooting to continuous runtime mon
 1. Fleet health and instance monitoring: [Cluster and Instance Health](https://docs.akeyless.io/docs/sra-cluster-and-instance-health)
 2. Active and historical session visibility: [Sessions Overview](https://docs.akeyless.io/docs/sra-sessions-overview)
 3. Session recording storage and retrieval: [RDP Recordings](https://docs.akeyless.io/docs/sra-rdp-recordings) and [Web Access Session Recording](https://docs.akeyless.io/docs/sra-web-access-session-recording)
-4. Upgrade and compatibility monitoring: [Version Drift and Upgrade Signals](https://docs.akeyless.io/docs/sra-version-drift-and-upgrade-signals)
+4. SSH session log content (output, keystrokes, masking): [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings)
+5. Upgrade and compatibility monitoring: [Version Drift and Upgrade Signals](https://docs.akeyless.io/docs/sra-version-drift-and-upgrade-signals)
 
 For storage sizing and retention planning, use [Storage and Recording Capacity](https://docs.akeyless.io/docs/sra-storage-and-recording-capacity).
 
@@ -47,6 +48,8 @@ For full recording configuration options (quality, upload destination, compressi
 ### Terminal-Based Sessions
 
 For terminal-based sessions (such as SSH, DB, and Kubernetes), the system records a full transcript of the commands entered and their corresponding outputs. Session forwarding destination guidance is documented under Integrations and Automation.
+
+For SSH sessions, what gets captured in that transcript — output, keystrokes, and secret masking — is configurable from the Console, CLI, and API/SDK. See [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings).
 
 > ℹ️ **Note:**
 >

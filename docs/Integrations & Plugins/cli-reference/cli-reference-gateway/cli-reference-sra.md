@@ -40,7 +40,7 @@ akeyless gateway-update-remote-access
 
 ### `gateway update remote-access`
 
-Configures global SRA behavior for the gateway: which bastion redirect URLs and SSH tunnel URLs are allowed, the default session time-to-live, SSH certificate signing settings (legacy algorithm and key exchange algorithms), the RDP/SSH username sub-claim mapping used for externally provided usernames, keyboard layout for web sessions, whether the session recording indicator is shown to users, SSH session recording content (capture output, capture keystrokes, mask secrets, mask patterns), SSH port and agent forwarding, and access ID allow and block lists for Remote Access sessions.
+Configures global SRA behavior for the gateway: which bastion redirect URLs and SSH tunnel URLs are allowed, the default session time-to-live, SSH certificate signing settings (legacy algorithm and key exchange algorithms), the RDP/SSH username sub-claim mapping used for externally provided usernames, keyboard layout for web sessions, whether the session recording indicator is shown to users, SSH session recording content (capture output, capture keystrokes, mask secrets, mask patterns), SSH port and agent forwarding, and access ID allow and block lists for Remote Access sessions. See [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings) for the recording-related flags.
 Accepted alias: `gateway-update-remote-access`.
 
 ```shell
@@ -69,7 +69,7 @@ akeyless gateway update remote-access
 
 `--capture-output[=true]`: Record the target's output. When `false`, only commands are recorded.
 
-`--capture-keystrokes[=false]`: Also record every key as typed, including keys at hidden prompts (passwords)
+`--capture-keystrokes[=false]`: Also record every key as typed, including keys at hidden prompts (passwords); setting this to `true` prints a keystroke-capture warning
 
 `--mask-secrets[=true]`: Replace known secret formats with `[masked]`
 
@@ -348,7 +348,7 @@ The `stdout` provider writes session logs directly to the gateway process standa
 
 ### `gateway get remote-access`
 
-Returns the current SRA configuration for the gateway as a JSON object with four sub-objects: `global` (allowed URLs, session TTL, keyboard layout, legacy SSH settings, and the `allowed_access_ids`/`blocked_access_ids` lists), `ssh_bastion` (SSH-specific settings, including `capture_output`, `capture_keystrokes`, `mask_secrets`, `mask_patterns`, `allow_port_forwarding`, and `allow_agent_forwarding`), `web_bastion` (web access and RDP recording settings), and `desktop_app` (desktop application settings).
+Returns the current SRA configuration for the gateway as a JSON object with four sub-objects: `global` (allowed URLs, session TTL, keyboard layout, legacy SSH settings, and the `allowed_access_ids`/`blocked_access_ids` lists), `ssh_bastion` (SSH-specific settings, including `capture_output`, `capture_keystrokes`, `mask_secrets`, `mask_patterns`, `allow_port_forwarding`, and `allow_agent_forwarding`; see [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings)), `web_bastion` (web access and RDP recording settings), and `desktop_app` (desktop application settings).
 Accepted alias: `gateway-get-remote-access`.
 
 ```shell

@@ -268,6 +268,10 @@ akeyless create-pki-cert-issuer \
 
 `--tag`: List of the tags attached to this key. To specify multiple tags use argument multiple times: `--tag Tag1 --tag Tag2`
 
+> ℹ️ **ML-DSA signer key (Private CA):**
+>
+> `--signer-key-name` also accepts an ML-DSA classic key (`MLDSA44`, `MLDSA65`, `MLDSA87`) as the signer for a Private CA issuer. An ML-DSA signer key cannot be combined with `--create-private-ocsp` or `--create-public-ocsp`. Every gateway connected to the account must be version `5.9.0` or later to use an ML-DSA signer key.
+
 ### `generate-csr`
 
 Generates a new Certificate Signing Request (CSR)
@@ -293,6 +297,10 @@ akeyless generate-csr \
 `-a, --alg`: Algorithm to use for generating the new key (`RSA1024`, `RSA2048`, `RSA3072`, `RSA4096`, `EC256`, `EC384`)
 
 `--hash-algorithm[=SHA256]`: Specifies the hash algorithm used for the encryption key's operations, available options: [`SHA256`, `SHA384`, `SHA512`] (only for **RSA** and **EC** keys)
+
+> ℹ️ **ML-DSA keys:**
+>
+> `generate-csr` works with an existing ML-DSA classic key (`MLDSA44`, `MLDSA65`, `MLDSA87`) passed with `--name`. Generating a new ML-DSA key inline with `--generate-key` is not supported; create the key first with `create-classic-key`. `--export-private-key` is refused for an ML-DSA key.
 
 `-c, --common-name`: **Required**, common name to be included in the CSR certificate
 
@@ -407,6 +415,10 @@ akeyless get-pki-certificate \
 >
 > For GlobalSign-based public CA issuance, a single `get-pki-certificate` request is handled as a single issuance flow to avoid duplicate certificate issuance during transient retries.
 
+> ℹ️ **ML-DSA leaf keys:**
+>
+> A Private CA issuer with an RSA, EC, or DFC RSA signer key can issue a certificate for an ML-DSA (`MLDSA44`, `MLDSA65`, `MLDSA87`) client key, supplied as a public key, a PKCS#8 private key, or a CSR. The certificate's Key Usage is limited to `digitalSignature`, `contentCommitment`, `keyCertSign`, and `cRLSign`, per RFC 9881. A supplied ML-DSA private key is stored in seed-only PKCS#8 form. Public CA issuers refuse ML-DSA client keys. PFX/JKS download or provisioning of a certificate with an ML-DSA private key is not supported.
+
 ### `validate-certificate-challenge`
 
 Validates an ACME HTTP-01 challenge and finalizes certificate issuance (Phase 2)
@@ -461,6 +473,10 @@ akeyless renew-certificate \
 `--generate-key`: Generate a new key as part of the certificate renewal
 
 `-c, --cert-issuer-name`: Optional,the name of the PKI certificate issuer, relevant only for **imported** Certificates.
+
+> ℹ️ **ML-DSA certificates:**
+>
+> Renewing a certificate issued with an ML-DSA key is supported with the stored key, with `--generate-key` (generates a new ML-DSA key matching the certificate's parameter set), through gateway auto-renewal, and when the certificate is associated with a named ML-DSA classic key.
 
 ### `update-pki-cert-issuer`
 
@@ -567,6 +583,10 @@ akeyless update-pki-cert-issuer \
 `--add-tag`: List of the new tags that will be attached to this item. To specify multiple tags use the argument multiple times: `--add-tag Tag1` `--add-tag Tag2`
 
 `--rm-tag`: List of the existent tags that will be removed from this item. To specify multiple tags use the argument multiple times: `--rm-tag Tag1 --rm-tag Tag2`
+
+> ℹ️ **ML-DSA signer key (Private CA):**
+>
+> `--signer-key-name` also accepts an ML-DSA classic key (`MLDSA44`, `MLDSA65`, `MLDSA87`) as the signer for a Private CA issuer. An issuer with OCSP enabled cannot be updated to an ML-DSA signer key, and an ML-DSA issuer cannot be updated to enable OCSP. Every gateway connected to the account must be version `5.9.0` or later to use an ML-DSA signer key.
 
 ## Certificate Storage
 
