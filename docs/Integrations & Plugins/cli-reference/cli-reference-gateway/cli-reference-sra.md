@@ -40,7 +40,7 @@ akeyless gateway-update-remote-access
 
 ### `gateway update remote-access`
 
-Configures global SRA behavior for the gateway: which bastion redirect URLs and SSH tunnel URLs are allowed, the default session time-to-live, SSH certificate signing settings (legacy algorithm and key exchange algorithms), the RDP/SSH username sub-claim mapping used for externally provided usernames, keyboard layout for web sessions, and whether the session recording indicator is shown to users.
+Configures global SRA behavior for the gateway: which bastion redirect URLs and SSH tunnel URLs are allowed, the default session time-to-live, SSH certificate signing settings (legacy algorithm and key exchange algorithms), the RDP/SSH username sub-claim mapping used for externally provided usernames, keyboard layout for web sessions, whether the session recording indicator is shown to users, and what SSH session recording captures (output, keystrokes, and secret masking). See [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings) for the recording-related flags.
 Accepted alias: `gateway-update-remote-access`.
 
 ```shell
@@ -64,6 +64,14 @@ akeyless gateway update remote-access
 `--kexalgs[=use-existing]`: SSH key exchange algorithm configuration
 
 `--hide-session-recording`: Show or hide session recording indication (`true` or `false`)
+
+`--capture-output`: Include the target's terminal output in SSH session logs; set to `false` to record commands only (`true` or `false`, default `true`)
+
+`--capture-keystrokes`: Record every keystroke exactly as entered in SSH session logs, including input typed at hidden prompts such as password prompts (`true` or `false`, default `false`); setting this to `true` prints a keystroke-capture warning
+
+`--mask-secrets`: Redact values that match known secret formats in SSH session logs, replacing them with `[masked]` (`true` or `false`, default `true`)
+
+`--mask-patterns`: Additional RE2 regular expression for redacting values from SSH session logs; repeat to add more patterns, or pass an empty value to remove all custom patterns
 
 `--keyboard-layout[=use-existing]`: Keyboard layout for web bastion sessions
 
@@ -332,7 +340,7 @@ The `stdout` provider writes session logs directly to the gateway process standa
 
 ### `gateway get remote-access`
 
-Returns the current SRA configuration for the gateway as a JSON object with four sub-objects: `global` (allowed URLs, session TTL, keyboard layout, and legacy SSH settings), `ssh_bastion` (SSH-specific settings), `web_bastion` (web access and RDP recording settings), and `desktop_app` (desktop application settings).
+Returns the current SRA configuration for the gateway as a JSON object with four sub-objects: `global` (allowed URLs, session TTL, keyboard layout, and legacy SSH settings), `ssh_bastion` (SSH-specific settings, including the session recording content settings described in [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings)), `web_bastion` (web access and RDP recording settings), and `desktop_app` (desktop application settings).
 Accepted alias: `gateway-get-remote-access`.
 
 ```shell
