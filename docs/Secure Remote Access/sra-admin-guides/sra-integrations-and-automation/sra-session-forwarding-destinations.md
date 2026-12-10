@@ -37,7 +37,7 @@ This list matches the current forwarding endpoint family in the API reference.
 
 Use one of the following:
 
-* Console path: Open the relevant gateway in the gateway management UI, then navigate to **Remote Access** and **Session Forwarding**.
+* Console path: **Manage Gateway → Remote Access → Session Recording → Session Log Forwarding**. The page has a **Log Destination** section, where these forwarding destinations are configured, and a **Recording Content** section for the session recording settings - see [Session Recording Settings](https://docs.akeyless.io/docs/sra-advanced-configuration-k8s#session-recording-settings).
 * CLI command family: `gateway-update-remote-access-session-forwarding-*`
 * API endpoint family: `gwupdateremoteaccesssessionlogs*`
 
