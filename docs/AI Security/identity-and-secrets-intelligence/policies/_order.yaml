@@ -1,5 +1,6 @@
 - secret-policies
 - identity-policies
+- nhi-policies
 - certificate-policies
 - key-policies
 - ai-agents-policies
