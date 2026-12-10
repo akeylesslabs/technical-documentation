@@ -111,7 +111,10 @@ akeyless target create db \
 --host <Database host> \
 --port <Database port> \
 --user-name <Database user name> \
---oracle-service-name <oracle db service name>
+--oracle-service-name <oracle db service name> \
+--oracle-standby-host <standby db host> \
+--oracle-standby-port <standby db port> \
+--oracle-failover-timeout <connection timeout per host, in seconds (1-60, default 3)>
 ```
 ```shell PostgreSQL
 akeyless target create db \

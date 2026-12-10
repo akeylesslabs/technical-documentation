@@ -75,6 +75,7 @@ find, fill and share credentials without leaving the page you are on.
 - [Preconfigured Package](https://docs.akeyless.io/docs/web-extension-preconfigured-package)
 - [Branding & Customization](https://docs.akeyless.io/docs/web-extension-branding)
 - [Account Policies Affecting the Extension](https://docs.akeyless.io/docs/web-extension-account-policies)
+- [Site field mappings](https://docs.akeyless.io/docs/web-extension-site-field-mappings)
 - [Troubleshooting](https://docs.akeyless.io/docs/web-extension-troubleshooting)
 
 ## Secrets Automation
