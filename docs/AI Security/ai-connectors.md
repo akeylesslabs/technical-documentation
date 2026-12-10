@@ -24,9 +24,9 @@ Use **Add** to open the create wizard, or select an existing row to open its det
 
 The create wizard has three steps:
 
-1. **Select Type** — Choose **Remote MCP** or **Local MCP & Connectors**.
-2. **Basic Configuration** — Fields depend on the type chosen in step 1.
-3. **Agentic Runtime Authority** — Turn on Agentic Runtime Authority, then configure rules and AI Quorum.
+1. **Select Type** - Choose **Remote MCP** or **Local MCP & Connectors**.
+2. **Basic Configuration** - Fields depend on the type chosen in step 1.
+3. **Agentic Runtime Authority** - Turn on Agentic Runtime Authority, then configure rules and AI Quorum.
 
 ### Step 1: Select Type
 
@@ -37,25 +37,25 @@ The create wizard has three steps:
 
 **For Remote MCP**, this step collects the fields of the new static secret:
 
-* **Name** — the AI Connector's name is the secret's name; there is no separate display name.
-* **Location** — the path the secret is saved under.
+* **Name** - the AI Connector's name is the secret's name; there is no separate display name.
+* **Location** - the path the secret is saved under.
 * **Description**
 * **Tags**
 * **Delete Protection**
-* **Type** — one of:
+* **Type** - one of:
   * **Bearer Token**
   * **OAuth 2.1 Client Credentials**
   * **OAuth 2.1 Authorization Code**
-* **Protection Key** — the encryption key used for the secret value; the account default is used when none is chosen.
-* **Value** — the fields required by the selected type (for example the bearer token, or the OAuth client ID, client secret, token URL, scopes, and redirect URI).
+* **Protection Key** - the encryption key used for the secret value; the account default is used when none is chosen.
+* **Value** - the fields required by the selected type (for example the bearer token, or the OAuth client ID, client secret, token URL, scopes, and redirect URI).
 
 **For Local MCP & Connectors**, this step is a picker of existing secrets. Only dynamic and rotated secrets of a type Agentic Runtime Authority supports are listed:
 
-| Category | Supported types |
-| --- | --- |
-| Local MCP (cloud and platform) | AWS (dynamic, rotated), Google Cloud (dynamic, rotated), Azure (rotated), Kubernetes, EKS, and GKE (dynamic), GitHub (dynamic) |
-| Direct connector — databases (dynamic, rotated) | MySQL, PostgreSQL, SQL Server, Oracle, Snowflake, SAP HANA, Redshift, MongoDB, Redis, Cassandra |
-| Direct connector — hosts | SSH (rotated), Windows and LDAP (dynamic, rotated), RDP (dynamic), a linked target (rotated), plus dynamic secrets on a linked target |
+| Category                                        | Supported types                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Local MCP (cloud and platform)                  | AWS (dynamic, rotated), Google Cloud (dynamic, rotated), Azure (rotated), Kubernetes, EKS, and GKE (dynamic), GitHub (dynamic)        |
+| Direct connector - databases (dynamic, rotated) | MySQL, PostgreSQL, SQL Server, Oracle, Snowflake, SAP HANA, Redshift, MongoDB, Redis, Cassandra                                       |
+| Direct connector - hosts                        | SSH (rotated), Windows and LDAP (dynamic, rotated), RDP (dynamic), a linked target (rotated), plus dynamic secrets on a linked target |
 
 ### Step 3: Agentic Runtime Authority
 
@@ -70,14 +70,14 @@ Agentic Runtime Authority is required to finish the wizard:
 
 Selecting an AI Connector from the list opens a details drawer with two tabs:
 
-* **General** — the Basic Configuration fields from the create wizard.
-* **Agentic Runtime Authority** — the input rules, output rules, and AI Quorum setting.
+* **General** - the Basic Configuration fields from the create wizard.
+* **Agentic Runtime Authority** - the input rules, output rules, and AI Quorum setting.
 
 Saving changes from either tab updates the underlying secret.
 
-## Remove An AI Connector
+## Delete An AI Connector
 
-Removing an AI Connector from the list clears only its AI Connector marking. It does not delete the secret, and it does not clear the secret's stored Agentic Runtime Authority rules or AI Quorum setting — those values stay on the secret in case it is added back as an AI Connector later. Because the Gateway refuses every Agentic Runtime Authority call on a secret that is not currently marked as an AI Connector, removing it stops agents from reaching it through Agentic Runtime Authority even though the stored rules are not cleared.
+Deleting an AI Connector from the list clears only its AI Connector object. It does not delete the secret, and it does not clear the secret's stored Agentic Runtime Authority rules or AI Quorum setting, those values stay on the secret in case it is added back as an AI Connector later. Because the Gateway refuses every Agentic Runtime Authority call on a secret that is not currently marked as an AI Connector, removing it stops agents from reaching it through Agentic Runtime Authority even though the stored rules are not cleared.
 
 ## CLI And API Parity
 
