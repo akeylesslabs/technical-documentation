@@ -7,18 +7,18 @@ metadata:
   description: ''
   robots: index
 ---
-Akeyless Identity & Secrets Intelligence provides centralized discovery, risk assessment, and remediation support for identities, secrets, and certificates across cloud accounts, Kubernetes clusters, GitHub, and Akeyless environments. It scans connected sources and evaluates discovered assets against security policies to identify policy violations and security risks, including exposed secrets, excessive privileges, and certificate lifecycle issues. Findings include risk severity and contextual relationships between affected assets and connected resources, enabling security teams to assess the potential blast radius of a compromise, understand downstream impact, and prioritize remediation. By combining policy-driven detection, dependency visibility, and remediation guidance, Identity & Secrets Intelligence helps address security gaps and reduce identity- and credential-related exposure.
+Akeyless Identity & Secrets Intelligence provides centralized discovery, risk assessment, and remediation support for identities, secrets, certificates, and encryption keys across cloud accounts, Kubernetes clusters, GitHub, and Akeyless environments. It scans connected sources and evaluates discovered assets against security policies to identify policy violations and security risks, including exposed secrets, excessive privileges, and certificate lifecycle issues. Findings include risk severity and contextual relationships between affected assets and connected resources, enabling security teams to assess the potential blast radius of a compromise, understand downstream impact, and prioritize remediation. By combining policy-driven detection, dependency visibility, and remediation guidance, Identity & Secrets Intelligence helps address security gaps and reduce identity- and credential-related exposure.
 
 ## How It Works
 
-1. **Discover**: Scanners enumerate every secret, identity, and certificate across a connected environment.
-2. **Evaluate**: Policies assess that inventory against built-in rules for secret hygiene, identity privilege, and certificate lifecycle risk.
+1. **Discover**: Scanners enumerate every secret, identity, certificate, and key across a connected environment.
+2. **Evaluate**: Policies assess that inventory against built-in rules for secret hygiene, identity privilege, certificate lifecycle, and key-management risk.
 3. **Remediate**: Any object in violation surfaces as a finding in Inventory. Its **Security Graph** tab maps the roles, identities, and resources connected to that finding, and its **Remediate** tab, including **AI-Powered Remediation**, provides the fix.
 
 ## Key Features
 
-* Continuous discovery of secrets, identities, and certificates across connected environments
-* Built-in policies covering secret hygiene, identity privilege, and certificate lifecycle risk
+* Continuous discovery of secrets, identities, certificates, and keys across connected environments
+* Built-in policies covering secret hygiene, identity privilege, certificate lifecycle, and key-management risk
 * Graph-based investigation of related objects and blast radius
 * AI-powered remediation assistance on individual findings
 * Dashboard with security posture, trends, and status indicators to prioritize investigation and remediation

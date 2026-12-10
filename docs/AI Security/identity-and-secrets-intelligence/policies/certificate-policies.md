@@ -25,3 +25,4 @@ Identity & Secrets Intelligence currently ships the following built-in Certifica
 - [Policies](doc:policies)
 - [Secret Policies](doc:secret-policies)
 - [Identity Policies](doc:identity-policies)
+- [Key Policies](doc:key-policies)

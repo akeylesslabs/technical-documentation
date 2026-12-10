@@ -16,6 +16,7 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **Publicly Accessible Identity**                 | Critical | An identity reachable without IP or principal restrictions                                                                                                                     |
 | **Excessive Access / Least Privilege Violation** | High     | An identity holding more permissions than it needs (for example, more than 50 permissions on AWS/GCP, or more than 20 permissions, 10 roles, or 5 wildcard grants on Akeyless) |
 | **Missing Subject Claims or Conditions**         | High     | A trust policy that lacks the subject claims or conditions required for OIDC/SAML federation                                                                                   |
+| **Unrestricted Key Decrypt Permission**           | High     | An identity granted key-decrypt permission on a wildcard scope: all AWS KMS keys, a GCP project/folder/org-level decrypt role, an Azure management-group/subscription-level Key Vault Crypto User role, or an Akeyless access role with read access to a wildcard path covering keys in more than one folder |
 | **Human Identity Without MFA**                   | High     | A human user account without multi-factor authentication enabled                                                                                                               |
 | **Credentials Not Rotated**                      | High     | Credentials that haven't been rotated in over 90 days                                                                                                                          |
 | **Credentials Expired**                          | High     | Credentials that have already expired                                                                                                                                          |
@@ -35,5 +36,6 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 - [Policies](doc:policies)
 - [Secret Policies](doc:secret-policies)
 - [Certificate Policies](doc:certificate-policies)
+- [Key Policies](doc:key-policies)
 
 ###
