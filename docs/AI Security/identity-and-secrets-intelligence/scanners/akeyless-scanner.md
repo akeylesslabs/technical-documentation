@@ -13,10 +13,12 @@ Each scanner covers one or more object types, selected when the scanner is creat
 
 | Object Type      | What is discovered                                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Secrets**      | Static and rotated secrets, with their tags, dates, and rotation details, plus Targets                                                                                                     |
+| **Secrets**      | Static, rotated, and dynamic secrets, with their tags and dates, plus Targets. Dynamic secrets are discovered as placeholder nodes: no value is read or stored, and the node detail shows the producer type and target instead of rotation or expiry details |
 | **Certificates** | Certificates stored in Akeyless, with their status, algorithms, and validity dates                                                                                                         |
 | **Identities**   | Auth methods, Access Roles, and role assignments, showing which identities can access which secrets and certificates, including identities set up for AI agents that haven't been used yet |
 | **AI Agents**    | AI agents that use Secretless AI or Agentic Runtime Authority, with the identity they run as, the secrets they used, and the secrets they can access                                       |
+
+Dynamic secrets are discovered with the same graph relations and RTA chips as static and rotated secrets: a role that can generate a credential from a dynamic secret shows a grant to it, and an agent or RTA session that uses the dynamic secret shows a **USED** relation to it, even if no credential was ever generated. Because a dynamic secret has no stored value, rotation schedule, or version history, only a subset of [Secret Policies](doc:secret-policies) evaluate it — see **Dynamic Secrets** on that page.
 
 ## Prerequisite
 
