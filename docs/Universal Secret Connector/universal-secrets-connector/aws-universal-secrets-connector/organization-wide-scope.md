@@ -210,7 +210,7 @@ Run these commands from the management account.
 aws cloudformation activate-organizations-access
 ```
 
-**2. Create the StackSet.** Set `<trusted-principal-arn>` to the identity ARN from Step 2. Remove the `ExternalId` line: the Gateway doesn't send an External ID when it assumes `AkeylessUSCRole`, so a role that requires one can't be assumed.
+**2. Create the StackSet.** Set `<trusted-principal-arn>` to the identity ARN from Step 2.
 
 ```shell
 aws cloudformation create-stack-set \
@@ -220,8 +220,7 @@ aws cloudformation create-stack-set \
   --permission-model SERVICE_MANAGED \
   --auto-deployment Enabled=true,RetainStacksOnAccountRemoval=false \
   --parameters \
-    ParameterKey=TrustedPrincipalArn,ParameterValue=<trusted-principal-arn> \
-    ParameterKey=ExternalId,ParameterValue=<external-id>
+    ParameterKey=TrustedPrincipalArn,ParameterValue=<trusted-principal-arn>
 ```
 
 **3. Deploy it to the OUs you want.** Use the Organization root ID to cover every account, or specific OU IDs.
@@ -364,11 +363,12 @@ The same flags work with `usc get`, `usc create`, `usc update`, and `usc delete`
 
 **API**
 
-For list and get, pass `account_id` and `region` as query parameters. For create, update, and delete, add them to the request body:
+Add `aws-account-id` and `region` to the request body of `/usc-list`, `/usc-get`, `/usc-create`, `/usc-update`, and `/usc-delete`. For example, to list secrets:
 
 ```json
 {
-  "account": "123456789012",
+  "usc-name": "/prod/aws-usc",
+  "aws-account-id": "123456789012",
   "region": "us-east-1"
 }
 ```
