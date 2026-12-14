@@ -1,5 +1,5 @@
 ---
-title: GitLab HVP Plugin
+title: Gitlab Secrets Plugin
 deprecated: false
 hidden: true
 metadata:
