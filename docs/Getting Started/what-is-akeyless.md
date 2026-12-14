@@ -90,7 +90,7 @@ Provide zero-trust, secretless access for AI agents to protected resources, with
 
 ### Secrets & Identity Discovery
 
-Obtain comprehensive visibility into secrets and the human, machine, and AI agent identities that hold access to them, then identify and remediate the risks they pose.
+Obtain comprehensive visibility into secrets certificates and keys, and into the human, machine, and AI agent identities that hold access to them, then identify and remediate the risks they pose.
 
 ***
 
