@@ -139,7 +139,7 @@ By default, GitLab writes the fetched secret to a temporary file and points the 
 
 GitLab's native Secrets plugin integration treats a secret fetched through the plugin the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
 
-### Static Secret,
+### Static Secret
 
 **Example: Akeyless Gateway&#x20;**
 
