@@ -1,5 +1,5 @@
 ---
-title: Oracle TDE Migration - Fallback and Rollback
+title: Fallback and Rollback
 excerpt: >-
   How to return to a known good state from any stage of a forward or reverse
   Oracle TDE migration with Akeyless, including restoring from a wallet backup.
