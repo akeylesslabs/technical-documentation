@@ -1,6 +1,5 @@
 ---
 title: TDE
-slug: tde
 excerpt: Transparent Data Encryption (TDE)
 deprecated: false
 hidden: false
@@ -10,6 +9,7 @@ metadata:
   robots: index
 next:
   description: ''
+slug: tde
 ---
 Transparent Data Encryption (TDE) is a security feature that provides encryption of sensitive data stored in database tables and tablespaces. This ensures that the data at rest, that is, the data stored on disk, is protected from unauthorized access. The primary purpose of TDE is to prevent data breaches resulting from stolen or improperly accessed storage media.
 
@@ -42,6 +42,17 @@ Implementing TDE offers several benefits for organizations looking to secure the
 ## [TDE for Oracle Database](https://docs.akeyless.io/docs/transparent-data-encryption-tde-for-oracle)
 
 To set up TDE for Oracle Database, Akeyless provides a PKCS#11 shared library file. PKCS#11 is a standard that defines a platform-independent API for accessing cryptographic tokens such as hardware security modules (HSMs) and smart cards. By using the Akeyless PKCS#11 shared library, organizations can integrate their Oracle Database with the Akeyless Platform for secure key management and encryption operations.
+
+| Your Oracle Database                                                                                   | Guide                                                                                        |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Does not use TDE yet                                                                                   | [TDE for Oracle](https://docs.akeyless.io/docs/transparent-data-encryption-tde-for-oracle)   |
+| Already uses TDE with a software keystore (FILE wallet), or must return from Akeyless to a FILE wallet | [Oracle TDE Keystore Migration](https://docs.akeyless.io/docs/oracle-tde-migration-overview) |
+
+<Callout icon="⚠️" theme="warn">
+  ### **Warning:**
+
+  Do not follow the new database setup on a database that already has a TDE wallet. It creates a new keystore and hides the existing master keys. Use the migration guides instead.
+</Callout>
 
 ## [TDE for SQL Server](https://docs.akeyless.io/docs/tde-for-mssql)
 
