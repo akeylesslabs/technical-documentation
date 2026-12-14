@@ -38,23 +38,25 @@ The rest of this page configures TDE with Akeyless on a database that has **no T
 
 ## Key Concepts
 
-* **Tablespace keys and table keys** encrypt the data. They are stored inside the database and are created by Oracle.
-* **The TDE master encryption key** wraps those keys. Each container, `CDB$ROOT` and every PDB, has its own master key. With this integration the master keys are created and kept in Akeyless.
+* **Tablespace keys and table keys** encrypt the data. They are the data encryption keys (DEKs). They are stored inside the database and are created by Oracle.
+* **The TDE master encryption key** (MEK) wraps those keys. Each container, `CDB$ROOT` and every PDB, has its own master key. With this integration the master keys are created and kept in Akeyless.
 * **The keystore** is where Oracle finds the master keys. `TDE_CONFIGURATION` names it: `HSM` for Akeyless, `FILE` for a software keystore, `HSM|FILE` for Akeyless with a software keystore that supplies the credential for auto-login.
 * Encryption and decryption are transparent to applications. No application or schema change is needed.
 
 Akeyless adds central key management, access control, and auditing for the master keys. If the master keys become unavailable, the encrypted data cannot be read, so the key items in Akeyless and the wallet files must be protected and backed up like the data itself.
 
+The database encrypts and decrypts data itself, with keys it holds in memory, so the speed of bulk encryption does not depend on Akeyless. The database calls Akeyless to wrap or unwrap those keys with a master key: when a keystore is opened, when a master key is created or rotated, and when a new encrypted tablespace or encrypted column key is created. Oracle also checks the external keystore with a heartbeat every three seconds and closes the keystore when the check fails. The availability of the Akeyless endpoint is therefore part of the availability of the database. See [Plan for Availability](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#plan-for-availability).
+
 ## Prerequisites
 
-| Requirement                                                 | Reference                                                                                                                                    |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Oracle Database 19c or later on Linux x86-64                |                                                                                                                                              |
-| Akeyless Authentication Method, Access Role, and key folder | [Configure Akeyless](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#configure-akeyless)                                    |
-| `libakeyless.so` installed on every database host           | [Install the Akeyless PKCS#11 Library](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#install-the-akeyless-pkcs11-library) |
-| `pkcs11.conf` created, with `default_aes_mechanism="CBC"`   | [Create the Library Configuration](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#create-the-library-configuration)        |
-| Akeyless reachable from every database host                 | [Verify Connectivity](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#verify-connectivity)                                  |
-| A value for `<HSM_CREDENTIAL>`                              | [The HSM Credential](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#the-hsm-credential)                                    |
+| Requirement                                                                         | Reference                                                                                                                                    |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oracle Database 19c or later on Linux x86-64, with a current Release Update applied |                                                                                                                                              |
+| Akeyless Authentication Method, Access Role, and key folder                         | [Configure Akeyless](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#configure-akeyless)                                    |
+| `libakeyless.so` installed on every database host                                   | [Install the Akeyless PKCS#11 Library](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#install-the-akeyless-pkcs11-library) |
+| `pkcs11.conf` created, with `default_aes_mechanism="CBC"`                           | [Create the Library Configuration](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#create-the-library-configuration)        |
+| Akeyless reachable from every database host                                         | [Verify Connectivity](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#verify-connectivity)                                  |
+| A value for `<HSM_CREDENTIAL>`                                                      | [The HSM Credential](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#the-hsm-credential)                                    |
 
 Run all SQL as `SYSDBA` in `CDB$ROOT`. On a non-CDB database, omit the `CONTAINER` clause.
 
@@ -270,6 +272,20 @@ HR     EMPLOYEES  SALARY      AES 192 bits   YES  SHA-1
 ```
 
 To prove decryption after any change to the keystore, use the [Decrypt Check](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#decrypt-check).
+
+## Key Lifecycle in Akeyless
+
+| Stage                  | How it works with Oracle TDE                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Generation             | Oracle asks Akeyless to create each master key through the PKCS#11 library. The key item is created under `base_item_path`, as a DFC key by default or as a [Classic Key](https://docs.akeyless.io/docs/classic-keys).                                                                                                                                                                                              |
+| Storage                | The key material stays in Akeyless. The database host receives only the result of each wrap or unwrap operation. No master key is written to the Oracle wallet.                                                                                                                                                                                                                                                     |
+| Use                    | Controlled by the Access Role of the Authentication Method in `pkcs11.conf`. See [Role-Based Access Control](https://docs.akeyless.io/docs/rbac).                                                                                                                                                                                                                                                                   |
+| Rotation               | Started from Oracle with `SET KEY`. Each rotation creates a new key item in Akeyless. Earlier items stay in place, because earlier backups and archived redo still need them.                                                                                                                                                                                                                                       |
+| Audit                  | Key creation and key use are recorded in the [Audit Logs](https://docs.akeyless.io/docs/audit-logs) with the Access ID of the database host. Use [Log Forwarding](https://docs.akeyless.io/docs/gateway-log-forwarding) to send them to your SIEM.                                                                                                                                                                  |
+| Import and export      | Not used. TDE master keys are created by Oracle in Akeyless and are never exported to the database host. To move a database off Akeyless, use the [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet).                                                                                                                                                                    |
+| Disabling and deletion | A key item can be `Enabled`, `Disabled`, or `Pending Deletion`. See [Encryption Keys](https://docs.akeyless.io/docs/encryption-keys). Disable or delete a TDE key item only when the database has been decommissioned, or reverse-migrated, **and** every backup, archived redo log, and export that depends on it has expired. Deletion cannot be undone, and data protected by a deleted key cannot be recovered. |
+
+For the validation status of the Akeyless cryptographic modules, see [FIPS Certifications](https://docs.akeyless.io/docs/fips). To run the Gateway in FIPS mode, see [FIPS Mode](https://docs.akeyless.io/docs/fips-mode).
 
 ## Operations
 
