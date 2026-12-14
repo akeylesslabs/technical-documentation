@@ -1,5 +1,5 @@
 ---
-title: Oracle TDE Migration - Validation and Troubleshooting
+title: Validation and Troubleshooting
 excerpt: >-
   Validation queries with expected output for every stage of an Oracle TDE
   migration with Akeyless, a decrypt check for every PDB, and the most common
