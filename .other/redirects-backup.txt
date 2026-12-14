@@ -1225,3 +1225,4 @@
 /docs/saml-authentication -> /docs/auth-with-saml
 /docs/secrets -> /docs/static-secrets
 /docs/sign-up-with-email -> /docs/auth-with-email
+/docs/slack-plugin -> /docs/slack-otp
