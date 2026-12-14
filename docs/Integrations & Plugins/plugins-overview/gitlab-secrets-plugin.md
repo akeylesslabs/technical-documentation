@@ -9,7 +9,7 @@ Akeyless integrates with GitLab CI/CD pipelines through GitLab's native [Vault I
 
 Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the API GitLab's Vault Integration expects. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Vault Integration syntax,  Akeyless implements only the server side those keywords talk to.
 
-"Vault" is the name of GitLab's feature, not an Akeyless product. GitLab uses the `vault:` keyword and the `VAULT_SERVER_URL`, `VAULT_AUTH_ROLE`, and `VAULT_AUTH_PATH` variables, and the `VAULT_ID_TOKEN` token, to call the plugin, and the Akeyless [Gateway](https://docs.akeyless.io/docs/gateway) (HVP) answers those calls.
+`Vault` is the name of GitLab's feature, not an Akeyless product. GitLab uses the `vault:` keyword and the `VAULT_SERVER_URL`, `VAULT_AUTH_ROLE`, and `VAULT_AUTH_PATH` variables, and the `VAULT_ID_TOKEN` token, to call the plugin, and the Akeyless [Gateway](https://docs.akeyless.io/docs/gateway) (HVP) answers those calls.
 
 This integration can serve [Static Secrets](https://docs.akeyless.io/docs/static-secrets), [Dynamic Secrets](https://docs.akeyless.io/docs/how-to-create-dynamic-secret), and [Rotated Secrets](https://docs.akeyless.io/docs/rotated-secrets) to GitLab jobs.
 
