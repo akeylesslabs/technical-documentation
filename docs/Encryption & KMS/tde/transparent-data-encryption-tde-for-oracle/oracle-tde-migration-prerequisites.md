@@ -51,6 +51,37 @@ If the database still uses `ENCRYPTION_WALLET_LOCATION` in `sqlnet.ora` instead 
   After a migration the database cannot open its encrypted data without the key items under `base_item_path`. Protect that folder from deletion, and do not change `base_item_path` or the Akeyless account once keys exist.
 </Callout>
 
+### Separate Duties
+
+Managing the master keys in Akeyless lets you separate the people who administer the database from the people who control its keys.
+
+* Let the security team own the key folder, the Access Role, and the Authentication Method. Database administrators do not need any Akeyless permission to run the database.
+* Give each database, or each Data Guard configuration, its own Authentication Method and its own folder, so that access can be reviewed and revoked per database.
+* Grant only `create`, `read`, and `list`. Keep `delete` and role administration with the security team.
+* Prefer a cloud identity Authentication Method (`aws_iam`, `azure_ad`, `gcp`) where the hosts run in a cloud. With `access_key`, the key in `pkcs11.conf` is a credential on the database host: restrict the file as described below and rotate the access key according to your policy.
+* Review key usage in the [Audit Logs](https://docs.akeyless.io/docs/audit-logs), filtered by the Access ID used in `pkcs11.conf`, and forward the logs to your SIEM with [Log Forwarding](https://docs.akeyless.io/docs/gateway-log-forwarding).
+
+### Plan for Availability
+
+After a migration the database depends on the Akeyless endpoint continuously, not only at startup.
+
+| The database calls Akeyless | When                                                                                                            |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| To open the keystore        | Every instance startup, PDB open, and Data Guard role change                                                    |
+| For key operations          | Creating or rotating a master key, creating an encrypted tablespace or column key, `MIGRATE`, `REVERSE MIGRATE` |
+| For the keystore heartbeat  | Every three seconds, from each instance, for as long as the keystore is open                                    |
+
+The heartbeat is an Oracle mechanism for external keystores. Oracle performs a small operation with the master key through the PKCS#11 library every three seconds. **When the heartbeat fails, Oracle closes the keystore.** The database stays up, but encrypted data cannot be read or written (`ORA-28365`) until the keystore is open again. A short network interruption can be enough.
+
+* Do not point `akeyless_url` at a single Gateway instance for a production database. Run more than one Gateway instance and use the address of the load balancer or service in front of them. See [Choose a Deployment Model](https://docs.akeyless.io/docs/deploy-gateway) and [Gateway Best Practices](https://docs.akeyless.io/docs/gateway-best-practices).
+* Place the endpoint close to the database, on a network path with low and stable latency.
+* Make sure the endpoint that a standby site uses stays available when the primary site is lost.
+* Expect a constant stream of requests from every instance. Size the Gateway and your log forwarding for it.
+* Monitor the database alert log for heartbeat failures and `/logs/pkcs11.log` for request errors. See [Troubleshooting](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#troubleshooting).
+* Oracle provides events that change how many failed heartbeats are tolerated (event 28420) and how reconnection is attempted with an auto-login keystore (event 28421). Set them only with guidance from Oracle Support.
+* Include the Akeyless endpoint in the startup dependencies and in the disaster recovery runbook of the database.
+* If your organization requires FIPS-validated cryptography, see [FIPS Certifications](https://docs.akeyless.io/docs/fips) and [FIPS Mode](https://docs.akeyless.io/docs/fips-mode).
+
 ## Install the Akeyless PKCS#11 Library
 
 Run these steps as root on every database host. Replace `oracle:oinstall` with the owner and group of your Oracle software.
