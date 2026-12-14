@@ -1,7 +1,7 @@
 ---
 title: GitLab Secrets Plugin - deprecated
 excerpt: ''
-deprecated: false
+deprecated: true
 hidden: true
 metadata:
   title: ''
