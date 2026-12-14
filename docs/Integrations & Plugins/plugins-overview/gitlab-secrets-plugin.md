@@ -7,27 +7,19 @@ metadata:
 ---
 Akeyless integrates with GitLab CI/CD pipelines through GitLab's native Integration, using Akeyless HVP as the backend server. GitLab authenticates to Akeyless and reads secrets from it using its standard configuration.
 
-Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the Vault API GitLab's Vault Integration expects, so no HashiCorp Vault server needs to be deployed, licensed, or maintained; GitLab talks to HVP exactly as it would to Vault. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Vault Integration syntax, not to an Akeyless-specific interface; Akeyless implements only the server side those keywords talk to.
+Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the API GitLab's Vault Integration expects. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Integrations syntax,  Akeyless implements only the server side those keywords talk to.
 
-HVP can serve Static Secrets, Dynamic Secrets, and Rotated Secrets to GitLab jobs.
+This integration can serve Static Secrets, Dynamic Secrets, and Rotated Secrets to GitLab jobs.
 
 ## Prerequisites
 
-* A GitLab tier that includes the Vault Integration. GitLab lists this as available on Premium and Ultimate; check GitLab's documentation to confirm this applies to your plan.
+* A GitLab Account
 * These sections are required in the job: `id_tokens`, `secrets`.
-* An Akeyless OAuth2.0/JWT Auth Method, created in the next section. GitLab's Vault Integration authenticates to HVP with JWT only, so other Auth Method types aren't supported for this workflow.
-* To use Dynamic Secrets or Rotated Secrets, an Akeyless Gateway.
-* Network access from your GitLab Runners to the HVP endpoint:
-  * **Akeyless SaaS**: `https://hvp.akeyless.io`
+* An Akeyless [OAuth2.0/JWT Auth Method](https://docs.akeyless.io/docs/auth-with-oauth-jwt)**&#x20;**&#x4D;ethod, created in the next section.
+* An Akeyless **Gateway**.
+* Network access from your GitLab Runners to the Akeyless **Gateway**:
   * **Gateway**: `https://<Your-Gateway-URL>:8000/hvp`. HVP runs on every Gateway and is served on port 8000 by default, so no extra configuration is needed.
   * **Gateway, direct HVP port (optional)**: `https://<Your-Gateway-URL>:8200`. To expose port 8200, set the following in the Gateway Helm chart values, and allow port 8200 through any firewall or load balancer between the Runners and the Gateway:
-
-```yaml
-gateway:
-  service:
-    hvp:
-      enabled: true
-```
 
 ## Configure Akeyless
 
@@ -38,7 +30,7 @@ Create an [OAuth2.0/JWT Auth Method](https://docs.akeyless.io/docs/auth-with-oau
 * **GitLab.com**: `https://gitlab.com/oauth/discovery/keys`
 * **Self-managed**: `https://<your-gitlab-host>/oauth/discovery/keys`
 
-Set the Auth Method's **Audience** to the same value you will use as the `aud` of the `id_tokens` entry in your job (for example, your `VAULT_SERVER_URL`).
+Set the Auth Method's **Audience** to the same value you will use as the `aud` of the `id_tokens` entry in your job.
 
 Set the **Unique Identifier** to a claim that identifies the project rather than a person, such as `project_path`. GitLab jobs authenticate as automation, so a project-level claim is a more accurate identity than `user_login`, which holds the user who triggered the pipeline.
 
@@ -49,13 +41,13 @@ akeyless auth-method create oauth2 \
 --name /GitLab/JWT \
 --jwks-uri https://gitlab.com/oauth/discovery/keys \
 --unique-identifier project_path \
---audience https://hvp.akeyless.io
+--audience https://<Your-Gateway-URL>:8000/hvp
 ```
 
 <Callout icon="ℹ️" theme="info">
   ### **Self-managed GitLab on a private network:**
 
-  If your GitLab instance's JWKS URL can't be reached from Akeyless SaaS, use the Gateway option so your Gateway fetches the keys instead. In the CLI, add `--gateway-url https://<Your-Gateway-URL>:8000`. For details, see [OAuth2.0/JWT Auth Method](https://docs.akeyless.io/docs/auth-with-oauth-jwt).
+  If your GitLab instance's JWKS URL can't be reached from Akeyless SaaS, use the Gateway option so your Gateway fetches the keys instead. In the CLI, add `gateway-url https://<Your-Gateway-URL>:8000`. For details, see [OAuth2.0/JWT Auth Method](https://docs.akeyless.io/docs/auth-with-oauth-jwt).
 </Callout>
 
 **Console:**
@@ -108,49 +100,41 @@ akeyless create-secret \
 --value '{"password": "s3cr3t"}'
 ```
 
-**Dynamic Secret or Rotated Secret:** Create the secret as usual, for example a [Database Dynamic Secret](https://docs.akeyless.io/docs/database-dynamic-secrets) or a [Database Rotated Secret](https://docs.akeyless.io/docs/database-rotated-secret). No HVP-specific settings are needed. HVP detects the item type and returns the credentials. Make sure the Access Role grants `read` on the secret's path.
+**Dynamic Secret or Rotated Secret:** Create the secret as usual, for example a [Database Dynamic Secret](https://docs.akeyless.io/docs/database-dynamic-secrets) or a [Database Rotated Secret](https://docs.akeyless.io/docs/database-rotated-secret). No extra settings are needed. Akeyless detects the item type and returns the credentials. Make sure the Access Role grants `read` on the secret's path.
 
 ## Set CI/CD Variables
 
 In your GitLab project, go to **Settings > CI/CD > Variables** and add the following variables, which GitLab's Vault Integration uses:
 
-| Variable           | Required | Description                                                                                                                                                                                  |
-| :----------------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VAULT_SERVER_URL` | Yes      | The HVP endpoint: `https://hvp.akeyless.io` for Akeyless SaaS, `https://<Your-Gateway-URL>:8000/hvp` for a Gateway, or `https://<Your-Gateway-URL>:8200` if you exposed the direct HVP port. |
-| `VAULT_AUTH_ROLE`  | Yes      | The Akeyless Access ID of the OAuth2.0/JWT Auth Method created above.                                                                                                                        |
-| `VAULT_AUTH_PATH`  | No       | The auth mount path. HVP only serves logins at `jwt`, which is also GitLab's default, so you can leave this unset.                                                                           |
-
-Don't set `VAULT_NAMESPACE`. HVP does not support namespaces.
-
-<Callout icon="⚠️" theme="warn">
-  ### **VAULT_AUTH_ROLE is required:**
-
-  GitLab's Vault Integration treats the role as optional, but HVP requires it. HVP uses it as the Akeyless Access ID of the Auth Method to authenticate against, and rejects the login if it's missing.
-</Callout>
+| Variable           | Required | Description                                                                                                                                       |
+| :----------------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VAULT_SERVER_URL` | Yes      | The Akeyless Gateway endpoint:  `https://<Your-Gateway-URL>:8000/hvp` for a Gateway, or `https://<Your-Gateway-URL>:8200` if you exposed the port |
+| `VAULT_AUTH_ROLE`  | Yes      | The Akeyless Access ID of the OAuth2.0/JWT Auth Method created above.                                                                             |
+| `VAULT_AUTH_PATH`  | No       | The auth mount path. HVP only serves logins at `jwt`, which is also GitLab's default, so you can leave this unset.                                |
 
 ## Use Secrets in a CI/CD Job
 
 In a job, declare an `id_tokens` entry whose `aud` matches the Auth Method's audience, then reference secrets with the `secrets:` keyword's `vault:` field and pass the token with `token: $VAULT_ID_TOKEN`.
 
-`vault:` can use the short form `<path>/<field>@<mount>`, or the long form with `engine`, `path`, and `field`. HVP resolves the secret by first looking for the Akeyless item `/<mount>/<path>`, and if that doesn't exist, `/<path>`. The `field` selects a key from the secret's value.
+`vault:` can use the short form `<path>/<field>@<mount>`, or the long form with `engine`, `path`, and `field`. Akelyess resolves the secret by first looking for the Akeyless item `/<mount>/<path>`, and if that doesn't exist, `/<path>`. The `field` selects a key from the secret's value.
 
-Paths in the job never start with a slash. Write the mount as `secret` and the path as `production/db`, not `/secret` or `/production/db`. HVP adds the leading slash when it looks up the Akeyless item, so the job path `production/db` under the mount `secret` resolves to the Akeyless item `/secret/production/db`. Paths are case-sensitive and must match the Akeyless item name exactly.
+Paths in the job never start with a slash. Write the mount as `secret` and the path as `production/db`, not `/secret` or `/production/db`. Akeyless adds the leading slash when it looks up the Akeyless item, so the job path `production/db` under the mount `secret` resolves to the Akeyless item `/secret/production/db`. Paths are case-sensitive and must match the Akeyless item name exactly.
 
 By default, GitLab writes the fetched secret to a temporary file and points the CI/CD variable at that file's path. Set `file: false` to have GitLab put the secret value directly into the variable instead.
 
 ### Job Log Masking
 
-GitLab's native Vault Integration treats a secret fetched through HVP the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no HVP-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through HVP.
+GitLab's native Secrets plugin integration treats a secret fetched through the plugin the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
 
-### Static Secret, KV v2
+### Static Secret,
 
-**Example: Akeyless SaaS HVP**
+**Example: Akeyless Gateway&#x20;**
 
 ```yaml
 job:
   id_tokens:
     VAULT_ID_TOKEN:
-      aud: https://hvp.akeyless.io
+      aud: https://<Your-Gateway-URL>:8000/hvp
   secrets:
     DATABASE_PASSWORD:
       vault: production/db/password@secret
