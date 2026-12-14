@@ -23,17 +23,12 @@ This integration can serve [Static Secrets](https://docs.akeyless.io/docs/static
   * **Gateway**: `https://<Your-Gateway-URL>:8000/hvp`. HVP runs on every Gateway and is served on port 8000 by default, so no extra configuration is needed.
   * **Gateway, direct HVP port (optional)**: `https://<Your-Gateway-URL>:8200`. To expose port 8200, set the following in the Gateway Helm chart values, and allow port 8200 through any firewall or load balancer between the Runners and the Gateway:
 * Before running a job, check that the Gateway is set up correctly:
+
   * The HVP route version is set to `2`:
 
     ```shell
     akeyless gateway update defaults --hvp-route-version 2
     ```
-
-    <Callout icon="⚠" theme="warn">
-      ### **Warning:**
-
-      Changing the HVP route version restarts the Gateway.
-    </Callout>
   * The runner can reach `https://<Your-Gateway-URL>:8000/hvp`.
   * For self-managed GitLab on a private network, `gateway-url` is set so the Gateway can fetch the JWKS keys.
 
