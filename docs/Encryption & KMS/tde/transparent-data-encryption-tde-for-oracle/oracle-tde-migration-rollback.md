@@ -135,11 +135,21 @@ Run the [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-ake
 
 ### Stage F5: Akeyless Is Unavailable After a Completed Migration
 
-A running database keeps its keystore open. Do not restart it, and do not close the keystore, while Akeyless is unavailable.
+Oracle checks the external keystore with a heartbeat every three seconds. When Akeyless cannot be reached, the heartbeat fails and Oracle closes the keystore. The database stays up, but encrypted data cannot be read or written (`ORA-28365`), and the alert log reports the heartbeat failure. Restarting the database does not help while Akeyless is unavailable, and restoring an older wallet makes the situation worse.
 
 1. Restore access to Akeyless. Check, in this order: name resolution and network path from the database host to `akeyless_url`, the Gateway, the validity of the credentials in `pkcs11.conf`, the Access Role on `base_item_path`, and the presence of the key items. The library log names the failing call.
+
 2. If a standby can reach Akeyless and the primary cannot, a [switchover](https://docs.akeyless.io/docs/oracle-tde-migration-data-guard#switchover) or failover to that standby restores service.
-3. When access is back, the database opens its keystores at the next startup without further action. If you then want to remove the dependency, run the reverse migration.
+
+3. When access is back, check `V$ENCRYPTION_WALLET`. If the `HSM` row is not `OPEN`, open the keystore, or restart the database so that auto-login opens it.
+
+   ```sql
+   ADMINISTER KEY MANAGEMENT SET KEYSTORE OPEN
+     IDENTIFIED BY "<HSM_CREDENTIAL>"
+     CONTAINER = ALL;
+   ```
+
+4. Read the reference data in every PDB. If you then want to remove the dependency, run the reverse migration.
 
 A reverse migration cannot run without Akeyless, and no wallet backup contains the keys that are held in Akeyless. If access cannot be restored, the only remaining option is to [restore the database to a point before the migration](#restore-the-database-to-a-point-before-the-migration). That option discards every change made since then, including PDBs created after the migration.
 
