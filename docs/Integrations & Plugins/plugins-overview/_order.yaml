@@ -16,7 +16,6 @@
 - gitlab-secrets
 - copy-of-gitlab-secrets-plugin
 - gitlab-component-plugin
-- gitlab-secrets-plugin
 - akeyless-grpc
 - hashicorp-vault-proxy
 - jenkins
