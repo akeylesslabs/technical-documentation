@@ -5,11 +5,13 @@ hidden: true
 metadata:
   robots: index
 ---
-Akeyless integrates with GitLab CI/CD pipelines through GitLab's native Integration, using Akeyless HVP as the backend server. GitLab authenticates to Akeyless and reads secrets from it using its standard configuration.
+Akeyless integrates with GitLab CI/CD pipelines through GitLab's native [Vault Integration](https://docs.gitlab.com/ci/secrets/hashicorp_vault/), using Akeyless [HVP](https://docs.akeyless.io/docs/hashicorp-vault-proxy) as the backend server. GitLab authenticates to Akeyless and reads secrets from it using its standard configuration.
 
-Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the API GitLab's Vault Integration expects. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Integrations syntax,  Akeyless implements only the server side those keywords talk to.
+Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the API GitLab's Vault Integration expects. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Vault Integration syntax,  Akeyless implements only the server side those keywords talk to.
 
-This integration can serve Static Secrets, Dynamic Secrets, and Rotated Secrets to GitLab jobs.
+"Vault" is the name of GitLab's feature, not an Akeyless product. GitLab uses the `vault:` keyword and the `VAULT_SERVER_URL`, `VAULT_AUTH_ROLE`, and `VAULT_AUTH_PATH` variables, and the `VAULT_ID_TOKEN` token, to call the plugin, and the Akeyless [Gateway](https://docs.akeyless.io/docs/gateway) (HVP) answers those calls.
+
+This integration can serve [Static Secrets](https://docs.akeyless.io/docs/static-secrets), [Dynamic Secrets](https://docs.akeyless.io/docs/how-to-create-dynamic-secret), and [Rotated Secrets](https://docs.akeyless.io/docs/rotated-secrets) to GitLab jobs.
 
 ## Prerequisites
 
@@ -20,6 +22,22 @@ This integration can serve Static Secrets, Dynamic Secrets, and Rotated Secrets 
 * Network access from your GitLab Runners to the Akeyless **Gateway**:
   * **Gateway**: `https://<Your-Gateway-URL>:8000/hvp`. HVP runs on every Gateway and is served on port 8000 by default, so no extra configuration is needed.
   * **Gateway, direct HVP port (optional)**: `https://<Your-Gateway-URL>:8200`. To expose port 8200, set the following in the Gateway Helm chart values, and allow port 8200 through any firewall or load balancer between the Runners and the Gateway:
+* Before running a job, check that the Gateway is set up correctly:
+  * The HVP route version is set to `2`:
+
+    ```shell
+    akeyless gateway update defaults --hvp-route-version 2
+    ```
+
+    <Callout icon="⚠" theme="warn">
+      ### **Warning:**
+
+      Changing the HVP route version restarts the Gateway.
+    </Callout>
+  * The runner can reach `https://<Your-Gateway-URL>:8000/hvp`.
+  * For self-managed GitLab on a private network, `gateway-url` is set so the Gateway can fetch the JWKS keys.
+
+  For details on Gateway settings, see the [Gateway CLI reference](https://docs.akeyless.io/docs/cli-reference-gateway).
 
 ## Configure Akeyless
 
@@ -165,7 +183,7 @@ job:
     - echo "Fetching secrets from Akeyless"
 ```
 
-The `kv-v2` syntax, in both the short and the long form, works for Static Secrets only. For Dynamic Secrets and Rotated Secrets, use `kv-v1` as shown in [Rotated Secret](#rotated-secret) and [Dynamic Secret](#dynamic-secret) below.
+The plugin works with both HVP route versions (see [Prerequisites](#prerequisites)). Akeyless recommends route version 2: with it, the `kv-v2` syntax, in both the short and the long form, returns Static Secrets, Dynamic Secrets, and Rotated Secrets. With route version 1, `kv-v2` works for Static Secrets only; for Dynamic Secrets and Rotated Secrets, use `kv-v1` as shown in [Rotated Secret](#rotated-secret) and [Dynamic Secret](#dynamic-secret) below.
 
 Where:
 
@@ -175,7 +193,7 @@ Where:
 
 ### Static Secret, KV v1
 
-To read the same secret through a KV v1 engine, set `engine.name` to `kv-v1`:
+This is the option for route version 1. To read the same secret through a KV v1 engine, set `engine.name` to `kv-v1`:
 
 ```yaml
 job:
@@ -204,13 +222,43 @@ job:
 
 ### Rotated Secret
 
-Reference a Rotated Secret with the `kv-v1` engine. HVP returns its credentials as `username` and `password`.
+Reference a Rotated Secret with the `kv-v2` engine if your Gateway uses HVP route version 2. HVP returns its credentials as `username` and `password`.
 
 <Callout icon="⚠️" theme="warn">
-  ### **Use&#x20;**`kv-v1`**&#x20;for Dynamic and Rotated Secrets:**
+  ### **Route version matters for Dynamic and Rotated Secrets:**
 
-  HVP returns Dynamic and Rotated Secret values in KV v1 format. A `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
+  With route version 1, HVP returns Dynamic and Rotated Secret values in KV v1 format only. A `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field. With route version 2, use `kv-v2` as shown below.
 </Callout>
+
+```yaml
+job:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://<Your-Gateway-URL>:8000/hvp
+  secrets:
+    DB_USERNAME:
+      vault:
+        engine:
+          name: kv-v2
+          path: secret
+        path: production/db-rotated
+        field: username
+      file: false
+      token: $VAULT_ID_TOKEN
+    DB_PASSWORD:
+      vault:
+        engine:
+          name: kv-v2
+          path: secret
+        path: production/db-rotated
+        field: password
+      file: false
+      token: $VAULT_ID_TOKEN
+  script:
+    - echo "Fetching rotated credentials from Akeyless"
+```
+
+This is the option for route version 1:
 
 ```yaml
 job:
