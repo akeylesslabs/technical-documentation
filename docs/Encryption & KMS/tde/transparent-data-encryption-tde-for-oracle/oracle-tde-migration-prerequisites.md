@@ -1,5 +1,5 @@
 ---
-title: Oracle TDE Migration - Prerequisites and Preparation
+title: Prerequisites and Preparation
 excerpt: >-
   Akeyless configuration, PKCS#11 library installation, permissions, pre-checks,
   and backups required before migrating Oracle TDE master keys.
