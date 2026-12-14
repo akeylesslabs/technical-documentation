@@ -5,11 +5,9 @@ hidden: true
 metadata:
   robots: index
 ---
-Akeyless integrates with GitLab CI/CD pipelines through GitLab's native [Vault Integration](https://docs.gitlab.com/ci/secrets/hashicorp_vault/), using Akeyless [HVP](https://docs.akeyless.io/docs/hashicorp-vault-proxy) as the backend server. GitLab authenticates to Akeyless and reads secrets from it using its standard configuration.
+Akeyless integrates with GitLab CI/CD pipelines through the native [GitLab Secrets plugin](https://docs.gitlab.com/ci/secrets/hashicorp_vault/). GitLab authenticates to Akeyless with its standard configuration and reads secrets from the Akeyless [Gateway](https://docs.akeyless.io/docs/gateway-overview) using [HVP](https://docs.akeyless.io/docs/hashicorp-vault-proxy).
 
-Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the API GitLab's Vault Integration expects. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Vault Integration syntax,  Akeyless implements only the server side those keywords talk to.
-
-When a job runs, GitLab uses the vault: keyword and the `VAULT_*` variables to request the secret, and the Akeyless [Gateway](https://docs.akeyless.io/docs/gateway-overview) (HVP) returns it.
+Akeyless develops, maintains, and supports this integration. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used on this page are GitLab's own syntax. When a job runs, GitLab uses these keywords and the `VAULT_*` variables to request a secret, and the Gateway returns it.
 
 This integration can serve [Static Secrets](https://docs.akeyless.io/docs/static-secrets), [Dynamic Secrets](https://docs.akeyless.io/docs/how-to-create-dynamic-secret), and [Rotated Secrets](https://docs.akeyless.io/docs/rotated-secrets) to GitLab jobs.
 
@@ -17,19 +15,18 @@ This integration can serve [Static Secrets](https://docs.akeyless.io/docs/static
 
 * A GitLab Account
 * These sections are required in the job: `id_tokens`, `secrets`.
-* An Akeyless [OAuth2.0/JWT Auth Method](https://docs.akeyless.io/docs/auth-with-oauth-jwt)**&#x20;**&#x4D;ethod, created in the next section.
+* An Akeyless [OAuth2.0/JWT Auth Method](https://docs.akeyless.io/docs/auth-with-oauth-jwt), created in the next section.
 * An Akeyless **Gateway**.
 * Network access from your GitLab Runners to the Akeyless **Gateway**:
-  * **Gateway**: `https://<Your-Gateway-URL>:8000/hvp`. HVP runs on every Gateway and is served on port 8000 by default, so no extra configuration is needed.
-  * **Gateway, direct HVP port (optional)**: `https://<Your-Gateway-URL>:8200`. To expose port 8200, set the following in the Gateway Helm chart values, and allow port 8200 through any firewall or load balancer between the Runners and the Gateway:
+  * **Gateway**: `https://<Your-Gateway-URL>:8000/hvp`. Every Gateway serves the plugin on port 8000 by default, so no extra configuration is needed.
+  * **Gateway, direct port (optional)**: `https://<Your-Gateway-URL>:8200`. To expose port 8200, set the following in the Gateway Helm chart values, and allow port 8200 through any firewall or load balancer between the Runners and the Gateway:
 * Before running a job, check that the Gateway is set up correctly:
 
-  * The HVP route version is set to `2`:
+  * The route version is set to `2`:
 
     ```shell
     akeyless gateway update defaults --hvp-route-version 2
     ```
-  * The runner can reach `https://<Your-Gateway-URL>:8000/hvp`.
   * For self-managed GitLab on a private network, `gateway-url` is set so the Gateway can fetch the JWKS keys.
 
   For details on Gateway settings, see the [Gateway CLI reference](https://docs.akeyless.io/docs/cli-reference-gateway).
@@ -117,19 +114,19 @@ akeyless create-secret \
 
 ## Set CI/CD Variables
 
-In your GitLab project, go to **Settings > CI/CD > Variables** and add the following variables, which GitLab's Vault Integration uses:
+In your GitLab project, go to **Settings > CI/CD > Variables** and add the following variables, which the GitLab Secrets plugin uses:
 
-| Variable           | Required | Description                                                                                                                                       |
-| :----------------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `VAULT_SERVER_URL` | Yes      | The Akeyless Gateway endpoint:  `https://<Your-Gateway-URL>:8000/hvp` for a Gateway, or `https://<Your-Gateway-URL>:8200` if you exposed the port |
-| `VAULT_AUTH_ROLE`  | Yes      | The Akeyless Access ID of the OAuth2.0/JWT Auth Method created above.                                                                             |
-| `VAULT_AUTH_PATH`  | No       | The auth mount path. HVP only serves logins at `jwt`, which is also GitLab's default, so you can leave this unset.                                |
+| Variable           | Required | Description                                                                                                                                      |
+| :----------------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VAULT_SERVER_URL` | Yes      | The Akeyless Gateway endpoint: `https://<Your-Gateway-URL>:8000/hvp` for a Gateway, or `https://<Your-Gateway-URL>:8200` if you exposed the port |
+| `VAULT_AUTH_ROLE`  | Yes      | The Akeyless Access ID of the OAuth2.0/JWT Auth Method created above.                                                                            |
+| `VAULT_AUTH_PATH`  | No       | The auth mount path. The Gateway only serves logins at `jwt`, which is also GitLab's default, so you can leave this unset.                       |
 
 ## Use Secrets in a CI/CD Job
 
 In a job, declare an `id_tokens` entry whose `aud` matches the Auth Method's audience, then reference secrets with the `secrets:` keyword's `vault:` field and pass the token with `token: $VAULT_ID_TOKEN`.
 
-`vault:` can use the short form `<path>/<field>@<mount>`, or the long form with `engine`, `path`, and `field`. Akelyess resolves the secret by first looking for the Akeyless item `/<mount>/<path>`, and if that doesn't exist, `/<path>`. The `field` selects a key from the secret's value.
+`vault:` can use the short form `<path>/<field>@<mount>`, or the long form with `engine`, `path`, and `field`. Akeyless resolves the secret by first looking for the Akeyless item `/<mount>/<path>`, and if that doesn't exist, `/<path>`. The `field` selects a key from the secret's value.
 
 Paths in the job never start with a slash. Write the mount as `secret` and the path as `production/db`, not `/secret` or `/production/db`. Akeyless adds the leading slash when it looks up the Akeyless item, so the job path `production/db` under the mount `secret` resolves to the Akeyless item `/secret/production/db`. Paths are case-sensitive and must match the Akeyless item name exactly.
 
@@ -137,12 +134,12 @@ By default, GitLab writes the fetched secret to a temporary file and points the 
 
 ### Job Log Masking
 
-GitLab's native Secrets plugin integration treats a secret fetched through the plugin the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
+The GitLab Secrets plugin treats a secret fetched from Akeyless the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
 
 <Callout icon="⚠️" theme="warn">
   ### **Route version matters:**
 
-  `kv-v2` needs HVP route version 2 on the Gateway (see [Prerequisites](#prerequisites)). With route version 1, use the KV v1 tab: `kv-v2` works for Static Secrets only, and for Dynamic Secrets and Rotated Secrets it returns values in KV v1 format only, so a `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
+  `kv-v2` needs route version 2 on the Gateway (see [Prerequisites](#prerequisites)). With route version 1, use the KV v1 tab: `kv-v2` works for Static Secrets only, and for Dynamic Secrets and Rotated Secrets it returns values in KV v1 format only, so a `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
 </Callout>
 
 ### Static Secret
@@ -202,7 +199,7 @@ job:
 <Callout icon="ℹ️" theme="info">
   ### **Mount names with KV v1:**
 
-  Don't use `database` or `aws` as the KV v1 mount (`engine.path`). HVP rejects KV v1 reads on these mount names.
+  Don't use `database` or `aws` as the KV v1 mount (`engine.path`). The Gateway rejects KV v1 reads on these mount names.
 </Callout>
 
 Where:
@@ -213,7 +210,7 @@ Where:
 
 ### Rotated Secret
 
-HVP returns its credentials as `username` and `password`.
+The Gateway returns the credentials as `username` and `password`.
 
 ```yaml KV v2
 job:
@@ -272,7 +269,7 @@ job:
 
 ### Dynamic Secret
 
-Each read generates a new credential, which expires at the end of the Dynamic Secret's TTL. HVP returns the credential's keys at the top level, with `user` renamed to `username`.
+Each read generates a new credential, which expires at the end of the Dynamic Secret's TTL. The Gateway returns the credential's keys at the top level, with `user` renamed to `username`.
 
 ```yaml KV v2
 job:
