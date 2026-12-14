@@ -18,7 +18,7 @@ Identity & Secrets Intelligence currently ships the following built-in Certifica
 | **Wildcard Certificate Usage**  | High     | The certificate is a wildcard certificate                                                                      |
 | **Weak Algorithm**              | High     | The certificate uses a weak or deprecated cryptographic algorithm, such as SHA-1, MD5, or a small RSA key size |
 | **Excessive Validity Period**   | Medium   | The certificate's validity period exceeds CA/Browser Forum guidance (more than 398 days)                       |
-| **Not Quantum Ready**           | Low      | The certificate uses a classical algorithm (RSA, ECDSA, or ECC) that isn't resistant to quantum computing      |
+| **Not Quantum Ready**           | Low      | The certificate's signature algorithm isn't resistant to quantum computing. Any named algorithm is flagged unless it's a post-quantum algorithm (such as ML-DSA, SLH-DSA, XMSS, LMS/HSS, or a hybrid classical/post-quantum scheme); this includes RSA, ECDSA, ECC, Ed25519, DSA, and other classical algorithms. Certificates with no signature algorithm, or an algorithm the scanner can't identify, aren't flagged |
 
 ### What's Next
 
