@@ -1,6 +1,6 @@
 ---
 title: Copy of GitLab Secrets Plugin
-deprecated: false
+deprecated: true
 hidden: true
 metadata:
   robots: noindex

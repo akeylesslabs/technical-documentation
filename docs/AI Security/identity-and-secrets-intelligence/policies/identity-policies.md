@@ -23,6 +23,7 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **GitHub Workflow Static Cloud Credentials**     | High     | A workflow authenticates with long-lived cloud credentials instead of OIDC                                                                                                     |
 | **GitHub Workflow Automation Excessive Scope**   | High     | A scheduled automation can merge pull requests or publish packages                                                                                                             |
 | **Namespace-Scoped Wildcard Access**             | Medium   | A Kubernetes RoleBinding that grants wildcard access within a specific namespace                                                                                               |
+| **Orphaned NHI Identity**                        | Medium   | A non-human identity with no owner or creator attributed                                                                                                                       |
 | **Credentials Never Expire**                     | Medium   | An identity's credentials have no expiration, or an extremely long one (over 365 days; 90 days for GCP service account keys)                                                   |
 | **Inactive Identity**                            | Medium   | An identity marked inactive but still enabled (inactive for more than 90 days)                                                                                                 |
 | **Credentials Expiring Soon**                    | Medium   | Credentials that expire within the next 30 days                                                                                                                                |
@@ -35,5 +36,3 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 - [Policies](doc:policies)
 - [Secret Policies](doc:secret-policies)
 - [Certificate Policies](doc:certificate-policies)
-
-###

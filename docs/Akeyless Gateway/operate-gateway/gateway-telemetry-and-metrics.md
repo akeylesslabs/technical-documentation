@@ -69,8 +69,8 @@ The following metric families are currently available:
 | `akeyless_gw_quota_current_transactions_number`  | Current total transaction count in the account                    |
 | `akeyless_gw_quota_gw_admin_client_transactions` | Total transactions made by the Gateway default identity           |
 | `akeyless_gw_quota_total_transactions_limit`     | Total hourly transaction limit for the account                    |
-| `akeyless_gw_system_http_response_status_code_total` | HTTP response status codes for requests served by the Gateway API (canonical counter). Also emitted without the `_total` suffix as a legacy, transitional name |
-| `akeyless_gw_system_request_count_total`         | Total requests issued directly against the Gateway API (canonical counter). Also emitted without the `_total` suffix as a legacy, transitional name |
+| `akeyless_gw_system_http_response_status_code_total` | HTTP response status codes for requests served by the Gateway API                                 |
+| `akeyless_gw_system_request_count_total`         | Total requests issued directly against the Gateway API                                            |
 | `akeyless_gw_system_healthcheck_status`          | Gateway container health check status                             |
 
 To monitor Gateway API traffic, use the following metrics together:
@@ -143,7 +143,7 @@ kube_deployment_status_replicas_available
 
 ## HTTP Response Metric Behavior
 
-`akeyless_gw_system_http_response_status_code_total` is a counter with status-code labels. It is also emitted without the `_total` suffix as a legacy, transitional name.
+`akeyless_gw_system_http_response_status_code_total` is a counter with status-code labels.
 
 When using Prometheus, use `rate()` or `increase()` for alerts and dashboard calculations instead of using the raw counter value.
 

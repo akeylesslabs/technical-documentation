@@ -99,4 +99,5 @@ Troubleshooting checklist:
 
 * [TLS Settings](https://docs.akeyless.io/docs/gateway-tls-settings)
 * [FIPS Certifications](https://docs.akeyless.io/docs/fips)
+* [Post-Quantum Classic Keys](https://docs.akeyless.io/docs/post-quantum-classic-keys)
 * [Akeyless Blog: Akeyless Advances Security with Post-Quantum Hybrid TLS 1.3](https://www.akeyless.io/blog/post-quantum-akeyless-hybrid-tls-1-3/)

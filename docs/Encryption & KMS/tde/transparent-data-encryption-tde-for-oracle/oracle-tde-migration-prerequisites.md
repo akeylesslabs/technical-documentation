@@ -1,0 +1,393 @@
+---
+title: Prerequisites and Preparation
+excerpt: >-
+  Akeyless configuration, PKCS#11 library installation, permissions, pre-checks,
+  and backups required before migrating Oracle TDE master keys.
+deprecated: false
+hidden: false
+metadata:
+  robots: index
+---
+Complete every section of this page before you start a [forward migration](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless) or a [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet). Nothing on this page changes the TDE configuration of the database, and nothing here requires a database restart on Oracle Database 19c.
+
+Perform the host steps on **every database host**: each Oracle RAC node, the primary, and every Data Guard standby.
+
+## Requirements
+
+| Item            | Requirement                                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oracle Database | 19c or later, with TDE in use and the software keystore password known                                                                                                                             |
+| Parameters      | `WALLET_ROOT` set, `TDE_CONFIGURATION` set to `KEYSTORE_CONFIGURATION=FILE`                                                                                                                        |
+| Privileges      | `SYSDBA` or `SYSKM` for `ADMINISTER KEY MANAGEMENT`, `ALTER SYSTEM` for `TDE_CONFIGURATION`, `SYSASM` or the Grid owner for `asmcmd` when the wallet is on ASM, and root for the library directory |
+| Akeyless        | An account, an [Authentication Method](https://docs.akeyless.io/docs/access-and-authentication-methods) for the database hosts, and an Access Role on the key path                                 |
+| Network         | Every database host can reach the Akeyless API endpoint used in `pkcs11.conf`                                                                                                                      |
+| Backups         | A destination for wallet copies outside the wallet location, and a working RMAN backup configuration                                                                                               |
+
+If the database still uses `ENCRYPTION_WALLET_LOCATION` in `sqlnet.ora` instead of `WALLET_ROOT`, move to `WALLET_ROOT` and `TDE_CONFIGURATION` by following the Oracle documentation before you continue. Point `WALLET_ROOT` at the parent of the existing wallet directory so that the wallet is found in `<WALLET_ROOT>/tde`.
+
+## Configure Akeyless
+
+1. Decide where the database hosts send API requests.
+
+   | Endpoint                          | `akeyless_url` value                 |
+   | --------------------------------- | ------------------------------------ |
+   | Akeyless Gateway, API endpoint    | `https://<gateway-host>:8000/api/v2` |
+   | Akeyless Gateway, legacy API port | `https://<gateway-host>:8081`        |
+   | Akeyless SaaS                     | `https://api.akeyless.io`            |
+
+   Use your own [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview) when you use Classic Keys or [Zero-Knowledge Encryption](https://docs.akeyless.io/docs/zero-knowledge) with a Customer Fragment.
+
+2. Create an Authentication Method for the database hosts. The library supports `access_key`, `aws_iam`, `azure_ad`, and `gcp`. Cloud identity methods avoid storing an access key on the host. When you use one, make sure the identity of **every** host, including standby hosts in another region or account, is accepted by the Authentication Method.
+
+3. Choose the folder that will hold the TDE master keys, for example `/DB/Oracle/<DB_NAME>`. This becomes `base_item_path`. Use one folder per database or per Data Guard configuration. All Oracle RAC nodes and all standbys of the same database must use the same folder.
+
+4. Associate the Authentication Method with an Access Role that grants `create`, `read`, and `list` on `<base_item_path>/*`. Do not grant `delete`.
+
+5. Decide the key type. By default the library creates DFC keys. To create [Classic Keys](https://docs.akeyless.io/docs/classic-keys) instead, set `use_classic_keys="true"` in `pkcs11.conf`, point `akeyless_url` at your Gateway, and grant the Authentication Method permission to manage Classic Keys on that Gateway.
+
+<Callout icon="⚠️" theme="warn">
+  ### **Warning:**
+
+  After a migration the database cannot open its encrypted data without the key items under `base_item_path`. Protect that folder from deletion, and do not change `base_item_path` or the Akeyless account once keys exist.
+</Callout>
+
+### Separate Duties
+
+Managing the master keys in Akeyless lets you separate the people who administer the database from the people who control its keys.
+
+* Let the security team own the key folder, the Access Role, and the Authentication Method. Database administrators do not need any Akeyless permission to run the database.
+* Give each database, or each Data Guard configuration, its own Authentication Method and its own folder, so that access can be reviewed and revoked per database.
+* Grant only `create`, `read`, and `list`. Keep `delete` and role administration with the security team.
+* Prefer a cloud identity Authentication Method (`aws_iam`, `azure_ad`, `gcp`) where the hosts run in a cloud. With `access_key`, the key in `pkcs11.conf` is a credential on the database host: restrict the file as described below and rotate the access key according to your policy.
+* Review key usage in the [Audit Logs](https://docs.akeyless.io/docs/audit-logs), filtered by the Access ID used in `pkcs11.conf`, and forward the logs to your SIEM with [Log Forwarding](https://docs.akeyless.io/docs/gateway-log-forwarding).
+
+### Plan for Availability
+
+After a migration the database depends on the Akeyless endpoint continuously, not only at startup.
+
+| The database calls Akeyless | When                                                                                                            |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| To open the keystore        | Every instance startup, PDB open, and Data Guard role change                                                    |
+| For key operations          | Creating or rotating a master key, creating an encrypted tablespace or column key, `MIGRATE`, `REVERSE MIGRATE` |
+| For the keystore heartbeat  | Every three seconds, from each instance, for as long as the keystore is open                                    |
+
+The heartbeat is an Oracle mechanism for external keystores. Oracle performs a small operation with the master key through the PKCS#11 library every three seconds. **When the heartbeat fails, Oracle closes the keystore.** The database stays up, but encrypted data cannot be read or written (`ORA-28365`) until the keystore is open again. A short network interruption can be enough.
+
+* Do not point `akeyless_url` at a single Gateway instance for a production database. Run more than one Gateway instance and use the address of the load balancer or service in front of them. See [Choose a Deployment Model](https://docs.akeyless.io/docs/deploy-gateway) and [Gateway Best Practices](https://docs.akeyless.io/docs/gateway-best-practices).
+* Place the endpoint close to the database, on a network path with low and stable latency.
+* Make sure the endpoint that a standby site uses stays available when the primary site is lost.
+* Expect a constant stream of requests from every instance. Size the Gateway and your log forwarding for it.
+* Monitor the database alert log for heartbeat failures and `/logs/pkcs11.log` for request errors. See [Troubleshooting](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#troubleshooting).
+* Oracle provides events that change how many failed heartbeats are tolerated (event 28420) and how reconnection is attempted with an auto-login keystore (event 28421). Set them only with guidance from Oracle Support.
+* Include the Akeyless endpoint in the startup dependencies and in the disaster recovery runbook of the database.
+* If your organization requires FIPS-validated cryptography, see [FIPS Certifications](https://docs.akeyless.io/docs/fips) and [FIPS Mode](https://docs.akeyless.io/docs/fips-mode).
+
+## Install the Akeyless PKCS#11 Library
+
+Run these steps as root on every database host. Replace `oracle:oinstall` with the owner and group of your Oracle software.
+
+1. Download the library.
+
+   ```shell
+   curl -fL -o /tmp/libakeyless.so https://akeylessservices.s3.us-east-2.amazonaws.com/services/pkcs11/release/linux/amd64/latest/libakeyless.so
+   ```
+
+2. Install it in the location Oracle searches for your release.
+
+   **Oracle Database 19c**
+
+   ```shell
+   mkdir -p /opt/oracle/extapi/64/hsm/akeyless/0.0.1
+   install -m 0755 /tmp/libakeyless.so /opt/oracle/extapi/64/hsm/akeyless/0.0.1/libakeyless.so
+   chown -R oracle:oinstall /opt/oracle/extapi
+   chmod 755 /opt/oracle/extapi /opt/oracle/extapi/64 /opt/oracle/extapi/64/hsm \
+             /opt/oracle/extapi/64/hsm/akeyless /opt/oracle/extapi/64/hsm/akeyless/0.0.1
+   ```
+
+   Oracle Database 19c loads the library from `/opt/oracle/extapi/64/hsm/<vendor>/<version>/`. The path is fixed and does not depend on `ORACLE_BASE`. The version directory is a label of your choice.
+
+   **Oracle Database 21c and 23ai**
+
+   ```shell
+   mkdir -p /opt/oracle/extapi/64/pkcs11/akeyless/lib/0.0.1
+   install -m 0755 /tmp/libakeyless.so /opt/oracle/extapi/64/pkcs11/akeyless/lib/0.0.1/libakeyless.so
+   chown -R root:root /opt/oracle/extapi
+   chmod -R go-w /opt/oracle/extapi
+   ```
+
+   Then register the library and restart the database:
+
+   ```sql
+   ALTER SYSTEM SET PKCS11_LIBRARY_LOCATION='/opt/oracle/extapi/64/pkcs11/akeyless/lib/0.0.1/libakeyless.so' SCOPE=SPFILE SID='*';
+   ```
+
+   From Oracle Database 21c the library path must start with `/opt/oracle/extapi/64/pkcs11/`, every directory in the path must be owned by root and not writable by group or others, and no component may be a symbolic link.
+
+3. Confirm that the library resolves all its dependencies.
+
+   ```shell
+   ldd /opt/oracle/extapi/64/hsm/akeyless/0.0.1/libakeyless.so
+   ```
+
+   No line may show `not found`.
+
+<Callout icon="⚠️" theme="warn">
+  ### **Warning:**
+
+  Keep exactly one PKCS#11 library under `/opt/oracle/extapi/64/hsm`. Oracle loads the first library it finds in that tree, and a database can use only one PKCS#11 vendor library. Do not run `chown -R` on `/opt/oracle` itself. On many systems `/opt/oracle` is the Oracle base directory.
+</Callout>
+
+## Create the Library Configuration
+
+1. Create the configuration directory and the log directory.
+
+   ```shell
+   mkdir -p /var/akeyless/conf /logs
+   chown oracle:oinstall /logs
+   chmod 750 /logs
+   ```
+
+2. Create `/var/akeyless/conf/pkcs11.conf`.
+
+   ```shell
+   log_level="info"
+   log_path="/logs/pkcs11.log"
+   akeyless_url="https://<gateway-host>:8000/api/v2"
+   default_aes_mechanism="CBC"
+   base_item_path="/DB/Oracle/<DB_NAME>"
+   [auth]
+   access_type="access_key"
+   access_id="<AKEYLESS_ACCESS_ID>"
+   access_key="<AKEYLESS_ACCESS_KEY>"
+   ```
+
+3. Restrict the file to the Oracle software owner. It can contain an access key.
+
+   ```shell
+   chown oracle:oinstall /var/akeyless/conf/pkcs11.conf
+   chmod 600 /var/akeyless/conf/pkcs11.conf
+   ```
+
+### Configuration Reference
+
+| Setting                     | Description                                                                        | Default                   |
+| --------------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
+| `akeyless_url`              | Akeyless API endpoint. See the table in [Configure Akeyless](#configure-akeyless). | `https://api.akeyless.io` |
+| `base_item_path`            | Folder in Akeyless where the TDE master keys are created and searched.             | `/pkcs11`                 |
+| `default_aes_mechanism`     | AES mode of the keys the library creates. Oracle TDE requires `CBC`.               | `GCM`                     |
+| `log_level`                 | `error`, `info`, or `debug`.                                                       | `info`                    |
+| `log_path`                  | Full path of the log file. When empty, the library logs to the system log only.    | Empty                     |
+| `use_classic_keys`          | `true` to create Classic Keys instead of DFC keys.                                 | `false`                   |
+| `customer_fragment_id`      | Customer Fragment ID for Zero-Knowledge Encryption.                                | Empty                     |
+| `split_level`               | Number of fragments for DFC keys.                                                  | `2`                       |
+| `[syslog]` `network`, `url` | Protocol (`tcp` or `udp`) and address of a syslog server.                          | `udp`, `localhost:514`    |
+| `[auth]` `access_type`      | `access_key`, `aws_iam`, `azure_ad`, or `gcp`.                                     | None, required            |
+| `[auth]` `access_id`        | Access ID of the Authentication Method.                                            | None, required            |
+| `[auth]` `access_key`       | Access key, for `access_type="access_key"` only.                                   | Empty                     |
+| `[auth]` `gcp_audience`     | Audience, for `access_type="gcp"` only.                                            | Empty                     |
+
+The library reads `pkcs11.conf` from `/var/akeyless/conf/`. To use another directory, set the environment variable `AKEYLESS_PKCS11_CONFIG_PATH` to that directory in the environment of the database instance. For a database managed by Oracle Restart or Oracle Clusterware, set it with `srvctl setenv database -db <DB_UNIQUE_NAME> -env "AKEYLESS_PKCS11_CONFIG_PATH=<directory>"`, because the instance does not inherit your shell environment.
+
+<Callout icon="ℹ️" theme="info">
+  ### **Note:**
+
+  Use the same `base_item_path`, the same Akeyless account, and the same key type on every host that serves the same database. The log file grows continuously. Rotate it with a copy-and-truncate method, such as `logrotate` with `copytruncate`, so that running database processes keep writing to the same file.
+</Callout>
+
+## Verify Connectivity
+
+Run these checks as the Oracle software owner on every database host.
+
+```shell
+getent hosts <gateway-host>
+curl -sS -o /dev/null -w '%{http_code}\n' --connect-timeout 5 https://<gateway-host>:8000/api/v2
+```
+
+* The host name must resolve, and `curl` must print an HTTP status code. An HTTP `404` is acceptable for this check. A connection error or a TLS error is not.
+* If the Gateway certificate is issued by a private certificate authority, add that CA to the operating system trust store of the host. The library validates TLS certificates against the system trust store.
+* A standby in a disaster recovery site must reach an Akeyless endpoint that is available when the primary site is not.
+
+The library authenticates the first time Oracle opens the HSM keystore. A successful authentication writes `GO_Login Done` to the log. See [PKCS#11 Log](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#pkcs11-log).
+
+## The HSM Credential
+
+Oracle requires a credential in every statement that addresses the external keystore, for example `IDENTIFIED BY "<HSM_CREDENTIAL>"`, and stores the same value in the FILE wallet as the `HSM_PASSWORD` secret for auto-login.
+
+The Akeyless PKCS#11 library authenticates to Akeyless with the `[auth]` section of `pkcs11.conf`. It does not compare the value that Oracle passes. Because of that:
+
+* Choose one non-empty string and use it in every statement and in the `HSM_PASSWORD` secret. The examples in the Akeyless documentation use `AKEYLESS`.
+* Do not use a real password or an Akeyless access key as this value.
+* When Oracle reports an incorrect HSM password or PIN, the cause is an authentication failure between the library and Akeyless. Check `pkcs11.conf`, the Access Role, and connectivity. Do not try other credential strings.
+
+## Pre-Checks
+
+Connect to `CDB$ROOT` as `SYSDBA` and record the output of the following queries. They are read-only.
+
+```sql
+SET LINESIZE 220 PAGESIZE 100
+COLUMN name FORMAT A24
+COLUMN value FORMAT A60
+COLUMN wrl_type FORMAT A8
+COLUMN wrl_parameter FORMAT A40
+COLUMN status FORMAT A30
+COLUMN wallet_type FORMAT A14
+COLUMN wallet_order FORMAT A10
+COLUMN keystore_mode FORMAT A8
+COLUMN key_id FORMAT A56
+COLUMN activating_pdbname FORMAT A16
+
+SELECT name, db_unique_name, database_role, open_mode, cdb FROM v$database;
+
+SELECT name, value FROM v$parameter
+ WHERE name IN ('wallet_root', 'tde_configuration');
+
+SELECT con_id, name, open_mode FROM v$containers ORDER BY con_id;
+
+SELECT con_id, wrl_type, wrl_parameter, status, wallet_type, wallet_order, keystore_mode
+  FROM v$encryption_wallet
+ ORDER BY con_id, wrl_type;
+
+SELECT con_id, key_id, keystore_type, creation_time, activating_pdbname
+  FROM v$encryption_keys
+ ORDER BY con_id, creation_time;
+```
+
+Expected before a forward migration:
+
+| Check                 | Expected                                                                                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wallet_root`         | Set. Note the value. It does not change.                                                                                                                                      |
+| `tde_configuration`   | `KEYSTORE_CONFIGURATION=FILE`                                                                                                                                                 |
+| Containers            | Every PDB except `PDB$SEED` is `READ WRITE`                                                                                                                                   |
+| `V$ENCRYPTION_WALLET` | One row per container, `WRL_TYPE` `FILE` or `ASM`, `STATUS` `OPEN`, `WALLET_ORDER` `SINGLE`                                                                                   |
+| `KEYSTORE_MODE`       | `NONE` for `CDB$ROOT`, `UNITED` for PDBs. For `ISOLATED`, see [Isolated Keystore Mode](https://docs.akeyless.io/docs/oracle-tde-migration-topologies#isolated-keystore-mode). |
+| `V$ENCRYPTION_KEYS`   | At least one key per container. Save the `KEY_ID` values.                                                                                                                     |
+
+Also confirm the following:
+
+* You can open the software keystore with its password. A wrong password stops the migration at the first step.
+
+  ```sql
+  ADMINISTER KEY MANAGEMENT SET KEYSTORE OPEN
+    FORCE KEYSTORE
+    IDENTIFIED BY "<TDE_WALLET_PASSWORD>"
+    CONTAINER = ALL;
+  ```
+
+* The wallet directory contains `ewallet.p12` and, when auto-login is used, `cwallet.sso`. Check the auto-login type. `WALLET_TYPE` `LOCAL_AUTOLOGIN` means the file opens only on the host where it was created. See [Auto-Login Keystore Handling](https://docs.akeyless.io/docs/oracle-tde-migration-topologies#auto-login-keystore-handling).
+
+* With Data Guard, the configuration is healthy. See [Health Check](https://docs.akeyless.io/docs/oracle-tde-migration-data-guard#health-check).
+
+## Create Reference Data
+
+Create a small table in an existing encrypted tablespace of each PDB. Reading it back after each stage proves that the database can still decrypt data. Skip this step if you already have a known table in an encrypted tablespace of every PDB.
+
+```sql
+ALTER SESSION SET CONTAINER = <PDB_NAME>;
+
+SELECT tablespace_name, encrypted FROM dba_tablespaces WHERE encrypted = 'YES';
+
+CREATE TABLE system.tde_migration_check (
+  id    NUMBER PRIMARY KEY,
+  note  VARCHAR2(40) NOT NULL
+) TABLESPACE <ENCRYPTED_TABLESPACE>;
+
+INSERT INTO system.tde_migration_check VALUES (1, 'before migration');
+INSERT INTO system.tde_migration_check VALUES (2, 'before migration');
+COMMIT;
+
+SELECT * FROM system.tde_migration_check ORDER BY id;
+ALTER SESSION SET CONTAINER = CDB$ROOT;
+```
+
+Create the reference data **before** the backups, so that every backup contains it. On a Data Guard configuration the table reaches the standbys through redo.
+
+## Take Backups
+
+Take all of the following before a forward migration, and repeat the wallet and RMAN backups before a reverse migration. Keep each set in its own directory and name the directory after the stage, for example `<BACKUP_DIR>/pre_migrate_<YYYYMMDD>`.
+
+### 1. Wallet Files
+
+Copy every `.p12` and `.sso` file. Leave the originals in place.
+
+**Wallet on a file system**
+
+```shell
+mkdir -p <BACKUP_DIR>/pre_migrate_<YYYYMMDD> && chmod 700 <BACKUP_DIR>/pre_migrate_<YYYYMMDD>
+cp -p <WALLET_ROOT>/tde/*.p12 <WALLET_ROOT>/tde/*.sso <BACKUP_DIR>/pre_migrate_<YYYYMMDD>/
+sha256sum <BACKUP_DIR>/pre_migrate_<YYYYMMDD>/*
+```
+
+**Wallet on ASM**
+
+```shell
+export ORACLE_SID=+ASM
+export ORACLE_HOME=<GRID_HOME>
+export PATH=$ORACLE_HOME/bin:$PATH
+
+mkdir -p <BACKUP_DIR>/pre_migrate_<YYYYMMDD> && chmod 700 <BACKUP_DIR>/pre_migrate_<YYYYMMDD>
+asmcmd ls -l <WALLET_ROOT>/tde/
+asmcmd cp <WALLET_ROOT>/tde/ewallet.p12 <BACKUP_DIR>/pre_migrate_<YYYYMMDD>/ewallet.p12
+asmcmd cp <WALLET_ROOT>/tde/cwallet.sso <BACKUP_DIR>/pre_migrate_<YYYYMMDD>/cwallet.sso
+sha256sum <BACKUP_DIR>/pre_migrate_<YYYYMMDD>/*
+```
+
+On Oracle RAC the ASM instance name carries the node number, for example `+ASM1`. ASM paths are not visible to `ls`, `cp`, or `scp`. Use `asmcmd` to reach them.
+
+On Data Guard, repeat the wallet copy on every standby. Each database has its own wallet location.
+
+### 2. Keystore Backup Inside the Wallet Location
+
+```sql
+ADMINISTER KEY MANAGEMENT BACKUP KEYSTORE
+  USING 'pre_akeyless_migration'
+  FORCE KEYSTORE
+  IDENTIFIED BY "<TDE_WALLET_PASSWORD>";
+```
+
+Oracle writes `ewallet_<timestamp>_pre_akeyless_migration.p12` next to `ewallet.p12`. This statement requires an open database. On a mounted standby, rely on the file copies from step 1.
+
+### 3. Parameter and Network Files
+
+```sql
+CREATE PFILE='<BACKUP_DIR>/pre_migrate_<YYYYMMDD>/init_<DB_UNIQUE_NAME>.ora' FROM SPFILE;
+```
+
+Also copy `sqlnet.ora` and `tnsnames.ora` from the database home.
+
+### 4. Database Backup and Restore Point in Time
+
+```sql
+SELECT current_scn, TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS taken_at FROM v$database;
+```
+
+```shell
+rman target /
+```
+
+```text
+BACKUP DATABASE PLUS ARCHIVELOG TAG 'PRE_HSM_TDE';
+BACKUP CURRENT CONTROLFILE TAG 'PRE_HSM_CTRL';
+LIST BACKUP SUMMARY;
+```
+
+Record the SCN together with the wallet backup. After a successful `MIGRATE`, a database backup from before the migration combined with the wallet from before the migration is the only way back that does not need Akeyless. See [Fallback and Rollback](https://docs.akeyless.io/docs/oracle-tde-migration-rollback).
+
+### 5. Move the Backups Off the Host
+
+Copy each backup directory to protected storage on another system. A wallet backup that includes `cwallet.sso` opens without a password, so protect it like the keys themselves, and store it separately from the database backups.
+
+## Ready to Migrate
+
+| Check                                                                               | Done on                   |
+| ----------------------------------------------------------------------------------- | ------------------------- |
+| Akeyless Authentication Method, Access Role, and key folder exist                   | Akeyless                  |
+| `libakeyless.so` installed in the correct path with the correct ownership           | Every host                |
+| `pkcs11.conf` present, mode `600`, same `base_item_path` everywhere                 | Every host                |
+| Log directory writable by the Oracle software owner                                 | Every host                |
+| Akeyless endpoint reachable                                                         | Every host                |
+| Pre-check output saved, software keystore password verified                         | Primary                   |
+| Reference data created in every PDB                                                 | Primary                   |
+| Wallet copies, keystore backup, PFILE, and RMAN backup taken and moved off the host | Primary and every standby |
+
+Continue with [Migrate a FILE Wallet to Akeyless](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless).

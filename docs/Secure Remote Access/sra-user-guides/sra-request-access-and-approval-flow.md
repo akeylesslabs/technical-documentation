@@ -124,3 +124,19 @@ Add these validation checks for production readiness:
 4. Approval and launch events are visible in your audit and session monitoring surfaces.
 
 For session monitoring after approval, see [Session Management](https://docs.akeyless.io/docs/sra-session-management).
+
+## Audit Events
+
+Account Audit Logs record an access request from submission through to decision:
+
+| Event | When |
+| --- | --- |
+| `apply-justification` | User connects with a justification (`akeyless connect --justification`) |
+| `request-access` | User requests access (`akeyless connect --requested-ttl`) |
+| `access-request-approved` | Approver approves |
+| `access-request-denied` | Approver denies |
+| `access-request-expired` | A pending request gets no decision within 12 hours and expires automatically |
+
+Approve and deny events also include the original requester, the approver, and the duration requested and granted.
+
+A justification or request needs the `sra_require_justification` or `sra_request_for_access` capability on the user's Access Role; without it the call is refused and no request is created. Approving a request needs the `sra_approval_authority` capability.

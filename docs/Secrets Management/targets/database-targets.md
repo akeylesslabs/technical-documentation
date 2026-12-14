@@ -331,6 +331,16 @@ For **Explicit Credentials** provide the following:
 
 **TLS:** Select to connect over TLS
 
+**Host Mode:** Select **Single Host** (default) to connect to one database, or **Primary + Standby** to add a standby database for failover. In **Primary + Standby** mode, Akeyless connects to the primary first and tries the standby only if the primary fails. Dynamic secrets and rotation work only on the primary, because the standby is read-only.
+
+**Standby DB Hostname:** Standby database hostname or IP address. Required for **Primary + Standby** mode.
+
+**Standby DB Port:** Standby database port. If you leave it empty, it uses the primary **DB Port**.
+
+**Standby Service Name:** Standby database service name. If you leave it empty, it uses the primary **Service Name**.
+
+**Connection Timeout per Host (seconds):** How many seconds to wait for each host before trying the next one. Default is `3`.
+
 To connect using **Wallet** provide the following:
 
 **P12 File :** Wallet P12 file contains the key in PKCS12 format
@@ -348,6 +358,16 @@ To connect using **Wallet** provide the following:
 **Service Name:** Target database name.
 
 **TLS:** Select to connect over TLS
+
+**Host Mode:** Select **Single Host** (default) to connect to one database, or **Primary + Standby** to add a standby database for failover. In **Primary + Standby** mode, Akeyless connects to the primary first and tries the standby only if the primary fails. Dynamic secrets and rotation work only on the primary, because the standby is read-only.
+
+**Standby DB Hostname:** Standby database hostname or IP address. Required for **Primary + Standby** mode.
+
+**Standby DB Port:** Standby database port. If you leave it empty, it uses the primary **DB Port**.
+
+**Standby Service Name:** Standby database service name. If you leave it empty, it uses the primary **Service Name**.
+
+**Connection Timeout per Host (seconds):** How many seconds to wait for each host before trying the next one. Default is `3`.
 
 Click **Finish**.
 

@@ -251,6 +251,22 @@ Where:
 
 You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#get-pki-certificate) section.
 
+### Signer Certificate Validation
+
+Before Akeyless issues a certificate, it checks the certificate of the issuer's signing key. Issuance is refused when that certificate is:
+
+* **Expired**: The error reads `the issuer's signer certificate expired on <date>, certificates cannot be issued`.
+
+* **Revoked in Akeyless**: The error reads `the issuer's signer certificate is revoked, certificates cannot be issued`.
+
+The check applies to every issuance from the issuer, including issuances through the CLI, the Console, ACME, SCEP, and automatic renewals.
+
+<Callout icon="ℹ️" theme="info">
+  ### **Note:**
+
+  To issue certificates again, give the signing key a new, valid certificate, or set the issuer to use a different signing key.
+</Callout>
+
 ### Revoke a Certificate
 
 To revoke an existing certificate run the following command:

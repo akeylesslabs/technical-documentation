@@ -32,3 +32,6 @@
 - updatemcpsecretoauthauthcode
 - updatemcpsecretoauthclientcreds
 - vaultaddress
+- aiconnectoradd
+- aiconnectorlist
+- aiconnectorremove
