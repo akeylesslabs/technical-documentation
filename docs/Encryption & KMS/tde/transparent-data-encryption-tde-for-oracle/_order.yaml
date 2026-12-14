@@ -2,3 +2,4 @@
 - oracle-tde-migration-prerequisites
 - oracle-tde-migrate-file-wallet-to-akeyless
 - oracle-tde-migrate-akeyless-to-file-wallet
+- oracle-tde-migration-rollback
