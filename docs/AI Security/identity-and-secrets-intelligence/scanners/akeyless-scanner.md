@@ -22,7 +22,7 @@ Each scanner covers one or more object types, selected when the scanner is creat
 ## Prerequisite
 
 - An Akeyless account with the Identity & Secrets Intelligence license.
-- A deployed and connected [Akeyless Gateway](doc:gateway-overview) version `4.52.0` and later. Scanning keys requires version `5.9.0` and later.
+- A deployed and connected [Akeyless Gateway](doc:gateway-overview) version `4.52.0` and later.
 - A Gateway with [Akeyless AI Insights](doc:akeyless-ai-insight) configured.
 - A user with `Manage ISI Scanners`  or `Admin` [Gateway Permission](doc:gateway-access-permissions-reference).
 - A user with  `Identity & Secrets Intelligence` [Administrative Rule](doc:rbac#administrative-rules) set to Scoped or All.
