@@ -497,6 +497,14 @@ akeyless target create db \
 
 `--oracle-wallet-p12-file-data`: Oracle wallet `p12` file data in Base64
 
+`--oracle-standby-host`: Standby DB host. Setting it turns on Primary + Standby mode. On update, the standby flags replace the stored standby
+
+`--oracle-standby-port`: Standby DB port (default: the primary port). Requires `--oracle-standby-host`
+
+`--oracle-standby-service`: Standby service name (default: `--oracle-service-name`). Requires `--oracle-standby-host`
+
+`--oracle-failover-timeout`: Connection timeout per host in seconds, 1-60 (default 3). Requires `--oracle-standby-host`
+
 `--mongodb-atlas`: Flag, set database type to `mongodb` and the flag to "true" to create Mongo Atlas target
 
 `--mongodb-default-auth-db`: MongoDB server default authentication database

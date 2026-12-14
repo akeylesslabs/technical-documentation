@@ -6,11 +6,6 @@ Select **+ Create** in the top toolbar and choose what to make.
 ![The Create menu](https://files.readme.io/398de878efe79b3922418d11898bf82ec4b5f1dee858235e7a91aafff44c4ca8-create-menu.webp)
 *New Folder, New Secret Item, New Password Item, New File Item*
 
-<Callout icon="ℹ️" theme="info">
-  **New File Item appears in Personal only.** Files are personal-vault items; the Corporate
-  create menu offers three options rather than four.
-</Callout>
-
 Creation flows are **stepped wizards** with a progress rail on the left, so a long form is
 broken into stages you can move back and forth through. The step you are on is named in the
 subtitle.
@@ -106,15 +101,21 @@ edited blind. JSON is validated before saving.
 A single step.
 
 ![New File](https://files.readme.io/62b7be807355cacfe9d3d91f9a8f5d4ad587ca78afe0ce2aaacf855218c86c2f-new-file.webp)
-*Upload an encrypted file to your personal vault*
+*Upload an encrypted file to your vault*
 
 | Field | Notes |
 |---|---|
 | `Name` | e.g. *Certificates* |
 | `File` | Drag and drop, or click to browse. **Maximum 10 MB** |
+| `Value` | Optional. A short text value stored and encrypted alongside the file — for example, a password for the uploaded file. Does not replace the file itself |
 | `Description` | Optional |
-| `Personal vault location` | Folder path. Marked **Personal only** |
+| `Location` | **Personal** or **Corporate**, then the folder path |
 | `Metadata` | `Delete protection`, `Tags` |
+
+<Callout icon="ℹ️" theme="info">
+  A personal file item protected by a classic key cannot store a `Value`. Use a DFC protection
+  key, or save the file without a value.
+</Callout>
 
 <Callout icon="⚠️" theme="warn">
   Files are capped at **10 MB each** and count against your account's file storage quota, which

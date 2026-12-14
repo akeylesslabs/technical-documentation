@@ -40,6 +40,8 @@ akeyless gateway-create-migration \
 
 `-k, --protection-key`: The name of the key that protects the classic key value (if empty, the account default key will be used)
 
+`--target-name`: Name of existing target to use in migration item creation. Cannot be combined with explicit connection credential flags (relevant only for AWS, Azure Key Vault, GCP, HashiCorp Vault, and Kubernetes migration)
+
 `-g, --gcp-key-file-path`: Path to file with the Base64-encoded GCP Service Account private key with sufficient permissions to Secrets Manager, Minimum required permission is Secret Manager Secret Accessor, for example, `roles/secretmanager.secretAccessor` (relevant only for GCP migration)
 
 `-G, --gcp-key-data`: Base64-encoded GCP Service Account private key text with sufficient permissions to Secrets Manager, Minimum required permission is Secret Manager Secret Accessor, for example, `roles/secretmanager.secretAccessor` (relevant only for GCP migration)
@@ -307,6 +309,8 @@ akeyless gateway-update-migration \
 `-u, --gateway-url[=http://localhost:8000]`: API Gateway URL (Configuration Management port)
 
 `-k, --protection-key`: The name of the key that protects the classic key value (if empty, the account default key will be used)
+
+`--target-name`: Name of existing target to use in migration item creation. Cannot be combined with explicit connection credential flags (relevant only for AWS, Azure Key Vault, GCP, HashiCorp Vault, and Kubernetes migration)
 
 `-g, --gcp-key-file-path`: Path to file with the Base64-encoded GCP Service Account private key with sufficient permissions to Secrets Manager, Minimum required permission is Secret Manager Secret Accessor, for example, `roles/secretmanager.secretAccessor` (relevant only for GCP migration)
 

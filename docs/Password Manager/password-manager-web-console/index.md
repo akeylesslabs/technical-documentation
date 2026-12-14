@@ -49,7 +49,7 @@ See [Downloads: Extension and Desktop App](https://docs.akeyless.io/docs/pwm-con
 | **[Favorites](https://docs.akeyless.io/docs/pwm-console-favorites)** | Shortcuts to items and folders from either vault |
 | **[Security Health](https://docs.akeyless.io/docs/pwm-console-security-health)** | A score for your personal credentials |
 | **[Recycle Bin](https://docs.akeyless.io/docs/pwm-console-recycle-bin)** | Deleted items, restorable |
-| **[Settings](https://docs.akeyless.io/docs/pwm-console-settings)** | Account details, storage, theme, links |
+| **[Settings](https://docs.akeyless.io/docs/pwm-console-settings)** | Account details, storage, theme, links, and administrator setup for the extension |
 
 ## Working with items
 
@@ -61,6 +61,10 @@ See [Downloads: Extension and Desktop App](https://docs.akeyless.io/docs/pwm-con
 ## Downloads
 
 - [Downloads: Extension and Desktop App](https://docs.akeyless.io/docs/pwm-console-downloads)
+
+## For administrators
+
+- [Site field mappings](https://docs.akeyless.io/docs/pwm-console-site-field-mappings) — which fields the extension fills on a site. Open **Settings → Web extension configuration → Manage site field mappings**.
 
 ## Related
 

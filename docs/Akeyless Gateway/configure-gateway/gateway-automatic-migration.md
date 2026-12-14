@@ -41,7 +41,7 @@ Before running migration workflows:
 
 Automatic migration configuration usually includes:
 
-* Source system connection parameters.
+* Source system connection parameters, or, for AWS, Azure, GCP, HashiCorp Vault, and Kubernetes migrations, an existing Target referenced by name (`--target-name`) instead of explicit connection details.
 * Authentication credentials or identity settings.
 * Migration mode and target path strategy.
 * [HashiCorp Vault metadata preservation mode](#hashicorp-vault-metadata-preservation-mode) (`full`, `minimal`, or `none`) when configuring HashiCorp Vault migrations.

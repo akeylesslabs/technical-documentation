@@ -44,6 +44,8 @@ After the migration, new secrets will be available under the specified path. If 
 
 - **Protect secrets with the following key:** This required field allows selecting the encryption key for the protection of imported secrets. This property will enable you to use [Zero-Knowledge Encryption](https://docs.akeyless.io/docs/zero-knowledge).
 
+- **Use a Target:** For AWS, Azure Key Vault, GCP, HashiCorp Vault, and Kubernetes migrations, instead of providing the connection details explicitly, you can select an existing Target of the matching type. The migration then uses the Target's connection details, similar to how Targets are used with Dynamic Secrets. From the CLI, use the `--target-name` flag on `gateway-create-migration` and `gateway-update-migration` to reference the Target by name; it cannot be combined with the explicit connection detail flags for that platform.
+
 <Callout icon="ℹ️" theme="info">
   ### **Note:**
 
@@ -70,11 +72,11 @@ To import the private vaults of your users into Akeyless Personal folder space, 
 
 ## AWS Secrets Manager
 
-To import secrets from AWS Secrets Manager, you need to provide access credentials of a user with sufficient permissions to get all secrets. The required configuration includes AWS Access Key ID, AWS Secret Access Key, and an AWS region.
+To import secrets from AWS Secrets Manager, you need to provide access credentials of a user with sufficient permissions to get all secrets. The required configuration includes AWS Access Key ID, AWS Secret Access Key, and an AWS region. Alternatively, you can select an existing [AWS Target](doc:aws-target) and its connection details will be used instead of entering the credentials explicitly.
 
 ## Azure Key Vault
 
-To import secrets from Azure Key Vault, you need to create an [Azure AD app with a service principal](https://docs.microsoft.com/en-us/azure/active-directory/develop/howto-create-service-principal-portal). Access credentials and the unique Key Vault name must be provided in the configuration dialog.
+To import secrets from Azure Key Vault, you need to create an [Azure AD app with a service principal](https://docs.microsoft.com/en-us/azure/active-directory/develop/howto-create-service-principal-portal). Access credentials and the unique Key Vault name must be provided in the configuration dialog. Alternatively, you can select an existing [Azure Target](doc:azure-target) and its connection details will be used instead of entering the credentials explicitly.
 
 ## Conjur Secrets Manager
 
@@ -136,7 +138,7 @@ The main parameters for this command are:
 
 ## GCP Secrets Manager
 
-To import secrets from GCP Secrets Manager, you need to provide a GCP Service Account Key in the JSON format with sufficient permissions to get all secrets or a Gateway that runs on GCP using the Gateway Cloud ID option.
+To import secrets from GCP Secrets Manager, you need to provide a GCP Service Account Key in the JSON format with sufficient permissions to get all secrets or a Gateway that runs on GCP using the Gateway Cloud ID option. Alternatively, you can select an existing [GCP Target](doc:gcp-target) and its connection details will be used instead of entering the credentials explicitly.
 
 <Callout icon="✅" theme="okay">
   ### **Tip:**
@@ -166,7 +168,7 @@ For all supported engines the following prefix structure will be used: `<vault-n
 
 ## Kubernetes
 
-Akeyless supports secrets migration from Kubernetes Secrets using Kubernetes API.
+Akeyless supports secrets migration from Kubernetes Secrets using Kubernetes API. Alternatively, you can select an existing [Kubernetes Target](doc:kubernetes-targets) and its connection details will be used instead of entering the connection details explicitly.
 
 Three types of authentication are available:
 

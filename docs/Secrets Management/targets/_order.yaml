@@ -15,6 +15,7 @@
 - f5-target
 - gcp-targets
 - gemini-target
+- acme-target
 - github-target
 - gitlab-target
 - globalsign-atlas

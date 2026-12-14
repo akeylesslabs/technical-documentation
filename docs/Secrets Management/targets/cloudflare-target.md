@@ -23,6 +23,7 @@ Use a Cloudflare target with the following target types:
 * [Let's Encrypt Target](https://docs.akeyless.io/docs/lets-encrypt)
 * [DigiCert Target](https://docs.akeyless.io/docs/digicert-target)
 * [Google CA Target](https://docs.akeyless.io/docs/google-ca-target)
+* [Generic ACME Target](https://docs.akeyless.io/docs/acme-target)
 
 In these flows:
 
@@ -88,7 +89,7 @@ Cloudflare-connected certificate automation works together with:
 ## Implementation Flow
 
 1. Create a Cloudflare target using either the CLI command above or the Console flow.
-2. Create a public CA target (Let's Encrypt, DigiCert, or Google CA) with `--acme-challenge=dns`.
+2. Create a public CA target (Let's Encrypt, DigiCert, Google CA, or Generic ACME) with `--acme-challenge=dns`.
 3. Set `--dns-target-creds` to the Cloudflare target name and set `--dns-zone`.
 4. Create or update your PKI Issuer to use that public CA target.
 5. Configure certificate expiration notifications in Event Center forwarders.
