@@ -7,6 +7,8 @@ metadata:
 ---
 Akeyless integrates with GitLab CI/CD pipelines through GitLab's native Vault Integration, using Akeyless HVP as the backend server. GitLab authenticates to HVP and reads secrets from it using its standard `vault` configuration, with no changes to its built-in Vault Integration, while HVP transparently exchanges GitLab's token for an Akeyless token and fetches the secret from Akeyless.
 
+Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the Vault API GitLab's Vault Integration expects, so no HashiCorp Vault server needs to be deployed, licensed, or maintained; GitLab talks to HVP exactly as it would to Vault. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Vault Integration syntax, not to an Akeyless-specific interface; Akeyless implements only the server side those keywords talk to.
+
 HVP can serve Static Secrets, Dynamic Secrets, and Rotated Secrets to GitLab jobs.
 
 ## Prerequisites
@@ -135,6 +137,10 @@ In a job, declare an `id_tokens` entry whose `aud` matches the Auth Method's aud
 Paths in the job never start with a slash. Write the mount as `secret` and the path as `production/db`, not `/secret` or `/production/db`. HVP adds the leading slash when it looks up the Akeyless item, so the job path `production/db` under the mount `secret` resolves to the Akeyless item `/secret/production/db`. Paths are case-sensitive and must match the Akeyless item name exactly.
 
 By default, GitLab writes the fetched secret to a temporary file and points the CI/CD variable at that file's path. Set `file: false` to have GitLab put the secret value directly into the variable instead.
+
+### Job Log Masking
+
+GitLab's native Vault Integration treats a secret fetched through HVP the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no HVP-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through HVP.
 
 ### Static Secret, KV v2
 
