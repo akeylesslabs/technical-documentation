@@ -1,5 +1,5 @@
 ---
-title: Oracle TDE Migration - Topologies and Variations
+title: Topologies and Variations
 excerpt: >-
   How the Oracle TDE migration procedures with Akeyless apply to single
   instance, Oracle Restart, Oracle RAC, ASM and file system wallets, united and
