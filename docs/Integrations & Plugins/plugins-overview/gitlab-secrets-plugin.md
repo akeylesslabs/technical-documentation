@@ -5,7 +5,7 @@ hidden: true
 metadata:
   robots: index
 ---
-Akeyless integrates with GitLab CI/CD pipelines through GitLab's native Integration, using Akeyless HVP as the backend server. GitLab authenticates to HVP and reads secrets from it using its standard `vault` configuration, with no changes to its built-in Vault Integration, while HVP transparently exchanges GitLab's token for an Akeyless token and fetches the secret from Akeyless.
+Akeyless integrates with GitLab CI/CD pipelines through GitLab's native Integration, using Akeyless HVP as the backend server. GitLab authenticates to Akeyless and reads secrets from it using its standard configuration.
 
 Akeyless develops, maintains, and supports this integration. HVP is an Akeyless component that speaks the Vault API GitLab's Vault Integration expects, so no HashiCorp Vault server needs to be deployed, licensed, or maintained; GitLab talks to HVP exactly as it would to Vault. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used throughout this page belong to GitLab's own Vault Integration syntax, not to an Akeyless-specific interface; Akeyless implements only the server side those keywords talk to.
 
