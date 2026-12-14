@@ -1,5 +1,5 @@
 ---
-title: Gitlab Secrets Plugin by way of HashiCorp Vault Proxy
+title: Gitlab Secrets Plugin
 deprecated: false
 hidden: false
 metadata:
@@ -137,10 +137,10 @@ By default, GitLab writes the fetched secret to a temporary file and points the 
 The GitLab Secrets plugin treats a secret fetched from Akeyless the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
 
 <Callout icon="ℹ️" theme="info">
-  ### **Which engine to use:**
+  ### **Which tab to use:**
 
-  * **Static Secrets**: use `kv-v2` (recommended) or `kv-v1`.
-  * **Dynamic Secrets and Rotated Secrets**: use `kv-v1`.
+  * **KV v2** (recommended): works for all secret types. Requires route version 2 on the Gateway (see [Prerequisites](#prerequisites)).
+  * **KV v1**: use this only if your Gateway uses route version 1.
 </Callout>
 
 ### Static Secret
@@ -213,7 +213,34 @@ Where:
 
 The Gateway returns the credentials as `username` and `password`.
 
-```yaml
+```yaml KV v2
+job:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://<Your-Gateway-URL>:8000/hvp
+  secrets:
+    DB_USERNAME:
+      vault:
+        engine:
+          name: kv-v2
+          path: secret
+        path: production/db-rotated
+        field: username
+      file: false
+      token: $VAULT_ID_TOKEN
+    DB_PASSWORD:
+      vault:
+        engine:
+          name: kv-v2
+          path: secret
+        path: production/db-rotated
+        field: password
+      file: false
+      token: $VAULT_ID_TOKEN
+  script:
+    - echo "Fetching rotated credentials from Akeyless"
+```
+```yaml KV v1
 job:
   id_tokens:
     VAULT_ID_TOKEN:
@@ -245,7 +272,25 @@ job:
 
 Each read generates a new credential, which expires at the end of the Dynamic Secret's TTL. The Gateway returns the credential's keys at the top level, with `user` renamed to `username`.
 
-```yaml
+```yaml KV v2
+job:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://<Your-Gateway-URL>:8000/hvp
+  secrets:
+    DB_PASSWORD:
+      vault:
+        engine:
+          name: kv-v2
+          path: secret
+        path: production/mysql-dynamic
+        field: password
+      file: false
+      token: $VAULT_ID_TOKEN
+  script:
+    - echo "Fetching a dynamic credential from Akeyless"
+```
+```yaml KV v1
 job:
   id_tokens:
     VAULT_ID_TOKEN:
