@@ -30,32 +30,45 @@ The procedures use only SQL and operating system commands. They do not depend on
 
 ## Supported Environments
 
-| Item | Supported |
-|---|---|
-| Oracle Database | 19c and later (19c, 21c, 23ai), with TDE already in use |
-| Platform | Linux x86-64 |
-| Deployment | Single instance, Oracle Restart, Oracle RAC |
-| Disaster recovery | Oracle Data Guard, one or more physical standbys, with or without the broker |
-| Architecture | Multitenant (CDB with one or more PDBs) in united or isolated keystore mode; non-CDB on 19c |
-| Wallet storage | Oracle ASM or a file system |
-| Akeyless keys | Distributed Fragments Cryptography (DFC) keys by default, or [Classic Keys](https://docs.akeyless.io/docs/classic-keys) |
+| Item              | Supported                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Oracle Database   | 19c and later (19c, 21c, 23ai), with a current Release Update applied and TDE already in use                            |
+| Platform          | Linux x86-64                                                                                                            |
+| Deployment        | Single instance, Oracle Restart, Oracle RAC                                                                             |
+| Disaster recovery | Oracle Data Guard, one or more physical standbys, with or without the broker                                            |
+| Architecture      | Multitenant (CDB with one or more PDBs) in united or isolated keystore mode; non-CDB on 19c                             |
+| Wallet storage    | Oracle ASM or a file system                                                                                             |
+| Akeyless keys     | Distributed Fragments Cryptography (DFC) keys by default, or [Classic Keys](https://docs.akeyless.io/docs/classic-keys) |
 
 The procedures use the `WALLET_ROOT` and `TDE_CONFIGURATION` parameters. `ENCRYPTION_WALLET_LOCATION` in `sqlnet.ora` is deprecated from Oracle Database 19c and is not used here.
 
 ## How the Integration Works
 
-Oracle TDE uses a two-tier key hierarchy. Data is encrypted with tablespace keys and table keys that are stored inside the database. Those keys are wrapped by a **TDE master encryption key**, and each container (`CDB$ROOT` and every PDB) has its own master key. Only the master keys live outside the database, in a keystore.
+Oracle TDE uses a two-tier key hierarchy. Data is encrypted with tablespace keys and table keys, the data encryption keys (DEKs), that are stored inside the database. Those keys are wrapped by a **TDE master encryption key** (MEK), and each container (`CDB$ROOT` and every PDB) has its own master key. Only the master keys live outside the database, in a keystore.
 
-| | FILE wallet | Akeyless HSM |
-|---|---|---|
-| `TDE_CONFIGURATION` | `KEYSTORE_CONFIGURATION=FILE` | `KEYSTORE_CONFIGURATION=HSM\|FILE` |
-| Master keys | In `ewallet.p12` under `<WALLET_ROOT>/tde` | In Akeyless, under the `base_item_path` set in `pkcs11.conf` |
-| Opened at startup by | `cwallet.sso` (auto-login keystore) | `cwallet.sso`, which holds the HSM credential as the `HSM_PASSWORD` secret |
-| Runtime dependency | Wallet files only | Wallet files, `libakeyless.so`, `pkcs11.conf`, and network access to Akeyless |
+|                      | FILE wallet                                | Akeyless HSM                                                                             |
+| -------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `TDE_CONFIGURATION`  | `KEYSTORE_CONFIGURATION=FILE`              | `KEYSTORE_CONFIGURATION=HSM\|FILE`                                                       |
+| Master keys          | In `ewallet.p12` under `<WALLET_ROOT>/tde` | In Akeyless, under the `base_item_path` set in `pkcs11.conf`                             |
+| Opened at startup by | `cwallet.sso` (auto-login keystore)        | `cwallet.sso`, which holds the HSM credential as the `HSM_PASSWORD` secret               |
+| Runtime dependency   | Wallet files only                          | Wallet files, `libakeyless.so`, `pkcs11.conf`, and continuous network access to Akeyless |
 
 A migration **does not re-encrypt data**. Oracle creates a new master key for each container in the target keystore, then unwraps every tablespace key and table key with the old master key and wraps it again with the new one. Both keystores must therefore be reachable while the migration statement runs.
 
+Moving the master keys to Akeyless separates the keys from the data they protect. A copy of the data files, of a backup, or of the wallet directory no longer contains what is needed to read the data. Key access is granted by an Akeyless Access Role and every key operation is recorded in the [Audit Logs](https://docs.akeyless.io/docs/audit-logs). See [Why Manage TDE Keys Outside the Database](https://docs.akeyless.io/docs/tde#why-manage-tde-keys-outside-the-database).
+
 After a forward migration the FILE wallet is still required. It keeps the retired software keys, which are needed to restore backups taken before the migration, and it carries the secret that lets the database open the Akeyless keystore without a prompt.
+
+### When the Database Calls Akeyless
+
+The database encrypts and decrypts data itself, with tablespace keys and table keys that it holds in memory once they are unwrapped. It calls Akeyless to wrap or unwrap those keys with a master key:
+
+* When a keystore is opened, which includes every instance startup and every PDB open
+* When a master key is created or rotated, and during `MIGRATE` and `REVERSE MIGRATE`
+* When a new encrypted tablespace or a new encrypted column key is created
+* Every three seconds, for the keystore heartbeat that Oracle runs against an external keystore
+
+The speed of bulk encryption therefore does not depend on Akeyless, but the availability of the database does. When the heartbeat fails, Oracle closes the keystore, and encrypted data cannot be read or written until the keystore is open again. Plan the availability of the Akeyless endpoint before you migrate. See [Plan for Availability](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#plan-for-availability).
 
 ### How the Keys and Files Change
 
