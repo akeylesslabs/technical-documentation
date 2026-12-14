@@ -139,27 +139,17 @@ By default, GitLab writes the fetched secret to a temporary file and points the 
 
 GitLab's native Secrets plugin integration treats a secret fetched through the plugin the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
 
+<Callout icon="⚠️" theme="warn">
+  ### **Route version matters:**
+
+  `kv-v2` needs HVP route version 2 on the Gateway (see [Prerequisites](#prerequisites)). With route version 1, use the KV v1 tab: `kv-v2` works for Static Secrets only, and for Dynamic Secrets and Rotated Secrets it returns values in KV v1 format only, so a `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
+</Callout>
+
 ### Static Secret
 
-**Example: Akeyless Gateway&#x20;**
+The job gets the secret's value.
 
-```yaml
-job:
-  id_tokens:
-    VAULT_ID_TOKEN:
-      aud: https://<Your-Gateway-URL>:8000/hvp
-  secrets:
-    DATABASE_PASSWORD:
-      vault: production/db/password@secret
-      file: false
-      token: $VAULT_ID_TOKEN
-  script:
-    - echo "Fetching secrets from Akeyless"
-```
-
-**Example: Gateway HVP**
-
-```yaml
+```yaml KV v2
 job:
   id_tokens:
     VAULT_ID_TOKEN:
@@ -177,20 +167,20 @@ job:
   script:
     - echo "Fetching secrets from Akeyless"
 ```
-
-The plugin works with both HVP route versions (see [Prerequisites](#prerequisites)). Akeyless recommends route version 2: with it, the `kv-v2` syntax, in both the short and the long form, returns Static Secrets, Dynamic Secrets, and Rotated Secrets. With route version 1, `kv-v2` works for Static Secrets only; for Dynamic Secrets and Rotated Secrets, use `kv-v1` as shown in [Rotated Secret](#rotated-secret) and [Dynamic Secret](#dynamic-secret) below.
-
-Where:
-
-* `VAULT_SERVER_URL` is set as a CI/CD variable, not in the YAML; the `aud` above should match it.
-* `secret` is the mount and `production/db` is the path, both without a leading slash. Together they resolve to the Akeyless item `/secret/production/db`, or `/production/db` if the first doesn't exist. The item must exist, and the Access Role must grant `read` on it.
-* `password` is a key in that item's JSON value.
-
-### Static Secret, KV v1
-
-This is the option for route version 1. To read the same secret through a KV v1 engine, set `engine.name` to `kv-v1`:
-
-```yaml
+```yaml KV v2, short form
+job:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://<Your-Gateway-URL>:8000/hvp
+  secrets:
+    DATABASE_PASSWORD:
+      vault: production/db/password@secret
+      file: false
+      token: $VAULT_ID_TOKEN
+  script:
+    - echo "Fetching secrets from Akeyless"
+```
+```yaml KV v1
 job:
   id_tokens:
     VAULT_ID_TOKEN:
@@ -215,17 +205,17 @@ job:
   Don't use `database` or `aws` as the KV v1 mount (`engine.path`). HVP rejects KV v1 reads on these mount names.
 </Callout>
 
+Where:
+
+* `VAULT_SERVER_URL` is set as a CI/CD variable, not in the YAML; the `aud` above should match it.
+* `secret` is the mount and `production/db` is the path, both without a leading slash. Together they resolve to the Akeyless item `/secret/production/db`, or `/production/db` if the first doesn't exist. The item must exist, and the Access Role must grant `read` on it.
+* `password` is a key in that item's JSON value.
+
 ### Rotated Secret
 
-Reference a Rotated Secret with the `kv-v2` engine if your Gateway uses HVP route version 2. HVP returns its credentials as `username` and `password`.
+HVP returns its credentials as `username` and `password`.
 
-<Callout icon="⚠️" theme="warn">
-  ### **Route version matters for Dynamic and Rotated Secrets:**
-
-  With route version 1, HVP returns Dynamic and Rotated Secret values in KV v1 format only. A `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field. With route version 2, use `kv-v2` as shown below.
-</Callout>
-
-```yaml
+```yaml KV v2
 job:
   id_tokens:
     VAULT_ID_TOKEN:
@@ -252,10 +242,7 @@ job:
   script:
     - echo "Fetching rotated credentials from Akeyless"
 ```
-
-This is the option for route version 1:
-
-```yaml
+```yaml KV v1
 job:
   id_tokens:
     VAULT_ID_TOKEN:
@@ -285,15 +272,27 @@ job:
 
 ### Dynamic Secret
 
-Reference a Dynamic Secret with the `kv-v1` engine. Each read generates a new credential, which expires at the end of the Dynamic Secret's TTL. HVP returns the credential's keys at the top level, with `user` renamed to `username`.
+Each read generates a new credential, which expires at the end of the Dynamic Secret's TTL. HVP returns the credential's keys at the top level, with `user` renamed to `username`.
 
-<Callout icon="⚠️" theme="warn">
-  ### **One credential per&#x20;**`secrets:`**&#x20;entry:**
-
-  GitLab fetches each `secrets:` entry with a separate request, and each request to a Dynamic Secret generates a new credential. If a job reads `username` and `password` as two entries, they come from two different credentials. When a job needs a matching username and password, use a Rotated Secret.
-</Callout>
-
-```yaml
+```yaml KV v2
+job:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://<Your-Gateway-URL>:8000/hvp
+  secrets:
+    DB_PASSWORD:
+      vault:
+        engine:
+          name: kv-v2
+          path: secret
+        path: production/mysql-dynamic
+        field: password
+      file: false
+      token: $VAULT_ID_TOKEN
+  script:
+    - echo "Fetching a dynamic credential from Akeyless"
+```
+```yaml KV v1
 job:
   id_tokens:
     VAULT_ID_TOKEN:
@@ -311,6 +310,12 @@ job:
   script:
     - echo "Fetching a dynamic credential from Akeyless"
 ```
+
+<Callout icon="⚠️" theme="warn">
+  ### **One credential per&#x20;**`secrets:`**&#x20;entry:**
+
+  GitLab fetches each `secrets:` entry with a separate request, and each request to a Dynamic Secret generates a new credential. If a job reads `username` and `password` as two entries, they come from two different credentials. When a job needs a matching username and password, use a Rotated Secret.
+</Callout>
 
 Where:
 
