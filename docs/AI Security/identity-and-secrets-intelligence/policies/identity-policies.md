@@ -31,11 +31,6 @@ Identity & Secrets Intelligence currently ships the following built-in Identity 
 | **Access Key Unused**                            | Low      | An AWS IAM user with an active access key that hasn't been used in 30 days                                                                                                     |
 | **IAM User Console Credentials Unused**          | Low      | An AWS IAM user whose console password hasn't been used in 30 days                                                                                                             |
 
-<Callout icon="📘" theme="info">
-  ### **Key decrypt permission**
-
-  **Unrestricted Key Decrypt Permission** applies to AWS and Akeyless identities, and is evaluated only when the scanner has both the **Identities** and **Keys** object types.
-</Callout>
 
 ### What's Next
 
