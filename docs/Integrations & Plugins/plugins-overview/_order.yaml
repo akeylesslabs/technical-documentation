@@ -13,7 +13,6 @@
 - github-action
 - github-actions-community-plugin
 - gitlab-plugin
-- gitlab-secrets-plugin
 - gitlab-secrets
 - copy-of-gitlab-secrets-plugin
 - gitlab-component-plugin
