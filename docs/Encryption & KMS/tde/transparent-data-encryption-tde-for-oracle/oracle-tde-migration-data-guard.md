@@ -1,5 +1,5 @@
 ---
-title: Oracle TDE Migration - Data Guard
+title: Data Guard
 excerpt: >-
   What runs on the primary and on each standby during an Oracle TDE migration
   with Akeyless, how key files reach the standbys, and what to check before a
