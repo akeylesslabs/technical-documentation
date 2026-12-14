@@ -1,5 +1,5 @@
 ---
-title: GitLab Secrets Plugin
+title: GitLab Secrets Plugin - deprecated
 excerpt: ''
 deprecated: false
 hidden: true
