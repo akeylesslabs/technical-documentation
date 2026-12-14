@@ -136,10 +136,11 @@ By default, GitLab writes the fetched secret to a temporary file and points the 
 
 The GitLab Secrets plugin treats a secret fetched from Akeyless the same as any other GitLab-managed CI/CD secret: GitLab automatically masks the exact value wherever it would otherwise be printed in the job log, with no Akeyless-specific setup required. Because masking is a string match on the value GitLab received, it hides only that exact value, not a derived or re-encoded form of it (for example, a value a script transforms before printing it). Akeyless has validated this masking for Static, Dynamic, and Rotated Secrets retrieved through the Gateway.
 
-<Callout icon="⚠️" theme="warn">
-  ### **Route version matters:**
+<Callout icon="ℹ️" theme="info">
+  ### **Which tab to use:**
 
-  `kv-v2` needs route version 2 on the Gateway (see [Prerequisites](#prerequisites)). With route version 1, use the KV v1 tab: `kv-v2` works for Static Secrets only, and for Dynamic Secrets and Rotated Secrets it returns values in KV v1 format only, so a `kv-v2` reference, including the short form `<path>/<field>@<mount>`, won't find the field.
+  * **KV v2** (recommended): works for all secret types. Requires route version 2 on the Gateway (see [Prerequisites](#prerequisites)).
+  * **KV v1**: use this only if your Gateway uses route version 1.
 </Callout>
 
 ### Static Secret
