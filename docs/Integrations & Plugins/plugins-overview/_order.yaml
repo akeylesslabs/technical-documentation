@@ -1,3 +1,4 @@
+- slack-otp
 - ansible-awx-plugin
 - apache-airflow-provider
 - aws-databricks-plugin
