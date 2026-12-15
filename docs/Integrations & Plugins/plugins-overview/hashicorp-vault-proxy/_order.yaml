@@ -1,6 +1,6 @@
-- kubernetes-cert-manager
 - vault-proxy-authentication-methods
 - hvp-proxy-conf
+- kubernetes-cert-manager
 - jenkins-plugin-via-hvp
 - teamcity-hcv-plugin
 - github-actions-hvp
