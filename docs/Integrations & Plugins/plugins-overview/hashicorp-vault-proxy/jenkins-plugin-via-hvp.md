@@ -1,5 +1,5 @@
 ---
-title: Jenkins Plugin by way of HashiCorp Vault Proxy
+title: Jenkins
 excerpt: ''
 deprecated: false
 hidden: false
