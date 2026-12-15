@@ -1,5 +1,5 @@
 ---
-title: GitHub Actions by way of HashiCorp Vault Proxy
+title: GitHub Actions
 excerpt: ''
 deprecated: false
 hidden: false
