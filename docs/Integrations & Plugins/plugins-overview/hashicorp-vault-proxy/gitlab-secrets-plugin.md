@@ -1,5 +1,5 @@
 ---
-title: Gitlab Secrets Plugin by way of HashiCorp Vault Proxy
+title: Gitlab Secrets
 deprecated: false
 hidden: false
 metadata:
