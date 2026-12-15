@@ -13,9 +13,9 @@
 - github-action
 - github-actions-community-plugin
 - gitlab-plugin
+- gitlab-component-plugin
 - gitlab-secrets
 - copy-of-gitlab-secrets-plugin
-- gitlab-component-plugin
 - gitlab-secret-8200
 - akeyless-grpc
 - hashicorp-vault-proxy
