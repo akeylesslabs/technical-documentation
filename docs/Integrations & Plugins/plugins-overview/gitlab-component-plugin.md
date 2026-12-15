@@ -2,7 +2,7 @@
 title: GitLab Component Plugin
 excerpt: ''
 deprecated: false
-hidden: true
+hidden: false
 metadata:
   title: ''
   description: ''
@@ -10,302 +10,376 @@ metadata:
 next:
   description: ''
 ---
-[GitLab](https://www.gitlab.com) is a web-based DevOps lifecycle tool that provides a Git-repository manager including a wiki, issue-tracking, and continuous integration and deployment pipeline features.
+The Akeyless GitLab Component brings Akeyless secrets into GitLab CI/CD jobs on any GitLab tier. It is a small program, `akeylessci`, that runs inside the job: it authenticates to Akeyless with the job's GitLab ID token, fetches the secrets the job asks for, and runs the job's command with each secret as an environment variable. Everything the command writes to the job log passes through a filter that replaces every secret with `[MASKED]`.
 
-The Akeyless plugin for GitLab Component enables a secure, easy, and intuitive way to fetch Secrets and certificates into GitLab pipelines using a [GitLab CI/CD component](https://docs.gitlab.com/ee/ci/components/) .
+Akeyless develops, maintains, and supports this component. It ships as a GitLab CI/CD template, `akeyless-secrets.yml`, and as signed container images. The template defines a hidden job, `.akeyless`. Jobs that need secrets extend it and wrap their command with `akeylessci -- <command>`.
 
-## Authentication
+When a job runs, GitLab issues it an ID token. `akeylessci` uses that token to authenticate to Akeyless directly at `https://api.akeyless.io`, or through your Akeyless Gateway. It fetches the secrets, starts the command with them, masks its output, and exits with the command's exit code, so the job passes or fails as the command does.
 
-Each job has a [JSON Web Token (JWT)](https://docs.gitlab.com/ee/ci/secrets/id_token_authentication.html#id-tokens) provided as a CI/CD variable named `ID_TOKEN`. When a pipeline is about to run, GitLab uses the job token and generates a unique token for it.
+This component can serve Static Secrets, Dynamic Secrets, Rotated Secrets, SSH Certificates, and PKI Certificates to GitLab jobs.
 
-<Callout icon="ℹ️" theme="info">
-  ### **Note:**
+#### **Component or Secrets Plugin?**
 
-  **GitLab v16 and higher** - `CI_JOB_JWT_V2` is replaced by [ID tokens](https://docs.gitlab.com/ee/ci/secrets/id_token_authentication.html#id-tokens) which are the JSON Web Tokens (JWTs) that can be added to a GitLab CI/CD job.
-</Callout>
+GitLab masks only the values it knows when a job starts. A secret fetched while the job runs is unknown to GitLab, so the component masks the command's output itself. If you have GitLab Premium or Ultimate and an Akeyless Gateway, you can also use GitLab's native `secrets:` keyword through the [GitLab Secrets Plugin](/docs/gitlab-secret-8200). This "component" solution works on GitLab Free tier.
 
-The token is valid only while the pipeline job is running. After the job finishes, you can’t use the token anymore.
+## Prerequisites
 
-In this guide, we will use [OAuth 2.0 / JWT](https://docs.akeyless.io/docs/auth-with-oauth-jwt) **Auth Method** to work with the plugin but you can use any [Authentication Method](https://docs.akeyless.io/docs/access-and-authentication-methods) that is listed in the **Usage** section below.
+- GitLab 17.0 or later (GitLab.com or self-managed), any tier, to use the template. The template's `integrity:` check needs GitLab 17.9 or later. Without the template, GitLab 16 or later works.
+- A GitLab Runner on `linux/amd64` or `linux/arm64` that can pull images from `akeyless.jfrog.io`, or a job image of your own that contains `akeylessci` (see [Use Your Own Image](#use-your-own-image)).
+- Network access from your GitLab Runners to Akeyless (`https://api.akeyless.io`), or to your Akeyless Gateway (port 8000 using the API endpoint https\://\<GW_URL>:8000/api/v2).
+- An Akeyless OAuth2.0/JWT Auth Method, created in the next section.
 
-### OAuth 2.0 / JWT
+## 1. Create an OAuth2.0/JWT Auth Method
 
-Create a new [OAuth 2.0 / JWT](https://docs.akeyless.io/docs/auth-with-oauth-jwt) **Authentication Method** using the CLI:
+Create an OAuth2.0/JWT Auth Method that trusts GitLab's JSON Web Key Set (JWKS):
+
+- GitLab.com: `https://gitlab.com/oauth/discovery/keys`
+- Self-managed: `https://<Your-GitLab-URL>/oauth/discovery/keys`
+
+Set the **Issuer** to your GitLab URL, exactly as GitLab writes it in the token's `iss` claim. For GitLab.com, that is `https://gitlab.com`.
+
+Set the **Audience** to any value you choose, for example `https://akeyless.example.com`. The job must request the same value in its ID token, so a token issued for another system can't be used here. The audience isn't used to connect.
+
+Set the **Unique Identifier** to a claim that identifies the project rather than a person, such as `project_path`. GitLab jobs authenticate as automation, so a project-level claim is a more accurate identity than `user_login`, which holds the user who triggered the pipeline.
+
+The component authenticates as an `sdk` client, so the Auth Method must allow Client Type: `sdk`. Otherwise, authentication fails with `ForbiddenClientType`.
+
+**CLI:**
 
 ```shell
-akeyless create-auth-method-oauth2 --name /Dev/GitLabAuth-JWT \
+akeyless auth-method create oauth2 \
+--name /GitLab/JWT \
 --jwks-uri https://gitlab.com/oauth/discovery/keys \
---unique-identifier user_login
---force-sub-claims
+--issuer https://gitlab.com \
+--audience https://akeyless.example.com \
+--unique-identifier project_path \
+--allowed-client-type sdk
 ```
 
-Where:
+The command prints the Auth Method's Access ID (`p-...`). The pipeline needs it.
 
-* `--jwks-uri` - The URL to the `JWKS` that contains the public keys that should be used for JWT verification.
+#### **Self-managed GitLab on a private network:**
 
-* `--unique-identifier` - A unique claim name that contains details uniquely identifying the request. In the following example, we will use the GitLab `user_login` claim.
+If Akeyless SaaS can't reach your GitLab instance's JWKS URL, either let an Akeyless Gateway on your network fetch the keys, or upload them:
+**Through a Gateway:** add `--gateway-url https://<Your-Gateway-URL>:8000`, using the Gateway's Cluster URL exactly as configured on the Gateway. If GitLab's certificate comes from a private CA, also add `--cert internal-ca.pem`. Nothing needs updating when GitLab rotates its signing key.
+**Upload the keys:** download `https://<Your-GitLab-URL>/oauth/discovery/keys` to `jwks.json`, and use `--jwks-json-file jwks.json` instead of `--jwks-uri`. Upload the keys again whenever GitLab rotates its signing key.
 
-* `--force-sub-claims` - Enforce [Sub-Claims](https://docs.akeyless.io/docs/sub-claims) on role association.
+**Console:**
 
-Create an [Access Role](https://docs.akeyless.io/docs/rbac):
+1. Log in to the Akeyless Console, and go to **Users & Auth Methods > ⊕ New > OAuth2.0/JWT**, then click **Next →**.
+2. Set the **JWKS URL** to GitLab's discovery endpoint.
+3. Set the **Unique Identifier** to `project_path`.
+4. Set the **Issuer** to your GitLab URL, and the **Audience** to the value your jobs will request.
+5. Make sure the Auth Method's allowed client types include `sdk`.
+6. If your GitLab instance is on a private network, select your Gateway.
+7. Click **Finish**, and copy the Access ID.
+
+## 2. Create an Access Role and Associate Sub-Claims
+
+Create an Access Role with `read` permission on the secrets the pipeline needs. Associate the role with the Auth Method, using Sub-Claims to restrict which GitLab jobs can use it. Use the claims GitLab includes in its [ID token payload](https://docs.gitlab.com/ci/secrets/id_token_authentication/#token-payload), such as `project_path` or `project_id`, `namespace_path`, `ref`, `ref_type`, `ref_protected`, and `environment`.
+
+### **Important Note**
+
+Always bind your Access Role to the project (for example- `project_path` or `project_id`) in the Sub-Claims. Without one of these, any job on the GitLab instance that presents a valid ID token could authenticate with this Auth Method.
 
 ```shell
-akeyless create-role --name /Dev/GitLabRole
+akeyless create-role --name /GitLab/CI-Role
+
+akeyless set-role-rule \
+--role-name /GitLab/CI-Role \
+--path '/prod/payments-app/*' \
+--capability read
+
+akeyless assoc-role-am \
+--role-name /GitLab/CI-Role \
+--am-name /GitLab/JWT \
+--sub-claims project_path=my-group/payments-app \
+--sub-claims ref_protected=true
 ```
 
-Associate your new Role with the created Authentication Method, and assign it Sub-Claims:
+`ref_protected=true` limits the role to pipelines of protected branches and tags. Without it, anyone with Developer access can push a branch with a modified `.gitlab-ci.yml` that reads the secrets. We recommend it for every role that grants access to production secrets.
+
+A job of any other project gets `401 Unauthorized`, and its command never runs.
+
+**Console:** Create the role under **Access Roles**, add a rule that grants **Read** on the relevant paths, then associate it with the `/GitLab/JWT` Auth Method and add the Sub-Claims.
+
+## 3. Create a Secret
+
+**Static Secret:** Create a Static Secret. The job can read the whole value, or, for a JSON value, a single key.
 
 ```shell
-akeyless assoc-role-am --role-name /Dev/GitLabRole \
---am-name /Dev/GitLabAuth-JWT \
---sub-claims user_login=<YOUR GitLab USERNAME>
+akeyless create-secret \
+--name /prod/payments-app/db \
+--format json \
+--value '{"password": "s3cr3t"}'
 ```
 
-<Callout icon="⚠️" theme="warn">
-  ### **Warning:**
+**Dynamic Secret, Rotated Secret, SSH Certificate, or PKI Certificate:** Create the item as usual, for example a Database Dynamic Secret or a Database Rotated Secret. No extra settings are needed. Make sure the Access Role grants `read` on the item's path.
 
-  **Sub Claims** - It is mandatory to add an appropriate [Sub Claim](https://docs.akeyless.io/docs/sub-claims) based on the available [GitLab claims](https://docs.gitlab.com/ci/secrets/hashicorp_vault/) to prevent access of unauthorized users.
-</Callout>
+## Add the Component to Your Pipeline
 
-Set `Read` and `List` permissions for **Items**:
+Include the template of the version you want in your `.gitlab-ci.yml`, and pass it the following inputs:
 
-```shell
-akeyless set-role-rule --role-name /Dev/GitLabRole \
---path /Path/To/your/secret/'*' \
---capability read --capability list
-```
+| Input                                                                                          | Required     | Description                                                                                                                       |
+| ---------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `access-id`                                                                                    | Yes          | The Access ID of the OAuth2.0/JWT Auth Method created above (`p-...`).                                                            |
+| `audience`                                                                                     | Yes          | The audience of the job's ID token. Must match the Auth Method's audience.                                                        |
+| `static-secrets`, `dynamic-secrets`, `rotated-secrets`, `ssh-certificates`, `pki-certificates` | At least one | The secrets to fetch, as YAML lists. See [Use Secrets in a CI/CD Job](#use-secrets-in-a-cicd-job).                                |
+| `api-url`                                                                                      | No           | The Akeyless API or Gateway address. Default: `https://api.akeyless.io`. See [Use an Akeyless Gateway](#use-an-akeyless-gateway). |
+| `ca-cert-file`                                                                                 | No           | A file of extra certificate authorities to trust, for a Gateway with a private CA, for example `$GATEWAY_CA`.                     |
+| `access-type`                                                                                  | No           | The authentication type. Default: `jwt`. See [Other Authentication Types](#other-authentication-types).                           |
+| `job-name`                                                                                     | No           | The name of the hidden job the template defines. Default: `.akeyless`.                                                            |
+| `image`                                                                                        | No           | The image with `akeylessci`. Default: the release's Alpine image. For Red Hat UBI 9 minimal, use the same tag with `-ubi`.        |
+| `pass-token`                                                                                   | No           | Also give the Akeyless token to the command as `AKEYLESS_TOKEN`, masked. Default: `false`.                                        |
+| `timeout`                                                                                      | No           | The time limit of each request to Akeyless, including retries. Default: `60s`.                                                    |
+| `parallel`                                                                                     | No           | The number of secrets fetched at the same time, from 1 to 32. Default: `4`.                                                       |
 
-We can now continue with configuring a **GitLab project** to fetch **secrets** and **certificates** to your pipeline.
+Configuration example:
 
-## Usage
-
-Open your project and create a folder named `templates`, under this folder create a file named `fetch-secret.yml` and add the following content to the file:
-
-```yaml fetch-secret.yml
-spec:
-  inputs:
-    access-type:
-      description: 'The method to use to authenticate with Akeyless, Unless token is provided, it is required.'
-      default: 'jwt'
-    access-id:
-      description: 'Akeyless Access ID, Unless token is provided, it is required.'
-      default: ''
-    access-key:
-      description: 'Akeyless Access Key'
-      default: ''
-    gcp-audience:
-      description: 'GCP audience to use in signed JWT (relevant only for access-type=gcp)'
-      default: 'akeyless.io'  
-    api-url:
-      description: 'The API endpoint to use, defaults to https://api.akeyless.io.'
-      default: https://api.akeyless.io
-    token:
-      description: 'Akeyless authentication token.'
-      default: ''
-    uid-token:
-      description: 'The universal identity token, Required only for universal_identity authentication'
-      default: ''
-    azure-object-id:
-      description: 'Azure Active Directory ObjectId (relevant only for access-type=azure_ad)'
-      default: ''
-    k8s-service-account:
-      description: 'The Kubernetes ServiceAccount token'
-      default: ''
-    k8s-auth-config-name:
-      description: 'The Kubernetes Auth config name (relevant only for `access-type=k8s`)'
-      default: ''
-    gateway-ca-cert:
-      description: 'The CA certificate for the authentication to gateway'
-      default: ''  
-    static-secrets:
-      description: 'A YAML list representing static secrets to fetch'
-      type: array
-      default: [] 
-    dynamic-secrets:
-      description: 'A YAML list representing dynamic secrets to fetch'
-      type: array
-      default: []
-    rotated-secrets:
-      description: 'A YAML list representing rotated secrets to fetch'
-      type: array
-      default: []
-    ssh-certificates:
-      description: 'A YAML list representing ssh certificates to fetch.'
-      type: array
-      default: []
-    pki-certificates:
-      description: 'A YAML list representing pki certificates to fetch.'
-      type: array
-      default: []
-    env-file:
-      type: boolean
-      default: true
----
-
-akeyless_secrets:
-  stage: get-akeyless-secret
-  id_tokens:
-    AKEYLESS_JWT:
-      aud: 'https://api.akeyless.io'
-  image: 
-    name: akeyless/gitlab-component:v0.0.3
-    pull_policy: always
-  script:  
-    - STATIC_SECRETS=`echo '$[[ inputs.static-secrets ]]' | base64`
-    - DYNAMIC_SECRETS=`echo '$[[ inputs.dynamic-secrets ]]' | base64`
-    - ROTATED_SECRETS=`echo '$[[ inputs.rotated-secrets ]]' | base64`
-    - SSH_CERTIFICATES=`echo '$[[ inputs.ssh-certificates ]]' | base64`
-    - PKI_CERTIFICATES=`echo '$[[ inputs.pki-certificates ]]' | base64`
-    - ENV_FILE=$[[ inputs.env-file ]]
-    - touch akeyless.env
-    - touch akeyless.json
-    - |
-      if [ "$ENV_FILE" = true ]; then
-        /app/akeylessci -type $[[ inputs.access-type ]] -id=$[[ inputs.access-id ]] -key=$[[ inputs.access-key ]] -jwt ${AKEYLESS_JWT} -token=$[[ inputs.token ]] -api-url $[[ inputs.api-url ]] -uid-token="$[[ inputs.uid-token ]]" -azure-object-id="$[[ inputs.azure-object-id ]]" -k8s-service-account="$[[ inputs.k8s-service-account ]]" -k8s-auth-config-name="$[[ inputs.k8s-auth-config-name ]]" -gateway-ca-cert="$[[ inputs.gateway-ca-cert ]]" -static-secrets="${STATIC_SECRETS}" -dynamic-secrets="${DYNAMIC_SECRETS}" -rotated-secrets="${ROTATED_SECRETS}" -ssh-certificates="${SSH_CERTIFICATES}" -pki-certificates="${PKI_CERTIFICATES}" -env-file=$[[ inputs.env-file ]] > akeyless.env
-      else
-        /app/akeylessci -type $[[ inputs.access-type ]] -id=$[[ inputs.access-id ]] -key=$[[ inputs.access-key ]] -jwt ${AKEYLESS_JWT} -token=$[[ inputs.token ]] -api-url $[[ inputs.api-url ]] -uid-token="$[[ inputs.uid-token ]]" -azure-object-id="$[[ inputs.azure-object-id ]]" -k8s-service-account="$[[ inputs.k8s-service-account ]]" -k8s-auth-config-name="$[[ inputs.k8s-auth-config-name ]]" -gateway-ca-cert="$[[ inputs.gateway-ca-cert ]]" -static-secrets="${STATIC_SECRETS}" -dynamic-secrets="${DYNAMIC_SECRETS}" -rotated-secrets="${ROTATED_SECRETS}" -ssh-certificates="${SSH_CERTIFICATES}" -pki-certificates="${PKI_CERTIFICATES}" -env-file=$[[ inputs.env-file ]] > akeyless.json
-      fi  
-  artifacts:
-    reports:
-      dotenv: akeyless.env
-    paths:
-      - akeyless.json  
-```
-
-where the plugin can be used in the following modes:
-
-* `env-file`: This mode stores **secrets** in environment variables, which are stored inside an `env` file for future usage across jobs, this mode has character and structure limitations, for example, it's not possible to fetch **certificates** items.
-
-* `json`: This mode stores **secrets** and **certificates** in a `json` file where any format can be fetched. It is recommended to use with `jq` for easier parsing of the `JSON` content.
-
-Your secrets are stored either in `akeyless.env` or `akeyless.json` accordingly, enabling secret usage across different jobs.
-
-<Callout icon="ℹ️" theme="info">
-  ### **Pull Policy:**
-
-  Keep `pull_policy` set to `always` when using a shared runner.
-</Callout>
-
-## Examples
-
-In the following example, we will use the `env-file` mode. where the secrets will be stored in environment variables. Additionally, upon a successful authentication, the value of the **Akeyless Token** will be saved automatically into the `AKEYLESS_TOKEN` environment variable, so it can be reused.
-
-Create a file named `.gitlab-ci.yml`, as follows:
-
-```yaml .gitlab-ci.yml
-stages:
-  - get-akeyless-secret
-  - use_secret
-
+```yaml
 include:
-  # include the component located in the current project from the current SHA
-  - component: gitlab.com/$CI_PROJECT_PATH/fetch-secret@$CI_COMMIT_SHA
+  - remote: https://akeyless.jfrog.io/artifactory/akeyless-gitlab-component/2.1.0/akeyless-secrets.yml
+    integrity: sha256-<from the release notes>
     inputs:
-      access-type: jwt
-      access-id: <Access_ID>
-      api-url: https://api.akeyless.io
+      access-id: p-xxxxxxxxxxxx
+      audience: https://akeyless.example.com
+      api-url: https://<GW_URL>:8000/api/v2
       static-secrets:
-        - name: 'path/to/static_secret'
-          output-name: 'SECRET_VALUE'
-      dynamic-secrets:
-        - name: 'path/to/dynamic_secret'
-          output-name: 'DYNAMIC_SECRET_VALUE'
+        - name: /prod/payments-app/db
+          output-name: DB_PASSWORD
+          key: password
+```
+
+`integrity` makes GitLab refuse the template if its content isn't exactly the published one. Each release lists its value in the release notes.
+
+GitLab checks the inputs before the pipeline starts. An unknown `access-type`, an `api-url` that isn't an `http(s)` address, or a misspelled input name stops the pipeline with a clear error.
+
+## Use Secrets in a CI/CD Job
+
+In a job, extend `.akeyless` and run the command that needs the secrets after `akeylessci --`:
+
+```yaml
+deploy:
+  extends: .akeyless
+  script:
+    - akeylessci -- ./deploy.sh
+```
+
+Each entry in a secrets list has these fields:
+
+| Field         | Required | Description                                                                                                                                                               |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | Yes      | The full path of the item in Akeyless, for example `/prod/payments-app/db`.                                                                                               |
+| `output-name` | Yes      | The name of the environment variable the command gets. Letters, digits, and `_`, not starting with a digit. Each name may be used once, and `AKEYLESS_TOKEN` is reserved. |
+| `key`         | No       | For an item whose value is a JSON object, the key to return instead of the whole value.                                                                                   |
+
+A secret is available, and masked, only inside the command after `--`. Run every step that needs a secret through the component. To run several commands, put them in a script (`akeylessci -- sh ci/deploy.sh`) or pass them to a shell:
+
+```yaml
+  script:
+    - akeylessci -- sh -c 'echo "connecting"; ./migrate.sh && ./deploy.sh'
+```
+
+The secrets exist only in the environment of that command. They aren't printed, written to files, or passed to other jobs.
+
+To give different jobs different secrets, include the template once per set of secrets, each with its own `job-name`, such as `.akeyless-deploy` and `.akeyless-migrate`.
+
+## Job Log Masking
+
+Because the component fetches secrets while the job runs, GitLab can't mask them, so the component masks them itself. Both `stdout` and `stderr` of the command pass through a filter that replaces every secret with `[MASKED]`, including the trace of `set -x`. The filter hides not only the exact value but also the forms a script commonly prints it in:
+
+- Each line of a multi-line value, such as a private key or a certificate.
+- Each string inside a JSON value, so printing only the password field still shows `[MASKED]`.
+- Its base64 forms, including inside a longer base64 string, such as `user:password` in an HTTP Basic header.
+- Its JSON-escaped, URL-encoded, hex, and shell-quoted forms.
+- The Akeyless token and the credentials passed to the component.
+
+For example, a script that runs:
+
+```shell
+echo "DB_PASSWORD=$DB_PASSWORD"
+echo "Authorization: Basic $(printf 'deploy:%s' "$DB_PASSWORD" | base64)"
+```
+
+shows:
+
+```text
+DB_PASSWORD=[MASKED]
+Authorization: Basic ZGVwbG95[MASKED]
+```
+
+After the command exits, the component also scans the files it wrote under the project directory and the temp directories, including inside zip, tar, gzip, xz, zstd, and lz4 archives, and replaces any secret before GitLab saves artifacts. The job log names each file it changed.
+
+**Masking protects against mistakes, not against a malicious job:**
+Masking doesn't stop a job that deliberately sends a secret elsewhere, for example over the network or encrypted with a key.
+Restrict which jobs can read each secret with the Access Role's Sub-Claims, and protect the branches and tags that deploy.
+
+### Static Secret
+
+The command gets the secret's value, or, with `key`, one key of a JSON value.
+
+```yaml
+include:
+  - remote: https://akeyless.jfrog.io/artifactory/akeyless-gitlab-component/2.1.0/akeyless-secrets.yml
+    integrity: sha256-<from the release notes>
+    inputs:
+      access-id: p-xxxxxxxxxxxx
+      audience: https://akeyless.example.com
+      static-secrets:
+        - name: /prod/payments-app/db
+          output-name: DB_PASSWORD
+          key: password
+        - name: /prod/payments-app/api-key
+          output-name: API_KEY
+
+deploy:
+  extends: .akeyless
+  script:
+    - akeylessci -- ./deploy.sh
+```
+
+- `/prod/payments-app/db` and `/prod/payments-app/api-key` are the full Akeyless item paths. The items must exist, and the Access Role must grant `read` on them.
+- `password` is a key in the first item's JSON value. The second item has no `key`, so the command gets its whole value.
+- `./deploy.sh` gets `$DB_PASSWORD` and `$API_KEY`.
+
+### Rotated Secret
+
+The command gets the current credentials as a JSON object, for example `{"username":"...","password":"..."}`, or, with `key`, one of its keys.
+
+```yaml
+include:
+  - remote: https://akeyless.jfrog.io/artifactory/akeyless-gitlab-component/2.1.0/akeyless-secrets.yml
+    integrity: sha256-<from the release notes>
+    inputs:
+      access-id: p-xxxxxxxxxxxx
+      audience: https://akeyless.example.com
       rotated-secrets:
-        - name: 'path/to/rotated_secret'
-          output-name: 'ROTATED_SECRET_VALUE'
+        - {name: /prod/payments-app/db-rotated, output-name: DB_USERNAME, key: username}
+        - {name: /prod/payments-app/db-rotated, output-name: DB_PASSWORD, key: password}
 
-     
-use_secret:
-  stage: use_secret
-  needs:
-    - job: akeyless_secrets
-      artifacts: true
+deploy:
+  extends: .akeyless
   script:
-    - echo "Fetching Secrets From Akeyless"
+    - akeylessci -- ./deploy.sh
 ```
 
-In this example, we demonstrated using both [Static](https://docs.akeyless.io/docs/static-secrets), [Dynamic](https://docs.akeyless.io/docs/how-to-create-dynamic-secret), and [Rotated Secrets](https://docs.akeyless.io/docs/rotated-secrets) while using the [JWT](https://docs.akeyless.io/docs/auth-with-oauth-jwt) Auth Method which we created earlier.
+- `/prod/payments-app/db-rotated` is the full Akeyless item path. The item must exist, and the Access Role must grant `read` on it.
+- `username` and `password` are the keys the Rotated Secret returns.
 
-<Callout icon="✅" theme="okay">
-  ### **Tip:**
+### Dynamic Secret
 
-  Use [GitLab CI/CD variables](https://docs.gitlab.com/ee/ci/variables/#for-a-project) to store your **Access ID** for easier future reference.
-</Callout>
+Each job generates a new credential, which expires at the end of the Dynamic Secret's TTL. The command gets the credential as a JSON object, or, with `key`, one of its keys.
 
-In this example, we will use the `json` mode by setting the `env-file` setting to `false` to fetch [PKI](https://docs.akeyless.io/docs/ssh-and-pkitls-certificates) or [SSH](https://docs.akeyless.io/docs/sra-ssh-certificates#issuing-a-certificate) certificates:
-
-```yaml PKI
-stages:
-  - get-akeyless-secret
-  - use_secret
-
+```yaml
 include:
-  # include the component located in the current project from the current SHA
-  - component: gitlab.com/$CI_PROJECT_PATH/fetch-secret@$CI_COMMIT_SHA
+  - remote: https://akeyless.jfrog.io/artifactory/akeyless-gitlab-component/2.1.0/akeyless-secrets.yml
+    integrity: sha256-<from the release notes>
     inputs:
-      access-type: jwt
-      access-id: <Access_ID>
-      api-url: https://api.akeyless.io
-      env-file: false
-      pki-certificates:
-        - name: '/Path/to/Certificate Issuer'
-          output-name: 'Certificate_Value'
-          csr-data: <Base64 CSR data>
+      access-id: p-xxxxxxxxxxxx
+      audience: https://akeyless.example.com
+      dynamic-secrets:
+        - {name: /prod/payments-app/pg-dynamic, output-name: PG_USER, key: user}
+        - {name: /prod/payments-app/pg-dynamic, output-name: PG_PASSWORD, key: password}
 
-use_secret:
-  stage: use_secret
-  needs:
-    - job: akeyless_secrets
-      artifacts: true
-  image: alpine:latest    
-  before_script:
-    - apk update
-    - apk add jq
-
-  script:    
-    - echo "Fetching certificates from Akeyless" 
+migrate:
+  extends: .akeyless
+  script:
+    - akeylessci -- ./migrate.sh
 ```
-```yaml SSH
-stages:
-  - get-akeyless-secret
-  - use_secret
 
-include:
-  # include the component located in the current project from the current SHA
-  - component: gitlab.com/$CI_PROJECT_PATH/fetch-secret@$CI_COMMIT_SHA
-    inputs:
-      access-type: jwt
-      access-id: <Access_ID>
-      api-url: https://api.akeyless.io
-      env-file: false
+**Matching username and password:**
+When a job reads several keys of the same Dynamic Secret, the component makes a single request, so the keys belong to the same credential.
+
+- `/prod/payments-app/pg-dynamic` is the full Akeyless item path. The item must exist, and the Access Role must grant `read` on it.
+- `user` and `password` are keys the Dynamic Secret returns. The available keys depend on the Dynamic Secret's type.
+
+### SSH Certificate
+
+The command gets a signed SSH certificate. Give the user name and the public key to sign, and optionally a lifetime in seconds:
+
+```yaml
       ssh-certificates:
-        - name: '/Path/to/Certificate Issuer'
-          output-name: 'Certificate_Value'
-          cert-user-name: <Allowed users>
-          public-key-data: <Base64 Public key data>
-
-use_secret:
-  stage: use_secret
-  needs:
-    - job: akeyless_secrets
-      artifacts: true
-  image: alpine:latest    
-  before_script:
-    - apk update
-    - apk add jq
-
-  script:
-    - echo "Fetching certificates from Akeyless" 
+        - name: /prod/ssh-issuer
+          output-name: SSH_CERT
+          cert-user-name: deploy
+          public-key-data: ssh-ed25519 AAAA... deploy
+          ttl: 600
 ```
 
-Where:
+### PKI Certificate
 
-* `csr-data`: **Base64 Encoded CSR** for issuing the certificate. **Relevant only for PKI Certificate**, alternatively you can use `public-key-data` instead.
+The command gets a signed X.509 certificate. Give a base64-encoded certificate signing request (`csr-data`) or public key (`public-key-data`), and optionally the lifetime and names:
 
-* `public-key-data`**public key** for issuing a certificate, only for **PKI Certificate** must be in a **Base64** format
+```yaml
+      pki-certificates:
+        - name: /prod/pki-issuer
+          output-name: TLS_CERT
+          csr-data: <base64 of the PEM CSR>
+          ttl: 3600
+          common-name: app.example.com
+          alt-names: app.example.com,www.example.com
+```
 
-* `cert-user-name`: Users who will be allowed to use the certificate. **Relevant only for SSH Certificate**.
+`ttl` can't be longer than the issuer's own TTL.
 
-## Working With Gateway
+## Use an Akeyless Gateway
 
-To work directly with your Gateway URL you can set the variable `api_url` with the Rest API V2 endpoint that is port `8081`. When working with a self-signed certificate you can provide your `gateway_ca_certificate` as well.
+By default, the component connects to `https://api.akeyless.io`. To go through your Akeyless Gateway, set `api-url` to the Gateway's API address, on port `8000` under `/api/v2`:
+
+```yaml
+    inputs:
+      api-url: https://<Your-Gateway-URL>:8000/api/v2
+```
+
+If the Gateway's certificate is issued by a private or internal CA, the connection fails with `x509: certificate signed by unknown authority`. In **Settings > CI/CD > Variables**, add a variable of type **File**, for example `GATEWAY_CA`, whose value is the PEM certificate of your CA, and pass it to the template:
+
+```yaml
+    inputs:
+      api-url: https://<Your-Gateway-URL>:8000/api/v2
+      ca-cert-file: $GATEWAY_CA
+```
+
+The certificate is added to the system ones, so public addresses are still trusted. To trust it in every job without changing their configuration, name the File variable `AKEYLESS_TRUSTED_TLS_CERTIFICATE_FILE` in the project or group settings. There is no option to skip the certificate check.
+
+## Other Authentication Types
+
+`jwt` is recommended: it uses the job's GitLab ID token, so there is nothing to store or rotate. To use another type, set `access-type`, and store any credential as a masked, protected CI/CD variable with the name the component reads.
+
+| `access-type`        | Settings                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `jwt`                | `access-id`, `audience`.                                                                                               |
+| `api_key`            | `access-id`, and the access key in `AKEYLESSCI_KEY`.                                                                   |
+| `universal_identity` | `access-id`, and the token in `AKEYLESSCI_UID_TOKEN`.                                                                  |
+| `aws_iam`            | `access-id`. Uses the Runner's AWS identity, for example an EC2 instance role.                                         |
+| `azure_ad`           | `access-id`, and optionally `AKEYLESSCI_AZURE_OBJECT_ID`. Uses the Runner's Azure managed identity.                    |
+| `gcp`                | `access-id`, and optionally `AKEYLESSCI_GCP_AUDIENCE`. Uses the Runner's Google Cloud service account.                 |
+| `k8s`                | `access-id`, `AKEYLESSCI_K8S_SERVICE_ACCOUNT`, and `AKEYLESSCI_K8S_AUTH_CONFIG_NAME`. Requires a Gateway in `api-url`. |
+
+Every Auth Method the component uses must allow the `sdk` client type. To add it to an existing Auth Method, for example an API Key:
+
+```shell
+akeyless auth-method update api-key --name <Auth Method name> --allowed-client-type sdk
+```
+
+## Use Your Own Image
+
+The job doesn't have to use the component's image. `akeylessci` is a single static program with no dependencies, so you can copy it into the image that has your tools, and set the template's `image` input to that image:
+
+```dockerfile
+FROM postgres:17-alpine
+COPY --from=akeyless.jfrog.io/akeyless-gitlab-component-docker/akeyless-gitlab-component:2.1.0 /app/akeylessci /usr/local/bin/akeylessci
+```
+
+The images and binaries for Linux, macOS, and Windows are published at `https://akeyless.jfrog.io/artifactory/akeyless-gitlab-component/<version>/`, readable without an account. Every release is signed with [Sigstore](https://www.sigstore.dev/), and its release notes explain how to verify it with `cosign`.
+
+## Troubleshooting
+
+| Message                                         | Cause and fix                                                                                                                                                                                  |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no command given`                              | The call has no `-- <command>`. Add the command that needs the secrets.                                                                                                                        |
+| `ForbiddenClientType`                           | The Auth Method doesn't allow the `sdk` client type. Add `--allowed-client-type sdk`.                                                                                                          |
+| `can't log in ... 401 Unauthorized`             | The ID token was refused. Check that `audience` and the issuer match the Auth Method.                                                                                                          |
+| `can't fetch ... 401 Unauthorized`              | Authentication worked, but no role association allows this secret for this job. Check the project and the Sub-Claims. With `ref_protected=true`, only protected branches and tags get secrets. |
+| `key ... not found in the secret ...`           | The secret's JSON value has no such key. Check `key`.                                                                                                                                          |
+| `x509: certificate signed by unknown authority` | The Gateway's certificate is issued by a CA the image doesn't trust. See [Use an Akeyless Gateway](#use-an-akeyless-gateway).                                                                  |
+| `exec format error`                             | The image is for another architecture. Use a Runner on `linux/amd64` or `linux/arm64`.                                                                                                         |
