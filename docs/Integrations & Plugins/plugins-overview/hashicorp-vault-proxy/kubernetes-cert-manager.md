@@ -1,5 +1,5 @@
 ---
-title: Cert Manager by way of HashiCorp Vault Proxy
+title: Cert Manager
 excerpt: ''
 deprecated: false
 hidden: false
