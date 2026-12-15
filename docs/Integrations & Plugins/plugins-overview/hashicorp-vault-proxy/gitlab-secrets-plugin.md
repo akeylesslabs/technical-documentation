@@ -5,6 +5,12 @@ hidden: false
 metadata:
   robots: index
 ---
+<Callout icon="📘" theme="info">
+  ### Info
+
+  Akeyless also provides a dedicated GitLab plugin that enables GitLab CI/CD pipelines to securely retrieve secrets from Akeyless using JWT authentication. See [Akeyless GitLab Plugin](https://docs.akeyless.io/update/docs/gitlab-plugin).
+</Callout>
+
 Akeyless integrates with GitLab CI/CD pipelines through the native [GitLab Secrets plugin](https://docs.gitlab.com/ci/secrets/hashicorp_vault/). GitLab authenticates to Akeyless with its standard configuration and reads secrets from the Akeyless [Gateway](https://docs.akeyless.io/docs/gateway-overview) using [HVP](https://docs.akeyless.io/docs/hashicorp-vault-proxy).
 
 Akeyless develops, maintains, and supports this integration. The `id_tokens`, `secrets`, `vault`, `engine`, `path`, and `field` keywords used on this page are GitLab's own syntax. When a job runs, GitLab uses these keywords and the `VAULT_*` variables to request a secret, and the Gateway returns it.
