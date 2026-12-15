@@ -2,7 +2,7 @@
 - hvp-proxy-conf
 - kubernetes-cert-manager
 - github-actions-hvp
+- gitlab-secrets-plugin
 - jenkins-plugin-via-hvp
 - teamcity-hcv-plugin
-- gitlab-secrets-plugin
 - hashicorp-vault-proxy-legacy-configuration
