@@ -1,8 +1,8 @@
 - vault-proxy-authentication-methods
 - hvp-proxy-conf
 - kubernetes-cert-manager
+- github-actions-hvp
 - jenkins-plugin-via-hvp
 - teamcity-hcv-plugin
-- github-actions-hvp
 - gitlab-secrets-plugin
 - hashicorp-vault-proxy-legacy-configuration
