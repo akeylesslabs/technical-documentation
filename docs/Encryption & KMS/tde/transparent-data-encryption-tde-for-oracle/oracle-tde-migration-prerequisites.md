@@ -8,7 +8,7 @@ hidden: false
 metadata:
   robots: index
 ---
-Complete every section of this page before you start a [forward migration](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless) or a [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet). Nothing on this page changes the TDE configuration of the database, and nothing here requires a database restart on Oracle Database 19c.
+Complete every section of this page before you start a [forward migration](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless) or a [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet). Nothing on this page changes the TDE configuration of the database, and the standard library installation does not require a database restart.
 
 Perform the host steps on **every database host**: each Oracle RAC node, the primary, and every Data Guard standby.
 
@@ -84,7 +84,7 @@ The heartbeat is an Oracle mechanism for external keystores. Oracle performs a s
 
 ## Install the Akeyless PKCS#11 Library
 
-Run these steps as root on every database host. Replace `oracle:oinstall` with the owner and group of your Oracle software.
+Run these steps as root on every database host. Replace `oracle:oinstall` with the owner and group of your Oracle software. The steps are the same for Oracle Database 19c, 21c, 23ai, and 26ai.
 
 1. Download the library.
 
@@ -92,9 +92,7 @@ Run these steps as root on every database host. Replace `oracle:oinstall` with t
    curl -fL -o /tmp/libakeyless.so https://akeylessservices.s3.us-east-2.amazonaws.com/services/pkcs11/release/linux/amd64/latest/libakeyless.so
    ```
 
-2. Install it in the location Oracle searches for your release.
-
-   **Oracle Database 19c**
+2. Install it in the standard location that Oracle searches.
 
    ```shell
    mkdir -p /opt/oracle/extapi/64/hsm/akeyless/0.0.1
@@ -104,24 +102,7 @@ Run these steps as root on every database host. Replace `oracle:oinstall` with t
              /opt/oracle/extapi/64/hsm/akeyless /opt/oracle/extapi/64/hsm/akeyless/0.0.1
    ```
 
-   Oracle Database 19c loads the library from `/opt/oracle/extapi/64/hsm/<vendor>/<version>/`. The path is fixed and does not depend on `ORACLE_BASE`. The version directory is a label of your choice.
-
-   **Oracle Database 21c and 23ai**
-
-   ```shell
-   mkdir -p /opt/oracle/extapi/64/pkcs11/akeyless/lib/0.0.1
-   install -m 0755 /tmp/libakeyless.so /opt/oracle/extapi/64/pkcs11/akeyless/lib/0.0.1/libakeyless.so
-   chown -R root:root /opt/oracle/extapi
-   chmod -R go-w /opt/oracle/extapi
-   ```
-
-   Then register the library and restart the database:
-
-   ```sql
-   ALTER SYSTEM SET PKCS11_LIBRARY_LOCATION='/opt/oracle/extapi/64/pkcs11/akeyless/lib/0.0.1/libakeyless.so' SCOPE=SPFILE SID='*';
-   ```
-
-   From Oracle Database 21c the library path must start with `/opt/oracle/extapi/64/pkcs11/`, every directory in the path must be owned by root and not writable by group or others, and no component may be a symbolic link.
+   Oracle Database loads the PKCS#11 library from `/opt/oracle/extapi/64/hsm/<vendor>/<version>/` by default. The path is fixed and does not depend on `ORACLE_BASE`. The version directory is a label of your choice. No initialization parameter is needed.
 
 3. Confirm that the library resolves all its dependencies.
 
@@ -134,8 +115,88 @@ Run these steps as root on every database host. Replace `oracle:oinstall` with t
 <Callout icon="⚠️" theme="warn">
   ### **Warning:**
 
-  Keep exactly one PKCS#11 library under `/opt/oracle/extapi/64/hsm`. Oracle loads the first library it finds in that tree, and a database can use only one PKCS#11 vendor library. Do not run `chown -R` on `/opt/oracle` itself. On many systems `/opt/oracle` is the Oracle base directory.
+  Keep exactly one PKCS#11 library under `/opt/oracle/extapi/64/hsm`. Oracle loads the first library it finds in that tree, and a database can use only one PKCS#11 vendor library. Keep earlier versions of `libakeyless.so` outside `/opt/oracle/extapi`. Do not run `chown -R` on `/opt/oracle` itself. On many systems `/opt/oracle` is the Oracle base directory.
 </Callout>
+
+### Upgrade the Library
+
+A running database keeps the library it loaded at startup. To move to a new version of `libakeyless.so`, restart every database on the host that uses it.
+
+1. Download the new library to `/tmp/libakeyless.so` as in step 1 of the installation.
+
+2. Stop every database instance on the host that uses the library.
+
+3. Copy the current library outside `/opt/oracle/extapi`, so that you can go back to it.
+
+   ```shell
+   cp -p /opt/oracle/extapi/64/hsm/akeyless/0.0.1/libakeyless.so /root/libakeyless.so.previous
+   ```
+
+4. Replace the library, keep its ownership, and check it.
+
+   ```shell
+   install -m 0755 -o oracle -g oinstall /tmp/libakeyless.so /opt/oracle/extapi/64/hsm/akeyless/0.0.1/libakeyless.so
+   ldd /opt/oracle/extapi/64/hsm/akeyless/0.0.1/libakeyless.so
+   ```
+
+5. Start the database instances. Confirm that the `HSM` row of every container is `OPEN` and that `/logs/pkcs11.log` shows `GO_Login Done` with no errors.
+
+On Oracle RAC each node has its own copy of the library. Upgrade one node at a time and restart only the instance on that node. On Data Guard, upgrade each host separately.
+
+### Optional: Library Upgrades Without a Restart (Oracle Database 21c and Later)
+
+<Callout icon="ℹ️" theme="info">
+  ### **Note:**
+
+  Use this only if you need to upgrade the library without restarting the database. For every other database, use the standard location above. Use one location per host, not both.
+</Callout>
+
+From Oracle Database 21c, the database can also load a PKCS#11 library from a path given in the `PKCS11_LIBRARY_LOCATION` initialization parameter. A database set up this way can later switch to a new library version online with `ADMINISTER KEY MANAGEMENT SWITCHOVER TO LIBRARY`. A database that loaded its library from the standard location cannot use that statement (`ORA-46706`). Oracle validates the path:
+
+* It must start with `/opt/oracle/extapi/64/pkcs11/`.
+* Every directory in the path must be owned by root and must not be writable by group or others.
+* No component of the path may be a symbolic link.
+
+1. Install the library in a directory named after its version.
+
+   ```shell
+   mkdir -p /opt/oracle/extapi/64/pkcs11/akeyless/lib/<LIBRARY_VERSION>
+   install -m 0755 -o root -g root /tmp/libakeyless.so /opt/oracle/extapi/64/pkcs11/akeyless/lib/<LIBRARY_VERSION>/libakeyless.so
+   chown root:root /opt/oracle/extapi /opt/oracle/extapi/64 /opt/oracle/extapi/64/pkcs11 \
+                   /opt/oracle/extapi/64/pkcs11/akeyless /opt/oracle/extapi/64/pkcs11/akeyless/lib \
+                   /opt/oracle/extapi/64/pkcs11/akeyless/lib/<LIBRARY_VERSION>
+   chmod 755 /opt/oracle/extapi /opt/oracle/extapi/64 /opt/oracle/extapi/64/pkcs11 \
+             /opt/oracle/extapi/64/pkcs11/akeyless /opt/oracle/extapi/64/pkcs11/akeyless/lib \
+             /opt/oracle/extapi/64/pkcs11/akeyless/lib/<LIBRARY_VERSION>
+   ```
+
+   Do not run the `chown -R oracle:oinstall /opt/oracle/extapi` command of the standard installation on this host afterwards. It would remove the root ownership that Oracle requires for this path.
+
+2. Set the parameter and restart the database once. Oracle reads the library location at startup. On Oracle RAC, install the library at the same path on every node and use the same value on all instances.
+
+   ```sql
+   ALTER SYSTEM SET PKCS11_LIBRARY_LOCATION='/opt/oracle/extapi/64/pkcs11/akeyless/lib/<LIBRARY_VERSION>/libakeyless.so' SCOPE=SPFILE SID='*';
+   ```
+
+3. After the restart, confirm that the database processes use the new path and that the `HSM` row of every container is `OPEN`.
+
+   ```sql
+   SELECT pkcs11_lib_path, COUNT(*) FROM v$pkcs11_path GROUP BY pkcs11_lib_path;
+   ```
+
+   Then move any copy of the library that remains under `/opt/oracle/extapi/64/hsm` outside `/opt/oracle/extapi`.
+
+4. For each later upgrade, install the new library in a new version directory with the same ownership and modes, then switch to it from `CDB$ROOT`:
+
+   ```sql
+   ADMINISTER KEY MANAGEMENT SWITCHOVER TO LIBRARY
+     '/opt/oracle/extapi/64/pkcs11/akeyless/lib/<NEW_LIBRARY_VERSION>/libakeyless.so'
+     FOR ALL CONTAINERS;
+
+   SELECT pkcs11_lib_path, COUNT(*) FROM v$pkcs11_path GROUP BY pkcs11_lib_path;
+   ```
+
+   Database processes move to the new library gradually. Keep the earlier version directory until `V$PKCS11_PATH` shows that no process uses it.
 
 ## Create the Library Configuration
 
