@@ -41,8 +41,6 @@ The Akeyless Scanner does not use a Target. Grant the **List** capability on the
 
 To scan the whole account, set the path of each rule to `/*`.
 
-The access policies of keys (**Over-Privileged Key**, **Separation of Duties Violation**, and the **Unrestricted Key Decrypt Permission** identity policy) are evaluated only when the scanner has both the **Keys** and **Identities** object types. The last use of Akeyless keys is not discovered, so the **Unused Key** policy doesn't run on them, and Akeyless keys are listed as **Partially Evaluated**.
-
 To scan AI agents, also set the `Agentic Runtime Authority` [Administrative Rule](doc:rbac#administrative-rules) to `All` on the same Access Role. When set to `Scoped`, only the AI agents within its scope are discovered.
 
 <Callout icon="⚠️" theme="warning">
