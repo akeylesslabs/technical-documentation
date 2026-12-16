@@ -228,7 +228,7 @@ Start a new chat, and check that the Akeyless tools are available. In a chat, cl
 * Vault management: "Show me my Akeyless secrets", or "List all my targets".
 * Agentic Runtime Authority: "List my Akeyless ARA secrets", or "Run `SELECT count(*) FROM customers` against `/prod/db/postgres-readonly`".
 
-Claude might ask you to approve each tool call before it runs. Agentic Runtime Authority records every execution as a session in Akeyless, including the agent and MCP identifiers. See [Monitoring Access](https://docs.akeyless.io/docs/agentic-runtime-authority#monitoring-access).
+Claude might ask you to approve each tool call before it runs. Agentic Runtime Authority records every execution as a session in Akeyless, including the agent and MCP identifiers. See [Monitoring Access](https://docs.akeyless.io/docs/ara-sessions-and-reporting#monitoring-access).
 
 ## Troubleshooting
 
