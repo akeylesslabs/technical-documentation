@@ -143,8 +143,6 @@ Granting the permissions above is not sufficient on its own, the following must 
 * **Data Access audit logs**: secret last-accessed dates and secret reads by AI agents require a `DATA_READ` audit-log configuration for Secret Manager (or all services) in the project.
 * **Workspace groups and users**: group expansion requires domain-wide delegation configured in the Google Workspace Admin Console, plus a Workspace admin email set in the scanner settings. Checking the Workspace users that created AI agents also requires the `admin.directory.user.readonly` scope on the same delegation.
 
-ISI doesn't read Cloud KMS Data Access audit logs, so the last use of GCP keys is not discovered, and the **Unused Key** policy doesn't run on them.
-
 ## Create a GCP Scanner
 
 1. Log in to the Akeyless Console, and go to **Products > Identity & Secrets Intelligence > Scanners**.
