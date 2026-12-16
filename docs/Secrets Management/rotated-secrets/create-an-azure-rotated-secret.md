@@ -22,21 +22,23 @@ When a client requests a Rotated Secret value, the Akeyless Platform connects to
 
 ### Azure permissions description
 
-| Action | Permissions \ Role |
-| --- | --- |
-| To `Rotate` Application Secret | `Application.ReadWrite.OwnedBy` or `Application.ReadWrite.All` |
-| To `Reset password` for user | `User-PasswordProfile.ReadWrite.All` |
-| To `Rotate storage account keys` | `Storage Account Key Operator Service Role` |
+| Action                           | Permissions \ Role                                                                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To `Rotate` Application Secret   | `Application.ReadWrite.OwnedBy` (Microsoft Graph application permission). The privileged App must be an owner of each App whose secret it rotates.  |
+| To `Reset password` for user     | `User.ReadWrite.All` (Microsoft Graph application permission) and the `Password Administrator` Microsoft Entra role assigned to the privileged App. |
+| To `Rotate storage account keys` | `Storage Account Key Operator Service Role` (Azure role), assigned on the Storage Account.                                                          |
+
+Microsoft Graph application permissions need admin consent.
 
 Where:
 
-* `Application.ReadWrite.OwnedBy`: Allows reading and writing of properties for applications owned by the user.
+* `Application.ReadWrite.OwnedBy`: Allows the App to read applications and to update only the applications it owns, including their client secrets. To rotate the client secret of the Azure Target itself (rotator type `target`), the privileged App must be an owner of itself. Use `Application.ReadWrite.All` only if the privileged App cannot be made an owner of the Apps it rotates.
 
-* `Application.ReadWrite.All`: Allows read and write access to all applications in **Azure Active Directory**.
+* `User.ReadWrite.All`: Allows the App to look up the user and update the user's password settings.
 
-* `User-PasswordProfile.ReadWrite.All`: Allows the app to read and write password profiles and reset passwords for all users.
+* `Password Administrator`: A Microsoft Entra role that must be assigned to the privileged App (its service principal), in addition to the Graph permission. The Graph permission alone is not enough: without the role, the password reset fails with a `403` error. This role can reset passwords only for users with no administrator role and for a few limited administrator roles. `User Administrator` covers a few more administrator roles. To rotate passwords of any administrator, assign `Privileged Authentication Administrator`.
 
-* `Storage Account Key Operator Service Role`: Allows listing and regenerating keys on Storage Accounts. For more information, see the [Azure built-in roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage#storage-account-key-operator-service-role) documentation.
+* `Storage Account Key Operator Service Role`: Allows listing and regenerating keys on Storage Accounts. Assign it on the specific Storage Account, not on the whole subscription.
 
 For more information, see the Microsoft Graph [permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference).
 

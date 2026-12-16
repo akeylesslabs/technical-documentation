@@ -48,6 +48,10 @@ For `event-source-type = items | target`:
 
 - `certificate-provisioning-failure`: Upon **certificate provisioning** failure
 
+- `certificate-renewal-success`: When a certificate is successfully renewed. The event includes the new expiration date.
+
+- `certificate-renewal-failure`: Upon **certificate renewal** failure. The event includes the error message.
+
 - `ssh-keys-provisioning-success`: When an [SSH Rotated Secret's](https://docs.akeyless.io/docs/create-an-ssh-rotated-secret#provisioning) fresh key(s) are successfully provisioned to a target.
 
 - `ssh-keys-provisioning-failure`: Upon **SSH key provisioning** failure.

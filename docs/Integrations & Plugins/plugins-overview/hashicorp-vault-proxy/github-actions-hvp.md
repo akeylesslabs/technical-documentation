@@ -1,5 +1,5 @@
 ---
-title: GitHub Actions by way of HashiCorp Vault Proxy
+title: GitHub Actions
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +10,14 @@ metadata:
 next:
   description: ''
 ---
+<br />
+
+<Callout icon="📘" theme="info">
+  ### Info
+
+  Akeyless also provides a dedicated GitHub Actions plugin that integrates directly with Akeyless, allowing GitHub workflows to securely retrieve Static, Dynamic, and Rotated Secrets, as well as SSH and PKI certificates, without using the HashiCorp Vault Proxy. See [GitHub Actions Plugin](https://docs.akeyless.io/docs/github-action).
+</Callout>
+
 The GitHub Actions plugin enables you to automate workflows for your GitHub-hosted repositories. With this plugin, you can pull secrets from the Akeyless Platform directly into your workflows.
 
 To work with the GitHub Actions plugin:

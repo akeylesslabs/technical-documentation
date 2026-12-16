@@ -1,5 +1,5 @@
 ---
-title: TeamCity Plugin by way of HashiCorp Vault Proxy
+title: 'TeamCity '
 excerpt: ''
 deprecated: false
 hidden: false

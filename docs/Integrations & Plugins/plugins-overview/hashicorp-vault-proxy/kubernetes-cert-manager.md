@@ -10,7 +10,13 @@ metadata:
 next:
   description: ''
 ---
-## Overview
+<br />
+
+<Callout icon="📘" theme="info">
+  ### Info
+
+  Akeyless also provides a dedicated cert-manager external issuer that calls the Akeyless API directly, without the HashiCorp Vault Proxy. See [Akeyless Cert Manager Issuer](https://docs.akeyless.io/docs/akeyless-cert-manager-issuer).
+</Callout>
 
 [cert-manager](https://cert-manager.io/docs/) generates certificate requests from the Kubernetes (K8s) cluster to Akeyless and simplifies the process of obtaining, renewing, and using those certificates.
 
@@ -21,12 +27,6 @@ The process of generating a certificate request from a Kubernetes cluster to Ake
 * Configuring the **Certificate Signing Request (CSR)** - A file that contains the data for the certificate
 
 Once all of the above are set, **CSR** will be generated to Akeyless from the Kubernetes Cluster, then, the certificate will be issued by the [PKI Issuer](https://docs.akeyless.io/docs/ssh-and-pkitls-certificates).
-
-<Callout icon="📘" theme="info">
-  ### Info
-
-  Akeyless also provides a dedicated cert-manager external issuer that calls the Akeyless API directly, without the HashiCorp Vault Proxy. See [Akeyless Cert Manager Issuer](https://docs.akeyless.io/docs/akeyless-cert-manager-issuer).
-</Callout>
 
 ## Prerequisites
 

@@ -13,7 +13,7 @@ Each scanner covers one or more object types, selected when the scanner is creat
 
 | Object Type      | What is discovered                                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Secrets**      | Static and rotated secrets, with their tags, dates, and rotation details, plus Targets                                                                                                     |
+| **Secrets**      | Static, rotated and dynamic secrets, with their tags, dates, and rotation details, plus Targets                                                                                            |
 | **Certificates** | Certificates stored in Akeyless, with their status, algorithms, and validity dates                                                                                                         |
 | **Identities**   | Auth methods, Access Roles, and role assignments, showing which identities can access which secrets and certificates, including identities set up for AI agents that haven't been used yet |
 | **AI Agents**    | AI agents that use Secretless AI or Agentic Runtime Authority, with the identity they run as, the secrets they used, and the secrets they can access                                       |

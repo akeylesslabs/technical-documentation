@@ -1,5 +1,5 @@
 ---
-title: Jenkins Plugin by way of HashiCorp Vault Proxy
+title: Jenkins
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +10,12 @@ metadata:
 next:
   description: ''
 ---
+<Callout icon="📘" theme="info">
+  ### Info
+
+  Akeyless also provides a dedicated Jenkins plugin that enables Jenkins Freestyle and Pipeline jobs to securely retrieve Static, Dynamic, and Rotated Secrets, as well as issue PKI and SSH certificates directly from Akeyless. See [Akeyless Jenkins Plugin](https://docs.akeyless.io/docs/jenkins).
+</Callout>
+
 The Jenkins plugin adds a build wrapper to set Jenkins environment variables from secrets that are stored within Akeyless. Secrets are masked in the build log, so you can't accidentally print them.
 
 The Jenkins plugin can also inject credentials into a build pipeline or freestyle job for fine-grained vault interactions.

@@ -8,6 +8,12 @@ metadata:
   description: ''
   robots: index
 ---
+<Callout icon="📘" theme="info">
+  ### Info
+
+  Akeyless also provides a dedicated TeamCity plugin that integrates directly with the Akeyless API, allowing TeamCity build configurations to securely retrieve Static, Dynamic, and Rotated Secrets without using the HashiCorp Vault Proxy. See [Akeyless TeamCity Plugin](https://docs.akeyless.io/docs/teamcity-akeyless-plugin).
+</Callout>
+
 The TeamCity Plugin integrates TeamCity with Akeyless so your builds can retrieve secrets directly from the Akeyless API without storing sensitive values in TeamCity.
 
 If you are deciding between TeamCity integration paths:

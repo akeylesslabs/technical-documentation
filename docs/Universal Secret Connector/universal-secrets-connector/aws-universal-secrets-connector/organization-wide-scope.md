@@ -210,7 +210,7 @@ Run these commands from the management account.
 aws cloudformation activate-organizations-access
 ```
 
-**2. Create the StackSet.** Set `<trusted-principal-arn>` to the identity ARN from Step 2. Remove the `ExternalId` line if you don't use one.
+**2. Create the StackSet.** Set `<trusted-principal-arn>` to the identity ARN from Step 2.
 
 ```shell
 aws cloudformation create-stack-set \
@@ -220,8 +220,7 @@ aws cloudformation create-stack-set \
   --permission-model SERVICE_MANAGED \
   --auto-deployment Enabled=true,RetainStacksOnAccountRemoval=false \
   --parameters \
-    ParameterKey=TrustedPrincipalArn,ParameterValue=<trusted-principal-arn> \
-    ParameterKey=ExternalId,ParameterValue=<external-id>
+    ParameterKey=TrustedPrincipalArn,ParameterValue=<trusted-principal-arn>
 ```
 
 **3. Deploy it to the OUs you want.** Use the Organization root ID to cover every account, or specific OU IDs.
@@ -249,12 +248,103 @@ If your secrets use customer-managed KMS keys, add `kms:Decrypt` and `kms:Genera
 
 ## Step 4: Configure Akeyless
 
-1. Set your Akeyless AWS Target to use the identity from Step 2. If you used an External ID, set the same value on the target.
+1. Set your Akeyless AWS Target to use the identity from Step 2.
 2. Create or edit the AWS USC and set its scope to **Organization**.
 3. Open the USC. It loads the target's own account and Region first.
 4. Pick another account and Region from the **Account** and **Region** dropdowns. The secrets table reloads automatically.
 
 The account list is loaded each time you open the USC, so new accounts in your Organization appear automatically. A new account works once it's in an OU covered by the StackSet.
+
+## Use the Gateway's Cloud Identity (EKS or EC2)
+
+If your Gateway runs on EKS with IAM Roles for Service Accounts (IRSA), or on EC2 with an instance role, the AWS Target can use the Gateway's role instead of an access key. The Gateway picks up the role through the AWS SDK default credential chain.
+
+The rule from Step 1 still applies: the identity that lists the Organization's accounts must live in the management account or in a delegated administrator account. Choose the setup that matches where the Gateway's role lives.
+
+### Gateway Role as the Target Identity
+
+Use this setup when the Gateway's role is in the management account, or when you can make the Gateway's account a delegated administrator.
+
+1. Attach the Step 2 policy to the Gateway's role. Set `<this-account-id>` to the account where the role lives.
+
+2. If the role isn't in the management account, follow Option B. Set `<identity-arn>` to the role ARN, for example `arn:aws:iam::<account-id>:role/<gateway-role>`.
+
+3. In Step 3, set `TrustedPrincipalArn` to the Gateway's role ARN.
+
+4. Create the AWS Target with the Gateway's cloud identity:
+
+   ```shell
+   akeyless target create aws --name <target-name> --use-gw-cloud-identity
+   ```
+
+5. Continue with Step 4.
+
+### Gateway Role Through a Management Account Role
+
+Use this setup when the Gateway runs in a regular member account that shouldn't be a delegated administrator. The Gateway's role assumes an Akeyless role in the management account, and that role lists the accounts and assumes `AkeylessUSCRole` in each of them.
+
+1. In the management account, create an IAM role for Akeyless, for example `akeyless-usc-org`, and attach the Step 2 policy to it. Set `<this-account-id>` to the management account ID.
+
+2. Create the AWS Target with the Gateway's cloud identity, a generated External ID, and the ARN of the role from step 1:
+
+   ```shell
+   akeyless target create aws \
+     --name <target-name> \
+     --use-gw-cloud-identity \
+     --generate-external-id \
+     --role-arn arn:aws:iam::<management-account-id>:role/akeyless-usc-org
+   ```
+
+   The Role ARN is used only together with an External ID.
+
+3. Get the generated External ID from the target. It's in the `generated_external_id` field:
+
+   ```shell
+   akeyless target get-details --name <target-name>
+   ```
+
+4. Set the trust policy of the role from step 1, so only the Gateway's role can assume it, and only with the External ID:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Principal": { "AWS": "<gateway-role-arn>" },
+         "Action": "sts:AssumeRole",
+         "Condition": {
+           "StringEquals": { "sts:ExternalId": "<external-id>" }
+         }
+       }
+     ]
+   }
+   ```
+
+5. Allow the Gateway's role to assume the role from step 1:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": "sts:AssumeRole",
+         "Resource": "arn:aws:iam::<management-account-id>:role/akeyless-usc-org"
+       }
+     ]
+   }
+   ```
+
+6. In Step 3, set `TrustedPrincipalArn` to the ARN of the role from step 1, not the Gateway's role ARN.
+
+7. Continue with Step 4, starting from step 2.
+
+<Callout icon="🚧" theme="warn">
+  ### The External ID applies only to the management account role
+
+  The Gateway sends the External ID only when it assumes the role in the management account. It doesn't send it when it assumes `AkeylessUSCRole`, so don't pass this External ID to the Step 3 StackSet. If you do, the accounts still appear in the **Account** dropdown, but they fail to load.
+</Callout>
 
 ## Choosing an Account and Region
 
@@ -273,11 +363,12 @@ The same flags work with `usc get`, `usc create`, `usc update`, and `usc delete`
 
 **API**
 
-For list and get, pass `account_id` and `region` as query parameters. For create, update, and delete, add them to the request body:
+Add `aws-account-id` and `region` to the request body of `/usc-list`, `/usc-get`, `/usc-create`, `/usc-update`, and `/usc-delete`. For example, to list secrets:
 
 ```json
 {
-  "account": "123456789012",
+  "usc-name": "/prod/aws-usc",
+  "aws-account-id": "123456789012",
   "region": "us-east-1"
 }
 ```
@@ -293,10 +384,10 @@ Other accounts appear in the list but fail to load.
 
 ## Troubleshooting
 
-| Error or symptom                                             | Cause                                                                                     | Fix                                                                                                                                          |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Account discovery fails (`organizations:ListAccounts` error) | The identity is in a regular member account, or it's missing `organizations:ListAccounts` | Follow Step 2. For Option B, check that the delegation policy has the right account ID and identity ARN.                                     |
-| An account appears but fails to load                         | `AkeylessUSCRole` doesn't exist there, or its trust policy doesn't match                  | Deploy the StackSet to that account's OU. Check that `TrustedPrincipalArn` is the exact identity ARN and the External ID matches the target. |
-| Secrets from the management account don't load               | StackSets don't deploy there                                                              | Create `AkeylessUSCRole` in the management account with a regular stack.                                                                     |
-| Fewer secrets than expected                                  | Secrets are listed per Region                                                             | Select the Region where the secrets live.                                                                                                    |
-| Access denied reading a secret value                         | The secret uses a customer-managed KMS key                                                | Add `kms:Decrypt` and `kms:GenerateDataKey` for that key.                                                                                    |
+| Error or symptom                                             | Cause                                                                                     | Fix                                                                                                                                                          |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Account discovery fails (`organizations:ListAccounts` error) | The identity is in a regular member account, or it's missing `organizations:ListAccounts` | Follow Step 2. For Option B, check that the delegation policy has the right account ID and identity ARN.                                                     |
+| An account appears but fails to load                         | `AkeylessUSCRole` doesn't exist there, or its trust policy doesn't match                  | Deploy the StackSet to that account's OU. Check that `TrustedPrincipalArn` is the exact identity ARN and that the trust policy has no External ID condition. |
+| Secrets from the management account don't load               | StackSets don't deploy there                                                              | Create `AkeylessUSCRole` in the management account with a regular stack.                                                                                     |
+| Fewer secrets than expected                                  | Secrets are listed per Region                                                             | Select the Region where the secrets live.                                                                                                                    |
+| Access denied reading a secret value                         | The secret uses a customer-managed KMS key                                                | Add `kms:Decrypt` and `kms:GenerateDataKey` for that key.                                                                                                    |
