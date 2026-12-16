@@ -40,11 +40,67 @@ Use this high-level flow for any supported MCP integration:
 
 The Akeyless CLI provides two separate MCP servers. They're built for different jobs, so most integrations only need one of them.
 
-|                     | `akeyless mcp`                                                                                                                                      | `akeyless mcp-runtime-authority`                                                                           |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **What it's for**   | Managing Akeyless itself - browsing, reading, and (optionally) writing vault objects                                                                | Using secrets Akeyless already manages, without exposing them to the model                                 |
-| **Typical prompts** | "List my secrets under `/prod`", "Show me the `api-key` secret", "Create a static secret named `db-password`"                                       | "Query the `orders` table in prod Postgres", "List pods in the `staging` namespace", "Open a PR on GitHub" |
-| **Tools**           | `list_items`, `describe_item`, `get_secret`, `get_password`, `list_targets`, `list_roles`, `create_secret`, `update_item`, `delete_item`, and more. | `list-secrets`, `list-sub-tools`, `query-db`, `service-execute`                                            |
+<Table>
+  <thead>
+    <tr>
+      <th style={{ width: "18%" }}>
+
+      </th>
+
+      <th style={{ width: "45.9%" }}>
+        `akeyless mcp`
+      </th>
+
+      <th>
+        `akeyless mcp-runtime-authority`
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        **What it's for**
+      </td>
+
+      <td>
+        Managing Akeyless itself - browsing, reading, and (optionally) writing vault objects
+      </td>
+
+      <td>
+        Using secrets Akeyless already manages, without exposing them to the model
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        **Typical prompts**
+      </td>
+
+      <td>
+        "List my secrets under `/prod`", "Show me the `api-key` secret", "Create a static secret named `db-password`"
+      </td>
+
+      <td>
+        "Query the `orders` table in prod Postgres", "List pods in the `staging` namespace", "Open a PR on GitHub"
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        **Tools**
+      </td>
+
+      <td>
+        `list_items`, `describe_item`, `get_secret`, `get_password`, `list_targets`, `list_roles`, `create_secret`, `update_item`, `delete_item`, and more.
+      </td>
+
+      <td>
+        `list-secrets`, `list-sub-tools`, `query-db`, `service-execute`
+      </td>
+    </tr>
+  </tbody>
+</Table>
 
 For full command flags and usage details, see [CLI Reference](https://docs.akeyless.io/docs/cli-reference#mcp).
 
