@@ -100,12 +100,6 @@ The custom policy below covers the services that have no read-only AWS managed p
   Do not use `SecretsManagerReadWrite`. It grants read and write access on secrets and is not a safe substitute.
 </Callout>
 
-<Callout icon="🚧" theme="warning">
-  ### **Key policies control access too**
-
-  Each KMS key's own key policy also controls what the scanner can read. A key whose key policy doesn't delegate access to IAM (no statement for the account root) needs a statement that allows the scanner's IAM Role. Otherwise, the key is listed as **Partially Evaluated**, and the policies that depend on the missing data are not evaluated.
-</Callout>
-
 ### Granular Permissions
 
 All permissions below are **read-only**. The scanner never requires write access to your AWS environment, and never reads the _values_ of secrets stored in AWS Secrets Manager, only their metadata.
@@ -165,8 +159,6 @@ These permissions are optional. If missing, the scan still completes, but with r
 | **Keys**       | `secretsmanager:ListSecrets`<br />`ec2:DescribeVolumes`<br />`ec2:DescribeSnapshots`<br />`rds:DescribeDBInstances`<br />`rds:DescribeDBClusters`<br />`s3:ListAllMyBuckets`<br />`s3:GetEncryptionConfiguration`<br />`lambda:ListFunctions`<br />`logs:DescribeLogGroups`<br />`ssm:DescribeParameters`<br />`elasticfilesystem:DescribeFileSystems`<br />`dynamodb:ListTables`<br />`dynamodb:DescribeTable`<br />`sqs:ListQueues`<br />`sqs:GetQueueAttributes`<br />`sns:ListTopics`<br />`sns:GetTopicAttributes`<br />`bedrock:ListAgents`<br />`bedrock:GetAgent` | The resources each key encrypts: Secrets Manager secrets, EBS volumes and snapshots, RDS instances and Aurora clusters, S3 bucket default encryption, Lambda functions, CloudWatch Logs groups, SSM SecureString parameters, EFS file systems, DynamoDB tables, SQS queues, SNS topics, and Bedrock agents. Each resource type that can't be read is left out of the count and reported as a gap |
 
 Each gap entry names the skipped resource, the missing permissions, and the AWS managed policy or custom policy that grants them.
-
-To evaluate the **Unrestricted Key Decrypt Permission** identity policy, select both the **Identities** and **Keys** object types on the scanner.
 
 ## Create an AWS Scanner in the Akeyless Console
 
