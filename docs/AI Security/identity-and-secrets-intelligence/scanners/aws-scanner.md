@@ -56,7 +56,7 @@ For each object type selected on the scanner, attach the AWS managed policies an
 | **Certificates** | `AWSCertificateManagerReadOnly`                                                                                                             | None                    |
 | **Identities**   | `IAMReadOnlyAccess`                                                                                                                         | None                    |
 | **AI Agents**    | `AmazonBedrockReadOnly`, `IAMReadOnlyAccess`, `AWSLambda_ReadOnlyAccess`, `AWSCloudTrail_ReadOnlyAccess`, `IAMAccessAnalyzerReadOnlyAccess` | `AIAgentsReadOnly`      |
-| **Keys**         | `AWSCloudTrail_ReadOnlyAccess` | `KeysReadOnly` |
+| **Keys**         | `AWSCloudTrail_ReadOnlyAccess`, `ViewOnlyAccess`                                                                                            | `KeysReadOnly`          |
 
 The custom policy below covers the services that have no read-only AWS managed policy: AWS Secrets Manager, Amazon Bedrock AgentCore, and AWS KMS. Keep the statement for each object type you selected, and remove the others:
 
