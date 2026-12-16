@@ -35,3 +35,4 @@ Identity & Secrets Intelligence currently ships the following built-in Secret Po
 - [Policies](doc:policies)
 - [Identity Policies](doc:identity-policies)
 - [Certificate Policies](doc:certificate-policies)
+- [Key Policies](doc:key-policies)

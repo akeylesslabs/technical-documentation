@@ -5,7 +5,7 @@ hidden: false
 metadata:
   robots: index
 ---
-Identity & Secrets Intelligence continuously evaluates every secret, identity, and certificate in your Inventory against a set of built-in policies. Each policy is a named rule that checks for a specific risk pattern, an unrotated secret, an over-privileged identity, an expiring certificate  and any match is surfaced as a finding with a severity, in **Dashboard** and **Inventory**. Policies is where you review that rule set..
+Identity & Secrets Intelligence continuously evaluates every secret, identity, certificate, and encryption key in your Inventory against a set of built-in policies. Each policy is a named rule that checks for a specific risk pattern, an unrotated secret, an over-privileged identity, an expiring certificate, a key with rotation turned off, and any match is surfaced as a finding with a severity, in **Dashboard** and **Inventory**. Policies is where you review that rule set..
 
 ## What Are Policies
 
@@ -13,11 +13,12 @@ A policy translates raw inventory data into a "who can do what" risk signal: ins
 
 ## Policy Categories
 
-Policies are organized into three categories, matching the object types Identity & Secrets Intelligence inventories.
+Policies are organized into four categories, matching the object types Identity & Secrets Intelligence inventories.
 
 - **Secret Policies** - Flag secret exposure risk and secret hygiene issues, such as unused, stale, or unrotated secrets. [Learn more about Secret Policies](doc:secret-policies).&#x20;
 - **Identity Policies** - Flag identity posture, privilege scope, and risky identity configurations. [Learn more about Identity Policies](doc:identity-policies).
 - **Certificate Policies** - Flag certificate posture, lifecycle state, and certificate-related findings. [Learn more about Certificate Policies](doc:certificate-policies).
+- **Key Policies** - Flag encryption key exposure, rotation, lifecycle, ownership, and algorithm strength issues, such as public key policies, rotation turned off, or keys disabled while still protecting data. [Learn more about Key Policies](doc:key-policies).
 
 ## Prerequisites
 
