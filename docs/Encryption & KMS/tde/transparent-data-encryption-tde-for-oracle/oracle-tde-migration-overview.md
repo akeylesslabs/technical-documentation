@@ -32,7 +32,7 @@ The procedures use only SQL and operating system commands. They do not depend on
 
 | Item              | Supported                                                                                                               |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Oracle Database   | 19c and later (19c, 21c, 23ai), with a current Release Update applied and TDE already in use                            |
+| Oracle Database   | 19c and later (19c, 21c, 23ai, 26ai), with a current Release Update applied and TDE already in use                      |
 | Platform          | Linux x86-64                                                                                                            |
 | Deployment        | Single instance, Oracle Restart, Oracle RAC                                                                             |
 | Disaster recovery | Oracle Data Guard, one or more physical standbys, with or without the broker                                            |
