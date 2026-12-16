@@ -273,13 +273,35 @@ akeyless target create atlassian \
 
 `-n, --name`: **Required**, Target name
 
-`--atlassian-url`: **Required**, Atlassian site base URL (`https://<site>.atlassian.net`, or a Data Center base URL)
+`--atlassian-deployment-type`: Atlassian deployment type \[`cloud`/`data_center`]. If empty, a `https://<site>.atlassian.net` URL or a Cloud auth type means `cloud`, anything else means `data_center`
 
-`--atlassian-token`: **Required**, Atlassian Cloud API token, or Data Center personal access token
+`--atlassian-auth-type`: Atlassian auth type \[`oauth`/`service_account_token`/`user_api_token`/`pat`]. `oauth`, `service_account_token`, and `user_api_token` are for Cloud, `pat` is for Data Center. Default: `user_api_token` on Cloud, `pat` on Data Center
 
-`--atlassian-email`: Atlassian account email paired with a Cloud API token (not needed for a Data Center personal access token)
+`--atlassian-products`: Atlassian products to connect to on Cloud \[`jira`/`confluence`] (default: both). On Data Center, the products follow the URLs that are set. To specify multiple products, use the argument multiple times: `--atlassian-products jira --atlassian-products confluence`
 
-`--atlassian-automation-key`: Optional Jira Automation REST API key (**Jira settings** > **System** > **Automation** > **API keys**) so the scan can read the automation rules. Without it, the automation rules are reported as not read
+`--atlassian-url`: Atlassian Cloud site base URL (`https://<site>.atlassian.net`). Required for Cloud. On Data Center, it is read as the Jira URL when `--atlassian-jira-url` is not set; prefer `--atlassian-jira-url`
+
+`--atlassian-cloud-id`: Atlassian Cloud ID of the site. If empty, it is resolved from the site URL. Relevant only for Cloud
+
+`--atlassian-email`: Atlassian account email paired with a user API token. Required for auth type `user_api_token`
+
+`--atlassian-token`: Atlassian Cloud service account API token or user API token. Required for auth types `service_account_token` and `user_api_token`. On Data Center, it is read as the Jira token when `--atlassian-jira-token` is not set; prefer `--atlassian-jira-token`
+
+`--atlassian-client-id`: Atlassian OAuth 2.0 service account client ID (**admin.atlassian.com** > **Directory** > **Service accounts**). Required for auth type `oauth`
+
+`--atlassian-client-secret`: Atlassian OAuth 2.0 service account client secret. Required for auth type `oauth`
+
+`--atlassian-jira-url`: Jira Data Center base URL. Relevant only for Data Center
+
+`--atlassian-jira-token`: Jira Data Center personal access token. Required when `--atlassian-jira-url` is set
+
+`--atlassian-confluence-url`: Confluence Data Center base URL. Relevant only for Data Center
+
+`--atlassian-confluence-token`: Confluence Data Center personal access token. Required when `--atlassian-confluence-url` is set
+
+`--atlassian-ca-certificate`: CA certificate (Base64-encoded PEM) of a Data Center site signed by a private CA. Relevant only for Data Center
+
+`--atlassian-automation-key`: Optional Jira Automation REST API key (**Jira settings** > **System** > **Automation** > **API keys**) so the scan can read the automation rules. Without it, the automation rules are reported as not read. Relevant only for Cloud
 
 `--description`: Description of the object
 
@@ -1943,13 +1965,35 @@ akeyless target update atlassian \
 
 `--new-name`: New target name
 
-`--atlassian-url`: **Required**, Atlassian site base URL (`https://<site>.atlassian.net`, or a Data Center base URL)
+`--atlassian-deployment-type`: Atlassian deployment type \[`cloud`/`data_center`]. If empty, a `https://<site>.atlassian.net` URL or a Cloud auth type means `cloud`, anything else means `data_center`
 
-`--atlassian-token`: **Required**, Atlassian Cloud API token, or Data Center personal access token
+`--atlassian-auth-type`: Atlassian auth type \[`oauth`/`service_account_token`/`user_api_token`/`pat`]. `oauth`, `service_account_token`, and `user_api_token` are for Cloud, `pat` is for Data Center. Default: `user_api_token` on Cloud, `pat` on Data Center
 
-`--atlassian-email`: Atlassian account email paired with a Cloud API token (not needed for a Data Center personal access token)
+`--atlassian-products`: Atlassian products to connect to on Cloud \[`jira`/`confluence`] (default: both). On Data Center, the products follow the URLs that are set. To specify multiple products, use the argument multiple times: `--atlassian-products jira --atlassian-products confluence`
 
-`--atlassian-automation-key`: Optional Jira Automation REST API key (**Jira settings** > **System** > **Automation** > **API keys**) so the scan can read the automation rules. Without it, the automation rules are reported as not read
+`--atlassian-url`: Atlassian Cloud site base URL (`https://<site>.atlassian.net`). Required for Cloud. On Data Center, it is read as the Jira URL when `--atlassian-jira-url` is not set; prefer `--atlassian-jira-url`
+
+`--atlassian-cloud-id`: Atlassian Cloud ID of the site. If empty, it is resolved from the site URL. Relevant only for Cloud
+
+`--atlassian-email`: Atlassian account email paired with a user API token. Required for auth type `user_api_token`
+
+`--atlassian-token`: Atlassian Cloud service account API token or user API token. Required for auth types `service_account_token` and `user_api_token`. On Data Center, it is read as the Jira token when `--atlassian-jira-token` is not set; prefer `--atlassian-jira-token`
+
+`--atlassian-client-id`: Atlassian OAuth 2.0 service account client ID (**admin.atlassian.com** > **Directory** > **Service accounts**). Required for auth type `oauth`
+
+`--atlassian-client-secret`: Atlassian OAuth 2.0 service account client secret. Required for auth type `oauth`
+
+`--atlassian-jira-url`: Jira Data Center base URL. Relevant only for Data Center
+
+`--atlassian-jira-token`: Jira Data Center personal access token. Required when `--atlassian-jira-url` is set
+
+`--atlassian-confluence-url`: Confluence Data Center base URL. Relevant only for Data Center
+
+`--atlassian-confluence-token`: Confluence Data Center personal access token. Required when `--atlassian-confluence-url` is set
+
+`--atlassian-ca-certificate`: CA certificate (Base64-encoded PEM) of a Data Center site signed by a private CA. Relevant only for Data Center
+
+`--atlassian-automation-key`: Optional Jira Automation REST API key (**Jira settings** > **System** > **Automation** > **API keys**) so the scan can read the automation rules. Without it, the automation rules are reported as not read. Relevant only for Cloud
 
 `--description`: Description of the object
 
