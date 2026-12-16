@@ -28,9 +28,3 @@ From the Akeyless Console, under **Products > Identity & Secrets Intelligence > 
 - [GitHub Scanner](doc:github-scanner)
 - [GitLab Scanner](doc:gitlab-scanner)​
 - [Kubernetes Scanner](doc:kubernetes-scanner)
-
-<Callout icon="📘" theme="info">
-  ### **Scanning keys**
-
-  The **Keys** object type is available on the Akeyless, AWS, Azure, and GCP scanners. It is off by default: add **Keys** to the scanner's **Object Type** scope to scan encryption keys.
-</Callout>
