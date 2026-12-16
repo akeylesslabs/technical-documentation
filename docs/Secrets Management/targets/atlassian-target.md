@@ -44,21 +44,39 @@ akeyless target create atlassian \
 ```shell Data Center
 akeyless target create atlassian \
 --name <target name> \
---atlassian-url https://jira.<company>.example/jira \
---atlassian-token <personal access token>
+--atlassian-jira-url https://jira.<company>.example/jira \
+--atlassian-jira-token <Jira personal access token> \
+--atlassian-confluence-url https://confluence.<company>.example \
+--atlassian-confluence-token <Confluence personal access token>
 ```
 
 Where:
 
 * `name`: A unique name of the target. The name can include the path to the virtual folder where you want to create the new target, using slash `/` separators. If the folder does not exist, it will be created together with the target.
 
-* `atlassian-url`: The Atlassian site base URL, `https://<site>.atlassian.net` for Atlassian Cloud or the base URL of a Data Center instance.
+* `atlassian-url`: The Atlassian Cloud site base URL, `https://<site>.atlassian.net`.
 
-* `atlassian-email`: The email of the Atlassian Cloud account paired with the API token. Required for an Atlassian Cloud site, not needed for a Data Center personal access token.
+* `atlassian-auth-type`: Optional. The auth type: `user_api_token` (default), `service_account_token`, or `oauth` for Atlassian Cloud, `pat` for Data Center.
 
-* `atlassian-token`: The Atlassian Cloud API token or the Data Center personal access token.
+* `atlassian-email`: The email of the Atlassian Cloud account paired with the user API token. Required for auth type `user_api_token`.
 
-* `atlassian-automation-key`: Optional. The Jira Automation REST API key that lets the scan read the automation rules.
+* `atlassian-token`: The Atlassian Cloud user API token or service account API token.
+
+* `atlassian-client-id`, `atlassian-client-secret`: The OAuth 2.0 service account client ID and client secret. Required for auth type `oauth`.
+
+* `atlassian-products`: Optional. The Atlassian Cloud products to connect to, `jira`, `confluence`, or both (default).
+
+* `atlassian-cloud-id`: Optional. The Cloud ID of the site. If empty, it is resolved from the site URL.
+
+* `atlassian-jira-url`, `atlassian-jira-token`: The Jira Data Center base URL and its personal access token.
+
+* `atlassian-confluence-url`, `atlassian-confluence-token`: The Confluence Data Center base URL and its personal access token.
+
+* `atlassian-ca-certificate`: Optional. The CA certificate (Base64-encoded PEM) of a Data Center site signed by a private CA.
+
+* `atlassian-deployment-type`: Optional. `cloud` or `data_center`. If empty, it is inferred from the URL and auth type.
+
+* `atlassian-automation-key`: Optional. The Jira Automation REST API key that lets the scan read the automation rules. Relevant only for Atlassian Cloud.
 
 You can find the complete list of parameters for this command in the [CLI Reference - Akeyless Targets](https://docs.akeyless.io/docs/cli-ref-targets#atlassian) section.
 
