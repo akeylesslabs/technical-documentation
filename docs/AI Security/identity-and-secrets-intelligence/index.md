@@ -73,4 +73,3 @@ Use these views to explore the product from high-level posture down to specific 
 
 * [Scanners](doc:scanners) for scanner setup
 * [Policies](doc:policies) for view policies
-* [Key Policies](doc:key-policies) for the policies that evaluate encryption keys
