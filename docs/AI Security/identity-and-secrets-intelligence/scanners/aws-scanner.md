@@ -87,42 +87,6 @@ The custom policy below covers the services that have no read-only AWS managed p
         "kms:GetKeyRotationStatus"
       ],
       "Resource": "*"
-    },
-    {
-      "Sid": "KeysReadOnly",
-      "Effect": "Allow",
-      "Action": [
-        "kms:ListKeys",
-        "kms:ListAliases",
-        "kms:DescribeKey",
-        "kms:GetKeyRotationStatus",
-        "kms:ListKeyRotations",
-        "kms:ListResourceTags",
-        "kms:ListKeyPolicies",
-        "kms:GetKeyPolicy",
-        "kms:ListGrants",
-        "kms:GetKeyLastUsage",
-        "secretsmanager:ListSecrets",
-        "ec2:DescribeVolumes",
-        "ec2:DescribeSnapshots",
-        "rds:DescribeDBInstances",
-        "rds:DescribeDBClusters",
-        "s3:ListAllMyBuckets",
-        "s3:GetEncryptionConfiguration",
-        "lambda:ListFunctions",
-        "logs:DescribeLogGroups",
-        "ssm:DescribeParameters",
-        "elasticfilesystem:DescribeFileSystems",
-        "dynamodb:ListTables",
-        "dynamodb:DescribeTable",
-        "sqs:ListQueues",
-        "sqs:GetQueueAttributes",
-        "sns:ListTopics",
-        "sns:GetTopicAttributes",
-        "bedrock:ListAgents",
-        "bedrock:GetAgent"
-      ],
-      "Resource": "*"
     }
   ]
 }
