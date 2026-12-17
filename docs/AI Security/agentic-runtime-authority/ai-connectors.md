@@ -59,15 +59,14 @@ The selected secret grants the agent its access to the resource. See [Access By 
 * **Description**, **Tags**, and **Delete Protection**.
 * **Type** - **Bearer Token** (default), **OAuth 2.1 — Client Credentials**, or **OAuth 2.1 — Authorization Code**.
 * **Protection Key** - The key that encrypts the secret value. The account default is used when none is selected.
-* **URL** - The URL of the MCP server.
-* The fields of the selected type:
+* **Value** - The **URL** of the MCP server, and the fields of the selected type:
     * **Bearer Token**: **Bearer Token**.
     * **OAuth 2.1 — Client Credentials**: **Client ID**, **Client Secret**, and optionally **Token URL** and **Scopes**.
     * **OAuth 2.1 — Authorization Code**: **Client ID**, and optionally **Client Secret**, **Token URL**, **Scopes**, **Redirect URI**, and **Refresh Token**.
 
 ### Step 3: Agentic Runtime Authority
 
-**Enable Agentic Runtime Authority** is off by default. Leave it off for Secretless AI only, or turn it on to configure runtime control:
+**Enable Agentic Runtime Authority** starts from the secret's current settings. An existing secret starts with it on when it has rules, including the built-in rules of its type. A Custom AI Connector starts with it off. Turn it off for Secretless AI only, or on to configure runtime control:
 
 * **Enable AI Quorum** - Validate each action against multiple LLMs instead of one. It is available only when AI Quorum is turned on for the account. See [AI Quorum](https://docs.akeyless.io/docs/ara-access-and-rules#ai-quorum).
 * **Input Rules** and **Output Rules** - Control what the agent can send and receive. For an existing secret, the step shows its stored rules, or the built-in rules of its type when it has none.
