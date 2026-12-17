@@ -29,12 +29,12 @@ Use these pages to set up and operate Agentic Runtime Authority (ARA):
 
 Akeyless secures agent access in two layers. **Secretless AI** removes the credential from the agent. **Agentic Runtime Authority** completes it with runtime control over each action the agent takes.
 
-|                  | Secretless AI                                                                                    | Agentic Runtime Authority                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Purpose          | Gives an agent access to a resource without exposing a credential                                | Controls what the agent does with that access                                                                                     |
-| How it works     | The Gateway runs the agent request with a credential that never reaches the agent                | The Gateway checks each request against input rules before it runs, and applies output rules to the result                        |
-| Configured with  | An [AI Connector](https://docs.akeyless.io/docs/ai-connectors) and an **Allow Access** role rule | an **Allow Access** role rule and **Enable Agentic Runtime Authority** on the AI Connector, with rules and, optionally, AI Quorum |
-| Protects against | Credential exposure and theft                                                                    | Unsafe or unintended actions by an agent that holds valid access                                                                  |
+| | Secretless AI | Agentic Runtime Authority |
+| --- | --- | --- |
+| Purpose | Gives an agent access to a resource without exposing a credential | Controls what the agent does with that access |
+| How it works | The Gateway runs the agent request with a credential that never reaches the agent | The Gateway checks each request against input rules before it runs, and applies output rules to the result |
+| Configured with | An [AI Connector](https://docs.akeyless.io/docs/ai-connectors) and an **Allow Access** role rule | an **Allow Access** role rule and **Enable Agentic Runtime Authority** on the AI Connector, with rules and, optionally, AI Quorum |
+| Protects against | Credential exposure and theft | Unsafe or unintended actions by an agent that holds valid access |
 
 Agentic Runtime Authority extends Akeyless AI security beyond secretless credential retrieval by adding runtime controls and reporting for agent access. Every request is recorded as a session in both layers.
 
