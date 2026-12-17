@@ -150,7 +150,7 @@ akeyless mcp-runtime-authority \
   --profile <profile-name>
 ```
 
-### MCP Tools
+### Akeyless MCP Tools
 
 When the MCP server is running, it exposes these workflows to the agent:
 
