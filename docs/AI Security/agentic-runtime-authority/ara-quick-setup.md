@@ -144,15 +144,11 @@ Start it the same way as any other Copilot MCP server: reload or restart Copilot
 
 The following values apply to every client:
 
-* `gateway-url`: The Gateway URL where the Dynamic Secret exists.
-* `secret-name`: Optional. Limits the MCP server to one AI Connector. When it is set, every request uses this secret, and the agent cannot list or choose other AI Connectors. The role still needs **Allow Access** on it.
+* `gateway-url`: The Gateway URL.
 * `profile`: The CLI profile with the required RBAC permissions for working with Agentic Runtime Authority.
 
-To limit the server to one AI Connector, add `--secret-name`:
-
 ```shell
-akeyless mcp-runtime-authority \
-  --gateway-url https://<gateway-url>:8000 \
+
   --secret-name /demo/apps/analytics/postgres-ro \
   --profile <profile-name>
 ```
