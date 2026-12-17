@@ -223,6 +223,14 @@ For OAuth 2.1-backed service workflows, use a static secret that includes the se
 * Redirect URI values that match your OAuth app registration.
 * Required scopes for the operations the agent must run.
 
+### Create A Static MCP Secret
+
+To use a static secret as an MCP target, create it with the `create-mcp-secret` command for the MCP server's authentication type:
+
+* [Bearer token](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-bearer-token)
+* [OAuth 2.0 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
+* [OAuth 2.0 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
+
 ### Static MCP Secret JSON Fields
 
 When a static secret is used as an MCP target for `service-execute`, the secret value must be JSON with MCP connection and auth settings.
