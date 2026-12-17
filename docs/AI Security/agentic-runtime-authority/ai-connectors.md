@@ -46,18 +46,21 @@ The selected secret becomes an AI Connector, which agents can use when their rol
 * **Type** - **Bearer Token** (default), **OAuth 2.1 — Client Credentials**, or **OAuth 2.1 — Authorization Code**.
 * **Protection Key** - The key that encrypts the secret value. The account default is used when none is selected.
 * **Value** - The **URL** of the MCP server, and the fields of the selected type:
-    * **Bearer Token**: **Bearer Token**.
-    * **OAuth 2.1 — Client Credentials**: **Client ID**, **Client Secret**, and optionally **Token URL** and **Scopes**.
-    * **OAuth 2.1 — Authorization Code**: **Client ID**, and optionally **Client Secret**, **Token URL**, **Scopes**, **Redirect URI**, and **Refresh Token**.
+  * **Bearer Token**: **Bearer Token**.
+  * **OAuth 2.1 — Client Credentials**: **Client ID**, **Client Secret**, and optionally **Token URL** and **Scopes**.
+  * **OAuth 2.1 — Authorization Code**: **Client ID**, and optionally **Client Secret**, **Token URL**, **Scopes**, **Redirect URI**, and **Refresh Token**.<br />
 
 ### Step 3: Agentic Runtime Authority
 
-**Enable Agentic Runtime Authority** starts from the secret's current settings. An existing secret starts with it on when it has rules, including the built-in rules of its type. A Custom AI Connector starts with it off. Turn it off for Secretless AI only, or on to configure runtime control:
+This step sets the runtime control for the AI Connector. When **Enable Agentic Runtime Authority** is off, the AI Connector is used for Secretless AI only.
 
-* **Enable AI Quorum** - Validate each action against multiple LLMs instead of one. It is available only when AI Quorum is turned on for the account. See [AI Quorum](https://docs.akeyless.io/docs/ara-access-and-rules#ai-quorum).
-* **Input Rules** and **Output Rules** - Control what the agent can send and receive. For an existing secret, the step shows its stored rules, or the built-in rules of its type when it has none.
+* **Enable Agentic Runtime Authority** - Turns on runtime control for this AI Connector. The rules and AI Quorum below apply only when it is on.
+* **Enable AI Quorum** - Validates each action against multiple LLMs instead of one, and blocks the action when any model denies it. It is available only when AI Quorum is turned on for the account. See [AI Quorum](https://docs.akeyless.io/docs/ara-access-and-rules#ai-quorum).
+* **Input Rules** - Define what the agent is allowed to send, such as queries, commands, or service actions. A request that breaks an input rule is blocked before it reaches the resource.
+* **Output Rules** - Define what data can be returned to the agent. Content that breaks an output rule is filtered or redacted.
+* **Allowed Hosts** - Shown only for an SSH Certificate Issuer or an LDAP secret. Limits the hosts that the agent can reach through this AI Connector. Add at least one host in **Host(s)**, or select linked **Targets**. It is required whether Agentic Runtime Authority is on or off.
 
-An SSH Certificate Issuer or an LDAP secret also shows **Allowed Hosts**. Add at least one host in **Host(s)**, or select linked **Targets**, whether Agentic Runtime Authority is on or off.
+To write rules, see [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules).
 
 Select **Finish** to save the AI Connector.
 
