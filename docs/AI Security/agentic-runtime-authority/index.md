@@ -159,24 +159,6 @@ Runtime authority is exposed through these entry points:
 * The ARA role-rule **Allow Access** capability (`allow_access`) for runtime execution.
 * Repeated `--input-rule` and `--output-rule` flags on the `ai-connector add` command.
 
-## Prerequisites
-
-The following requirements apply to every Agentic Runtime Authority workflow.
-
-### Required
-
-* [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview) with runtime authority support enabled. See [Configure Rules In The Console](https://docs.akeyless.io/docs/ara-access-and-rules#configure-rules-in-the-console).
-* [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) Enabled at the account level.
-* [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) Enabled at the GW level with one or more Models.
-* A Dynamic Secret, Rotated Secret, or Static Secret configured for the runtime workflow.
-* A role with Agentic Runtime Authority `Allow Access` permissions to the relevant secret path.
-* An authentication method associated with that role.
-
-### Optional
-
-* A supported desktop client, such as Claude Desktop or Cursor, when the agent connects through MCP.
-* Akeyless CLI installed for CLI-based setup or execution flows.
-
 ## Policy Control And Traceability Summary
 
 Agentic Runtime Authority policy controls are central to secure agent execution. **Input and output rules define what the agent can send and what data it can receive**, and each runtime session is traceable for monitoring and audit workflows.
