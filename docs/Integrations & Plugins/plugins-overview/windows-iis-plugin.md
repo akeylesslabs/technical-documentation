@@ -2,7 +2,7 @@
 title: Microsoft IIS Plugin
 excerpt: ''
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   title: ''
   description: ''
