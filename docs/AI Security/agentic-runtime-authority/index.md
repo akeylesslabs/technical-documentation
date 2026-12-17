@@ -169,7 +169,7 @@ The following requirements apply to every Agentic Runtime Authority workflow.
 * [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) Enabled at the account level.
 * [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) Enabled at the GW level with one or more Models.
 * A Dynamic Secret, Rotated Secret, or Static Secret configured for the runtime workflow.
-* A role with ARA execution permissions to the relevant secret path and, when required, reporting visibility.
+* A role with Agentic Runtime Authority `Allow Access` permissions to the relevant secret path.
 * An authentication method associated with that role.
 
 ### Optional
