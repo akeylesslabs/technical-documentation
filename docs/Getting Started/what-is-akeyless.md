@@ -45,6 +45,19 @@ Distributed Fragments Cryptography (DFC) is the cryptographic framework that ena
 
 ***
 
+## Post-Quantum Cryptography (PQC)
+
+Akeyless supports post-quantum (PQ) cryptography through dedicated Classic Key types, so organizations can start protecting keys, signatures, and encrypted data against future quantum-capable attackers, alongside the existing RSA, EC, AES, and GPG key types.
+
+- **ML-DSA (NIST FIPS 204)** - `MLDSA44`, `MLDSA65`, and `MLDSA87` are post-quantum digital signature algorithms used to sign and verify data, issue and verify PKI certificates and CSRs, and act as the signer key of a Private CA PKI issuer for quantum-resistant certificates and CRLs.
+- **ML-KEM (NIST FIPS 203)** - `MLKEM768` and `MLKEM1024` are post-quantum key encapsulation algorithms, delivered through HPKE (RFC 9180), used to encrypt and decrypt data. `MLKEM768X25519` (X-Wing) is a hybrid variant that combines ML-KEM-768 with the classical X25519 algorithm for defense in depth during the transition to PQC.
+
+These PQ Classic Keys can run in standard mode or in FIPS mode (backed by OpenSSL's FIPS provider), and require Akeyless Gateways to be upgraded to a minimum supported version.
+
+[Read more about Post-Quantum Classic Keys.](https://docs.akeyless.io/docs/post-quantum-classic-keys)
+
+***
+
 ## Platform Components
 
 Akeyless consists of several cooperating components:
