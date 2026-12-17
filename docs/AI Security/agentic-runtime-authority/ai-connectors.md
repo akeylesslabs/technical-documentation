@@ -32,25 +32,11 @@ Select **Add** to open the **Create AI Connector** wizard. The wizard has three 
 
 The types are grouped by category, with search to filter by name. Each type except **Custom AI Connector** adds an existing secret of that type:
 
-| Category | Type | Secrets offered |
-| --- | --- | --- |
-| Database | Cassandra, MSSQL, Mongo DB, MySQL, Oracle, PostgreSQL, Redis, Redshift, Snowflake | Dynamic or rotated |
-| Database | SAP HanaDB | Dynamic |
-| Cloud | AWS, GCP | Dynamic or rotated |
-| Cloud | Azure | Rotated |
-| Kubernetes | EKS, GKE, Generic | Dynamic or rotated |
-| Operating System | SSH | Rotated, or SSH Certificate Issuer |
-| Operating System | Windows | Dynamic (RDP) or rotated |
-| Infra | GitHub | Dynamic or rotated |
-| Other | Linked | Rotated, on a linked target |
-| Other | LDAP | Dynamic or rotated |
-| Other | Custom AI Connector | A new static secret for a remote MCP server |
-
 ### Step 2: Basic Configuration
 
 **For an existing secret**, select it in **Name**. The list shows only secrets of the selected type that are not already AI Connectors. The step then shows the secret's **Location**, **Item Type**, **Target**, **Connection Type**, and **Gateway**, which cannot be edited here.
 
-The selected secret grants the agent its access to the resource. See [Access By Secret Type](https://docs.akeyless.io/docs/ara-access-and-rules#access-by-secret-type).
+The selected secret becomes an AI Connector, which agents can use when their role has the Allow Access permission on it. See RBAC.
 
 **For Custom AI Connector**, this step creates a static secret that holds the connection details of the remote MCP server:
 
