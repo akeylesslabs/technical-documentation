@@ -36,7 +36,7 @@ The types are grouped by category, with search to filter by name. Each type exce
 
 **For an existing secret**, select it in **Name**. The list shows only secrets of the selected type that are not already AI Connectors. The step then shows the secret's **Location**, **Item Type**, **Target**, **Connection Type**, and **Gateway**, which cannot be edited here.
 
-The selected secret becomes an AI Connector, which agents can use when their role has the Allow Access permission on it. See RBAC.
+The selected secret becomes an AI Connector, which agents can use when their role has the Allow Access permission on it. See [RBAC](https://docs.akeyless.io/docs/ara-rbac).
 
 **For Custom AI Connector**, this step creates a static secret that holds the connection details of the remote MCP server:
 
