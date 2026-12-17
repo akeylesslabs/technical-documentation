@@ -114,17 +114,17 @@ sequenceDiagram
     M-->>C: /prod/db/postgres-ro
     C->>M: query-db (path + SQL)
     M->>G: POST /config/target_query
-    Note over G: 1. RBAC: Allow Access permission on path
+    G->>G: 1. RBAC: Allow Access permission on path
     alt No permission
         G-->>M: BLOCKED (never reaches target)
     end
-    Note over G: 2. Fetch JIT/rotated credential (stays in GW)
+    G->>G: 2. Fetch JIT/rotated credential (stays in GW)
     G->>R: execute with credential
     R-->>G: raw results
     G-->>M: JSON results (no credentials)
     M-->>C: { count: 42 }
     C-->>U: "There are 42 users"
-    Note over G: Session recorded for audit
+    G->>G: Session recorded for audit
 ```
 
 </Tab>
