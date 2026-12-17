@@ -22,3 +22,7 @@ This integration is powered by Akeyless's built-in [Certificate Provisioning to 
 - Run the integration from the Akeyless CLI or from the Akeyless Console.
 
 For full configuration details, including CLI parameters and Console steps, see [Certificate Provisioning to Windows Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-windows).
+
+## Source code
+
+The code for this integration is in the [akeyless-dotnet-integration](https://github.com/akeyless-community/akeyless-dotnet-integration) repository on GitHub.
