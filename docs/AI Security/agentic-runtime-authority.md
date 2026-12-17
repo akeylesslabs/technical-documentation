@@ -223,52 +223,17 @@ For OAuth 2.1-backed service workflows, use a static secret that includes the se
 * Redirect URI values that match your OAuth app registration.
 * Required scopes for the operations the agent must run.
 
-### Create A Static MCP Secret With The CLI
+### Create A Static MCP Secret
 
-Use the `create-mcp-secret` command to create a static secret for an MCP server. Choose the sub-command that matches the authentication type of the MCP server:
+To use a static secret as an MCP target, create it with the `create-mcp-secret` command for the MCP server's authentication type:
 
-* `bearer-token`: A static bearer token sent in the `Authorization` header.
-* `oauth-client-credentials`: OAuth 2.0 Client Credentials, for machine-to-machine access.
-* `oauth-authorization-code`: OAuth 2.0 Authorization Code, for access that requires user sign-in and consent.
-
-`bearer-token`:
-
-```shell
-akeyless create-mcp-secret bearer-token \
-  --name /demo/mcp/postman \
-  --url https://mcp.postman.com/minimal
-```
-
-`oauth-client-credentials`:
-
-```shell
-akeyless create-mcp-secret oauth-client-credentials \
-  --name /demo/mcp/example \
-  --url https://mcp.example.com/sse \
-  --oauth-client-id <client-id> \
-  --oauth-token-url https://auth.example.com/oauth/token \
-  --oauth-scopes read \
-  --oauth-scopes write
-```
-
-`oauth-authorization-code`:
-
-```shell
-akeyless create-mcp-secret oauth-authorization-code \
-  --name /demo/mcp/linear \
-  --url https://mcp.linear.app/sse \
-  --oauth-client-id <client-id> \
-  --oauth-redirect-uri <oauth-redirect-uri> \
-  --oauth-scopes read
-```
-
-If you omit `--bearer-token` for `bearer-token`, or `--oauth-client-secret` for `oauth-client-credentials`, the CLI prompts for the value so it does not appear in your shell history.
-
-The `create-mcp-secret` commands also accept `--input-rule`, `--output-rule`, `--enable-agentic-runtime-authority`, and `--enable-ai-quorum`, so you can set runtime guardrails when you create the secret. For all flags, see [CLI Reference - Static Secrets](https://docs.akeyless.io/docs/cli-reference-static-secrets).
+* [Bearer token](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-bearer-token)
+* [OAuth 2.0 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
+* [OAuth 2.0 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
 
 ### Static MCP Secret JSON Fields
 
-When you create the static secret with `create-secret` instead, the secret value must be JSON with MCP connection and auth settings for `service-execute`.
+When a static secret is used as an MCP target for `service-execute`, the secret value must be JSON with MCP connection and auth settings.
 
 | Field                 | Type      | Required                        | Notes                                                                                                                                      |
 | --------------------- | --------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
