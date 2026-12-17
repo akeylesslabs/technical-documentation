@@ -16,8 +16,8 @@ This integration is powered by Akeyless's built-in [Certificate Provisioning to 
 
 ## Capabilities
 
-- Push a certificate from Akeyless to a Windows server hosting IIS, in PEM, PFX, or JKS format.
-- Automatically bind the certificate to an existing IIS website's HTTPS binding, or create a new binding if none exists.
+- Push a certificate from Akeyless to a Windows server hosting **IIS**, in **PEM**, **PFX**, or **JKS** format.
+- Automatically bind the certificate to an existing **IIS** website's **HTTPS** binding, or create a new binding if none exists.
 - Restart the IIS website after provisioning so the new certificate takes effect.
 - Run the integration from the Akeyless CLI or from the Akeyless Console.
 
