@@ -99,6 +99,7 @@ sequenceDiagram
 <Tab title="Secretless AI">
 
 ```mermaid
+%%{init: {"sequence": {"noteMargin": 20}}}%%
 sequenceDiagram
     participant U as User
     participant C as AI Agent
@@ -114,17 +115,17 @@ sequenceDiagram
     M-->>C: /prod/db/postgres-ro
     C->>M: query-db (path + SQL)
     M->>G: POST /config/target_query
-    G->>G: 1. RBAC: Allow Access permission on path
+    Note over G: 1. RBAC: Allow Access permission on path
     alt No permission
         G-->>M: BLOCKED (never reaches target)
     end
-    G->>G: 2. Fetch JIT/rotated credential (stays in GW)
+    Note over G: 2. Fetch JIT/rotated credential (stays in GW)
     G->>R: execute with credential
     R-->>G: raw results
     G-->>M: JSON results (no credentials)
     M-->>C: { count: 42 }
     C-->>U: "There are 42 users"
-    G->>G: Session recorded for audit
+    Note over G: Session recorded for audit
 ```
 
 </Tab>
