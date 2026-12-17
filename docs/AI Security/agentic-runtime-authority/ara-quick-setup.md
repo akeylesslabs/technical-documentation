@@ -23,14 +23,13 @@ The result is:
 
 ## Prerequisites
 
-* Akeyless Gateway with ARA enabled (configured on the Dynamic Secret in the Console)
-* Akeyless AI Insights enabled at the account level and on the Gateway
-* A Dynamic, Rotated, or Static Secret set up for the workflow. Step 2 grants an access role the ARA **Allow Access** role-rule on that path.
-* An authentication method for the agent, and an Akeyless CLI profile that uses it
-* Akeyless CLI installed
-* A supported desktop client, such as Claude Desktop, Cursor, or GitHub Copilot
-
-For the full list, see [Prerequisites](https://docs.akeyless.io/docs/agentic-runtime-authority#prerequisites).
+* An Akeyless account with Agentic Runtime Authority on the Enterprise or Enterprise+ tier.
+* An existing secret of a type that Agentic Runtime Authority supports. See [Supported Targets And Secret Types](https://docs.akeyless.io/docs/agentic-runtime-authority#supported-targets-and-secret-types). This guide uses a PostgreSQL Dynamic Secret.
+* An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview) version 5.9.0 or later, reachable from the machine where the agent runs on its configuration port (`8000`). The Gateway Access ID must have `read` permission on the secret.
+* [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) enabled at the account level, and configured on the Gateway with an LLM target.
+* An authentication method for the agent.
+* Akeyless CLI version 1.158.0 or later, installed on the machine where the agent runs, with a CLI profile that uses the authentication method of the agent.
+* `update` permission on the secret, and permission to create access roles and associate them with authentication methods, for the user who runs this guide.
 
 ## Step 1: Add An AI Connector
 
