@@ -56,7 +56,13 @@ To use the Console wizard instead, or to connect a remote MCP server, see [AI Co
 
 A role with the **Allow Access** capability lets an identity use the AI Connector.
 
-1. Add the Agentic Runtime Authority rule to the role:
+1. Create the access role:
+
+    ```shell
+    akeyless create-role --name <role-name>
+    ```
+
+2. Add the Agentic Runtime Authority rule to the role:
 
     ```shell
     akeyless set-role-rule \
@@ -66,7 +72,7 @@ A role with the **Allow Access** capability lets an identity use the AI Connecto
       --capability allow_access
     ```
 
-2. Associate the role with the authentication method of the agent:
+3. Associate the role with the authentication method of the agent:
 
     ```shell
     akeyless assoc-role-am \
@@ -78,19 +84,19 @@ For the Console steps and for dashboard visibility, see [RBAC](https://docs.akey
 
 ## Step 3: Add The MCP Server To The Agent
 
-To integrate Akeyless with the AI agent, add the **Akeyless MCP server** configuration to the agent's config file. For general MCP concepts, command syntax, and client setup patterns, see [MCP Server](https://docs.akeyless.io/docs/mcp). The configuration below is specific to the [mcp-runtime-authority subcommand](https://docs.akeyless.io/docs/cli-reference#mcp-runtime-authority).
+This example adds the **Akeyless MCP server** to a local agent on the user's computer: Claude Desktop, Cursor, or GitHub Copilot CLI. The agent starts the server with the Akeyless CLI. For general MCP concepts, command syntax, and client setup patterns, see [MCP Server](https://docs.akeyless.io/docs/mcp). The configuration below is specific to the [mcp-runtime-authority subcommand](https://docs.akeyless.io/docs/cli-reference#mcp-runtime-authority).
 
-Create the configuration file for the client:
+Add the configuration to the configuration file of the client:
 
-| Client | Configuration file |
-| --- | --- |
-| Claude | `~/Library/Application Support/Claude/claude_desktop_config.json` |
-| Cursor | `~/.cursor/mcp.json` |
-| GitHub Copilot | `~/.copilot/mcp-config.json` |
+| Client | macOS | Windows |
+| --- | --- | --- |
+| Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` | `%USERPROFILE%\.cursor\mcp.json` |
+| GitHub Copilot CLI | `~/.copilot/mcp-config.json` | `%USERPROFILE%\.copilot\mcp-config.json` |
 
-### For Claude And Cursor
+### For Claude Desktop And Cursor
 
-Use the following configuration template for both **Claude** and **Cursor**. Replace the placeholder values with the environment details:
+Use the following configuration template for both **Claude Desktop** and **Cursor**. Replace the placeholder values with the environment details:
 
 ```json
 {
@@ -109,9 +115,11 @@ Use the following configuration template for both **Claude** and **Cursor**. Rep
 }
 ```
 
-### For GitHub Copilot
+Restart Claude Desktop or Cursor after saving the file.
 
-Use the following configuration for **GitHub Copilot**:
+### For GitHub Copilot CLI
+
+Use the following configuration for **GitHub Copilot CLI**:
 
 ```json
 {
@@ -137,10 +145,10 @@ Start it the same way as any other Copilot MCP server: reload or restart Copilot
 The following values apply to every client:
 
 * `gateway-url`: The Gateway URL where the Dynamic Secret exists.
-* `secret-name`: Optional. Use this only to set a default path for the `query-db` MCP tool. This does not replace RBAC scoping for the server. Use role rules and secret permissions to restrict which secrets the profile can access.
+* `secret-name`: Optional. Limits the MCP server to one AI Connector. When it is set, every request uses this secret, and the agent cannot list or choose other AI Connectors. The role still needs **Allow Access** on it.
 * `profile`: The CLI profile with the required RBAC permissions for working with Agentic Runtime Authority.
 
-To start the server with a default secret path, add `--secret-name`:
+To limit the server to one AI Connector, add `--secret-name`:
 
 ```shell
 akeyless mcp-runtime-authority \
@@ -149,15 +157,7 @@ akeyless mcp-runtime-authority \
   --profile <profile-name>
 ```
 
-### Akeyless MCP Tools
-
-When the MCP server is running, it exposes these workflows to the agent:
-
-* `list-secrets`: Lists ARA-supported secrets that the current profile can access.
-* `query-db`: Runs database queries. `payload` and `agent-id` are required. `secret-name` is required per request only when no default `--secret-name` was provided at server startup.
-* `service-execute`: Runs service actions against supported service targets, including OAuth-backed flows such as GitHub. `secret-name`, `payload`, and `agent-id` are required.
-
-For OAuth-backed service flows, `service-execute` can also require `auth-code` and `state` on the follow-up call after the server returns an authorization URL. See the [OAuth 2.1 workflow](https://docs.akeyless.io/docs/ai-connectors#oauth-21-workflow-for-service-execute).
+For the tools that the MCP server gives the agent, see [MCP Server](https://docs.akeyless.io/docs/mcp#when-to-use-akeyless-mcp-runtime-authority).
 
 ## Step 4: Run A Request And Check The Session
 
@@ -178,7 +178,7 @@ akeyless runtime-authority \
   --profile <profile-name>
 ```
 
-Each request is recorded as a session. To review it, see [Sessions and Reporting](https://docs.akeyless.io/docs/ara-sessions-and-reporting).
+Each request is recorded as a session. To view it, log in to the Akeyless Console, and go to **Agentic Runtime Authority** > **Sessions**. For details, see [Sessions and Reporting](https://docs.akeyless.io/docs/ara-sessions-and-reporting).
 
 ### What's Next
 
