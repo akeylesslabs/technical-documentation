@@ -50,7 +50,10 @@ Three controls decide what an agent can do. Configure them in this order:
 
 The following diagrams show how an agent request flows through the Gateway, with Agentic Runtime Authority and with Secretless AI alone. Select a tab to switch between them:
 
-```mermaid Agentic Runtime Authority
+<Tabs>
+<Tab title="Agentic Runtime Authority">
+
+```mermaid
 sequenceDiagram
     participant U as User
     participant C as AI Agent
@@ -91,7 +94,11 @@ sequenceDiagram
     C-->>U: "There are 42 users"
     Note over G: RTA session recorded for audit
 ```
-```mermaid Secretless AI
+
+</Tab>
+<Tab title="Secretless AI">
+
+```mermaid
 sequenceDiagram
     participant U as User
     participant C as AI Agent
@@ -119,6 +126,9 @@ sequenceDiagram
     C-->>U: "There are 42 users"
     Note over G: Session recorded for audit
 ```
+
+</Tab>
+</Tabs>
 
 ## Supported Targets And Secret Types
 
