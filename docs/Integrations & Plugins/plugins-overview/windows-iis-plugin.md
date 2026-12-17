@@ -57,7 +57,7 @@ dotnet publish src/Akeyless.IIS.Agent/Akeyless.IIS.Agent.csproj -c Release -o "C
 2. In an elevated PowerShell window, create and start the service:
 
 ```powershell
-sc.exe create AkeylessIISAgent binPath= "\"C:\Program Files\Akeyless\IIS-Agent\<agent executable>.exe\""
+sc.exe create AkeylessIISAgent binPath= "\"C:\Program Files\Akeyless\IIS-Agent\Akeyless.IIS.Agent.exe\""
 sc.exe start AkeylessIISAgent
 ```
 
