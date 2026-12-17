@@ -14,6 +14,7 @@ AES256CBC
 AES256GCM
 AES256SIV
 agent.toml
+Agentic Runtime Authority
 akeyless connect -h
 Akeyless Events Format
 Akeyless Token
@@ -206,6 +207,7 @@ Scheduled Delete
 SAP HANA database
 SAP HanaDB
 Secret
+Secretless AI
 secret_token.yaml
 secret.yaml
 secrets.txt

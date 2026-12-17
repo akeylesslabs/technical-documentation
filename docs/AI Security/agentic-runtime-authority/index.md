@@ -48,9 +48,9 @@ Three controls decide what an agent can do. Configure them in this order:
 
 ## Architecture
 
-The following diagram shows how an agent request flows through the Gateway:
+The following diagrams show how an agent request flows through the Gateway, with Agentic Runtime Authority and with Secretless AI alone. Select a tab to switch between them:
 
-```mermaid
+```mermaid Agentic Runtime Authority
 sequenceDiagram
     participant U as User
     participant C as AI Agent
@@ -90,6 +90,34 @@ sequenceDiagram
     M-->>C: { count: 42 }
     C-->>U: "There are 42 users"
     Note over G: RTA session recorded for audit
+```
+```mermaid Secretless AI
+sequenceDiagram
+    participant U as User
+    participant C as AI Agent
+    participant M as akeyless-RTA-mcp
+    participant A as Akeyless API
+    participant G as Akeyless Gateway
+    participant R as Database / Cloud
+
+    U->>C: "Query prod postgres for user count"
+    C->>M: list-secrets
+    M->>A: list-items (authenticated, role-scoped)
+    A-->>M: secret paths + target types (no values)
+    M-->>C: /prod/db/postgres-ro
+    C->>M: query-db (path + SQL)
+    M->>G: POST /config/target_query
+    Note over G: 1. RBAC: Allow Access permission on path
+    alt No permission
+        G-->>M: BLOCKED (never reaches target)
+    end
+    Note over G: 2. Fetch JIT/rotated credential (stays in GW)
+    G->>R: execute with credential
+    R-->>G: raw results
+    G-->>M: JSON results (no credentials)
+    M-->>C: { count: 42 }
+    C-->>U: "There are 42 users"
+    Note over G: Session recorded for audit
 ```
 
 ## Supported Targets And Secret Types
