@@ -81,6 +81,154 @@ akeyless create-secret \
 
 `--change-event`: Trigger an event when a secret value changed, \[True/False]
 
+## `create-mcp-secret bearer-token`
+
+Create an MCP secret using Bearer Token authentication
+
+### Usage
+
+```shell
+akeyless create-mcp-secret bearer-token \
+--name <Secret name> \
+--url <MCP server URL> \
+--bearer-token <Bearer token>
+```
+
+### Flags
+
+`-n, --name`: **Required**, Secret name
+
+`--url`: **Required**, URL of the MCP server
+
+`--bearer-token`: **Required**, Bearer token value. If not provided, the CLI prompts for it
+
+`-k, --key`: The name of a key that used to encrypt the secret value (if empty, the account default protection key will be used)
+
+`-t, --tag`: List of the tags attached to this secret. To specify multiple tags use argument multiple times: `--tag Tag1 -t Tag2`
+
+`--max-versions`: Set the maximum number of versions, limited by the account settings defaults
+
+`--description`: Secret description
+
+`--accessibility[=regular]`: For an item in a user's personal folder \[regular/personal]
+
+`--delete-protection`: Protection from accidental deletion of this item, \[true/false]
+
+`--input-rule`: Agentic input rule in `name=...,rule=...` format, for example: `name=rule1,rule=Sanitize input`. For multiple rules repeat this flag.
+
+`--output-rule`: Agentic output rule in `name=...,rule=...` format, for example: `name=rule1,rule=Mask secrets`. For multiple rules repeat this flag.
+
+`--ara-enabled`: Enable Agentic Runtime Authority rule enforcement \[true/false]. When `false`, custom input and output rules are not enforced
+
+`--enable-agentic-runtime-authority`: Turns Agentic Runtime Authority on or off for this item \[true/false]
+
+`--enable-ai-quorum`: Turns on AI Quorum checks. Quorum models are consulted in addition to the Default model before a risky action is allowed \[true/false]
+
+## `create-mcp-secret oauth-authorization-code`
+
+Create an MCP secret using OAuth 2.0 Authorization Code authentication
+
+### Usage
+
+```shell
+akeyless create-mcp-secret oauth-authorization-code \
+--name <Secret name> \
+--url <MCP server URL> \
+--oauth-client-id <OAuth client ID> \
+--oauth-redirect-uri <OAuth redirect URI>
+```
+
+### Flags
+
+`-n, --name`: **Required**, Secret name
+
+`--url`: **Required**, URL of the MCP server
+
+`--oauth-client-id`: **Required**, OAuth client ID
+
+`--oauth-client-secret`: OAuth client secret
+
+`--oauth-token-url`: OAuth token endpoint URL
+
+`--oauth-scopes`: OAuth scopes. Provide a comma-separated list or repeat the flag
+
+`--oauth-redirect-uri`: OAuth redirect URI the authorization server redirects to after consent
+
+`--oauth-refresh-token`: OAuth refresh token to seed the authorization code flow
+
+`-k, --key`: The name of a key that used to encrypt the secret value (if empty, the account default protection key will be used)
+
+`-t, --tag`: List of the tags attached to this secret. To specify multiple tags use argument multiple times: `--tag Tag1 -t Tag2`
+
+`--max-versions`: Set the maximum number of versions, limited by the account settings defaults
+
+`--description`: Secret description
+
+`--accessibility[=regular]`: For an item in a user's personal folder \[regular/personal]
+
+`--delete-protection`: Protection from accidental deletion of this item, \[true/false]
+
+`--input-rule`: Agentic input rule in `name=...,rule=...` format, for example: `name=rule1,rule=Sanitize input`. For multiple rules repeat this flag.
+
+`--output-rule`: Agentic output rule in `name=...,rule=...` format, for example: `name=rule1,rule=Mask secrets`. For multiple rules repeat this flag.
+
+`--ara-enabled`: Enable Agentic Runtime Authority rule enforcement \[true/false]. When `false`, custom input and output rules are not enforced
+
+`--enable-agentic-runtime-authority`: Turns Agentic Runtime Authority on or off for this item \[true/false]
+
+`--enable-ai-quorum`: Turns on AI Quorum checks. Quorum models are consulted in addition to the Default model before a risky action is allowed \[true/false]
+
+## `create-mcp-secret oauth-client-credentials`
+
+Create an MCP secret using OAuth 2.0 Client Credentials authentication
+
+### Usage
+
+```shell
+akeyless create-mcp-secret oauth-client-credentials \
+--name <Secret name> \
+--url <MCP server URL> \
+--oauth-client-id <OAuth client ID> \
+--oauth-client-secret <OAuth client secret> \
+--oauth-token-url <OAuth token endpoint URL>
+```
+
+### Flags
+
+`-n, --name`: **Required**, Secret name
+
+`--url`: **Required**, URL of the MCP server
+
+`--oauth-client-id`: **Required**, OAuth client ID
+
+`--oauth-client-secret`: **Required**, OAuth client secret. If not provided, the CLI prompts for it
+
+`--oauth-token-url`: OAuth token endpoint URL
+
+`--oauth-scopes`: OAuth scopes. Provide a comma-separated list or repeat the flag
+
+`-k, --key`: The name of a key that used to encrypt the secret value (if empty, the account default protection key will be used)
+
+`-t, --tag`: List of the tags attached to this secret. To specify multiple tags use argument multiple times: `--tag Tag1 -t Tag2`
+
+`--max-versions`: Set the maximum number of versions, limited by the account settings defaults
+
+`--description`: Secret description
+
+`--accessibility[=regular]`: For an item in a user's personal folder \[regular/personal]
+
+`--delete-protection`: Protection from accidental deletion of this item, \[true/false]
+
+`--input-rule`: Agentic input rule in `name=...,rule=...` format, for example: `name=rule1,rule=Sanitize input`. For multiple rules repeat this flag.
+
+`--output-rule`: Agentic output rule in `name=...,rule=...` format, for example: `name=rule1,rule=Mask secrets`. For multiple rules repeat this flag.
+
+`--ara-enabled`: Enable Agentic Runtime Authority rule enforcement \[true/false]. When `false`, custom input and output rules are not enforced
+
+`--enable-agentic-runtime-authority`: Turns Agentic Runtime Authority on or off for this item \[true/false]
+
+`--enable-ai-quorum`: Turns on AI Quorum checks. Quorum models are consulted in addition to the Default model before a risky action is allowed \[true/false]
+
 ## `delete sync`
 
 delete static secret sync

@@ -82,7 +82,14 @@ The custom policy below covers the services that have no read-only AWS managed p
         "bedrock-agentcore:ListAgentRuntimes",
         "bedrock-agentcore:GetAgentRuntime",
         "bedrock-agentcore:ListGateways",
-        "bedrock-agentcore:ListGatewayTargets",
+        "bedrock-agentcore:ListGatewayTargets"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "KeysReadOnly",
+      "Effect": "Allow",
+      "Action": [
         "kms:DescribeKey",
         "kms:GetKeyRotationStatus"
       ],
