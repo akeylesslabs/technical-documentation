@@ -22,51 +22,59 @@ Use **Add** to open the create wizard, or select an existing row to open its det
 
 ## Create An AI Connector
 
-The create wizard has three steps:
+Select **Add** to open the **Create AI Connector** wizard. The wizard has three steps:
 
-1. **Select Type** - Choose **Remote MCP** or **Local MCP & Connectors**.
-2. **Basic Configuration** - Fields depend on the type chosen in step 1.
-3. **Agentic Runtime Authority** - Turn on Agentic Runtime Authority, then configure rules and AI Quorum.
+1. **Select Type** - Choose the type of AI Connector.
+2. **Basic Configuration** - Select an existing secret, or create a new one for a remote MCP server.
+3. **Agentic Runtime Authority** - Optionally turn on Agentic Runtime Authority, rules, and AI Quorum.
 
 ### Step 1: Select Type
 
-* **Remote MCP** creates a brand-new static secret that holds the authentication configuration for a remote MCP server, in one flow that also turns the new secret into an AI Connector.
-* **Local MCP & Connectors** attaches Agentic Runtime Authority to an **existing** dynamic or rotated secret. Static secrets never appear in this picker; use Remote MCP to create one instead.
+The types are grouped by category, with search to filter by name. Each type except **Custom AI Connector** adds an existing secret of that type:
+
+| Category | Type | Secrets offered |
+| --- | --- | --- |
+| Database | Cassandra, MSSQL, Mongo DB, MySQL, Oracle, PostgreSQL, Redis, Redshift, Snowflake | Dynamic or rotated |
+| Database | SAP HanaDB | Dynamic |
+| Cloud | AWS, GCP | Dynamic or rotated |
+| Cloud | Azure | Rotated |
+| Kubernetes | EKS, GKE, Generic | Dynamic or rotated |
+| Operating System | SSH | Rotated, or SSH Certificate Issuer |
+| Operating System | Windows | Dynamic (RDP) or rotated |
+| Infra | GitHub | Dynamic or rotated |
+| Other | Linked | Rotated, on a linked target |
+| Other | LDAP | Dynamic or rotated |
+| Other | Custom AI Connector | A new static secret for a remote MCP server |
 
 ### Step 2: Basic Configuration
 
-**For Remote MCP**, this step collects the fields of the new static secret:
+**For an existing secret**, select it in **Name**. The list shows only secrets of the selected type that are not already AI Connectors. The step then shows the secret's **Location**, **Item Type**, **Target**, **Connection Type**, and **Gateway**, which cannot be edited here.
 
-* **Name** - the AI Connector's name is the secret's name; there is no separate display name.
-* **Location** - the path the secret is saved under.
-* **Description**
-* **Tags**
-* **Delete Protection**
-* **Type** - one of:
-    * **Bearer Token**
-    * **OAuth 2.1 Client Credentials**
-    * **OAuth 2.1 Authorization Code**
-* **Protection Key** - the encryption key used for the secret value; the account default is used when none is chosen.
-* **Value** - the fields required by the selected type (for example the bearer token, or the OAuth client ID, client secret, token URL, scopes, and redirect URI).
+The selected secret grants the agent its access to the resource. See [Access By Secret Type](https://docs.akeyless.io/docs/ara-access-and-rules#access-by-secret-type).
 
-**For Local MCP & Connectors**, this step is a picker of existing secrets. Only dynamic and rotated secrets of a type Agentic Runtime Authority supports are listed:
+**For Custom AI Connector**, this step creates a static secret that holds the connection details of the remote MCP server:
 
-| Category | Supported types |
-| --- | --- |
-| Local MCP (cloud and platform) | AWS (dynamic, rotated), Google Cloud (dynamic, rotated), Azure (rotated), Kubernetes, EKS, and GKE (dynamic), GitHub (dynamic) |
-| Direct connector - databases (dynamic, rotated) | MySQL, PostgreSQL, SQL Server, Oracle, Snowflake, SAP HANA, Redshift, MongoDB, Redis, Cassandra |
-| Direct connector - hosts | SSH (rotated), Windows and LDAP (dynamic, rotated), RDP (dynamic), a linked target (rotated), plus dynamic secrets on a linked target |
-
-The secret that is selected here grants the agent its access to the resource. See [Access By Secret Type](https://docs.akeyless.io/docs/ara-access-and-rules#access-by-secret-type).
+* **Name** - The name of the AI Connector and of its secret.
+* **Location** - The path the secret is saved under.
+* **Description**, **Tags**, and **Delete Protection**.
+* **Type** - **Bearer Token** (default), **OAuth 2.1 — Client Credentials**, or **OAuth 2.1 — Authorization Code**.
+* **Protection Key** - The key that encrypts the secret value. The account default is used when none is selected.
+* **URL** - The URL of the MCP server.
+* The fields of the selected type:
+    * **Bearer Token**: **Bearer Token**.
+    * **OAuth 2.1 — Client Credentials**: **Client ID**, **Client Secret**, and optionally **Token URL** and **Scopes**.
+    * **OAuth 2.1 — Authorization Code**: **Client ID**, and optionally **Client Secret**, **Token URL**, **Scopes**, **Redirect URI**, and **Refresh Token**.
 
 ### Step 3: Agentic Runtime Authority
 
-Agentic Runtime Authority is required to finish the wizard:
+**Enable Agentic Runtime Authority** is off by default. Leave it off for Secretless AI only, or turn it on to configure runtime control:
 
-* Turn on **Enable Agentic Runtime Authority**. Rules and AI Quorum are unavailable, and **Finish** stays disabled, until this toggle is on.
-* Configure **Input Rules** and **Output Rules** to control what the agent can send and receive.
-* Configure **AI Quorum** to validate each action against multiple LLMs instead of one. See [AI Quorum](https://docs.akeyless.io/docs/ara-access-and-rules#ai-quorum).
-* Select **Finish** to save the AI Connector.
+* **Enable AI Quorum** - Validate each action against multiple LLMs instead of one. It is available only when AI Quorum is turned on for the account. See [AI Quorum](https://docs.akeyless.io/docs/ara-access-and-rules#ai-quorum).
+* **Input Rules** and **Output Rules** - Control what the agent can send and receive. For an existing secret, the step shows its stored rules, or the built-in rules of its type when it has none.
+
+An SSH Certificate Issuer or an LDAP secret also shows **Allowed Hosts**. Add at least one host in **Host(s)**, or select linked **Targets**, whether Agentic Runtime Authority is on or off.
+
+Select **Finish** to save the AI Connector.
 
 ## View And Edit An AI Connector
 
