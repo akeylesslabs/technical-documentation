@@ -41,7 +41,7 @@ The code is in the [akeyless-dotnet-integration](https://github.com/akeyless-com
 1. Install the agent as a Windows service (`Akeyless.IIS.Agent`). The steps are in the repository under `scripts/`.
 2. In your config, replace each secret value with a reference:
 
-```
+```shell
 akeyless:///prod/myapp/api-key
 ```
 
