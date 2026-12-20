@@ -85,9 +85,7 @@ To use a static secret as an MCP target, create it with the `create-mcp-secret` 
 * [OAuth 2.0 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
 * [OAuth 2.0 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
 
-
-
-## Act On Behalf Of A User With OAuth 2.1 Authorization Code
+## Act On Behalf Of A User
 
 An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on the remote MCP server on behalf of a user. The user signs in to the provider once and approves the access that the AI Connector requests. From then on, the agent works with that user's identity: the provider applies the user's permissions, limited to the approved scopes, and records every action under the user's account. The agent never sees the user's password or tokens; the Gateway holds them.
 
