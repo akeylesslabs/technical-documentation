@@ -11,6 +11,8 @@ metadata:
 ---
 This page extends the [forward migration](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless) and the [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet) to an Oracle Data Guard configuration with one or more physical standbys, with or without the Data Guard broker.
 
+Data Guard requires Oracle Database 19c Release Update 19.5 or later, or a later release, on the primary and on every standby. See [Requirements](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#requirements).
+
 ## How Data Guard and TDE Interact
 
 * Data Guard ships **redo only**. It does not copy wallet files, the PKCS#11 library, or `pkcs11.conf`.
@@ -120,6 +122,7 @@ asmcmd ls -l <STANDBY_WALLET_ROOT>/tde/
 * The checksums on the standby must match the checksums on the primary.
 * If `asmcmd cp` reports that the target already exists, remove the target with `asmcmd rm` and copy again. The earlier files of the standby are in its wallet backup.
 * Delete the staged files on both hosts when the standby has been verified. A staged `cwallet.sso` opens the keystore without a password.
+* A wallet file that `asmcmd cp` copies out of ASM keeps its ASM file format. Use the staged copy only to copy it into ASM again with `asmcmd cp`. It cannot be opened as a wallet on a file system (`ORA-28441`, `ORA-28768`). The commands above do not cover a configuration where one member keeps its wallet on ASM and another on a file system. For that case, see the section on moving a keystore out of Automatic Storage Management in [Oracle: Managing the Keystore and the Master Encryption Key](https://docs.oracle.com/en/database/oracle/oracle-database/19/asoag/managing-keystore-and-tde-master-encryption-key.html).
 * The auto-login keystore must be a regular one. A local auto-login keystore created on the primary does not open on a standby host. See [Auto-Login or Local Auto-Login](https://docs.akeyless.io/docs/oracle-tde-migration-topologies#auto-login-or-local-auto-login).
 
 ## Forward Migration with Data Guard
@@ -148,7 +151,7 @@ Run steps 1 to 10 of [Migrate a FILE Wallet to Akeyless](https://docs.akeyless.i
 
 ### Step 3: Configure Each Standby
 
-Repeat for every standby.
+Repeat for every standby. A standby that is still on `FILE` when it reaches the redo of `MIGRATE` stops applying with `ORA-28374`. Complete the wallet copy, `HSM|FILE`, and the restart on every standby before you resume redo apply.
 
 1. Copy the wallet pair from the primary. See [Moving Key Files to a Standby](#moving-key-files-to-a-standby).
 
@@ -224,25 +227,21 @@ On a standby that is open read-only with Active Data Guard, read the reference d
 
 ## Reverse Migration with Data Guard
 
-The order is different from the forward migration. The tablespace keys of a standby are wrapped again when the standby **applies the redo** of the reverse migration. Until then the standby still needs Akeyless. Redo apply therefore stays **on**, and the standbys are changed last.
+The order is different from the forward migration. A standby applies the redo of the reverse migration with **both** keystores: Akeyless, which still wraps its tablespace keys, and the new software master keys, which are in the new wallet of the primary. Each standby therefore receives the new wallet first, stays on `HSM|FILE` until it has applied the redo, and is switched to `FILE` last.
 
-<Callout icon="⚠️" theme="warn">
-  ### **Warning:**
-
-  If you set a standby to `FILE`, replace its wallet, or stop it before it has applied the redo of the reverse migration, redo apply fails with `ORA-28374`. The standby data files must then be refreshed from the primary.
-</Callout>
+> ⚠️ **Warning:**
+>
+> A standby needs **both** Akeyless and the new wallet to apply the redo of a reverse migration. With only the old wallet, redo apply stops with `ORA-28374`, and the alert log shows `kzekmreload_auto: Rekey apply on standby`. If the standby is set to `FILE` before it has applied the redo, redo apply also fails. Copy the new wallet first, stay on `HSM|FILE`, apply the redo, and only then switch to `FILE`.
 
 ### Step 1: Check Every Member
 
-Run the [Health Check](#health-check). Every standby must be on `HSM|FILE` with its keystores open and `MRP0` running. Do not pause redo apply.
+Run the [Health Check](#health-check). Every standby must be on `HSM|FILE` with its keystores open and `MRP0` running. Akeyless must stay reachable from every standby until step 5.
 
 ### Step 2: Reverse Migrate the Primary
 
-Run steps 1 to 10 of [Migrate from Akeyless Back to a FILE Wallet](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet) on the primary. Do not change any standby during these steps.
+Run steps 1 to 10 of [Migrate from Akeyless Back to a FILE Wallet](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet) on the primary. Do not change `TDE_CONFIGURATION` on any standby during these steps.
 
-### Step 3: Wait Until Every Standby Has Applied the Redo
-
-On the primary:
+Then record the last archived sequence on the primary:
 
 ```sql
 ALTER SYSTEM ARCHIVE LOG CURRENT;
@@ -253,41 +252,51 @@ SELECT thread#, MAX(sequence#) AS last_archived
  GROUP BY thread#;
 ```
 
-On each standby:
+Until a standby has the new wallet, its redo apply stops with `ORA-28374` when it reaches the redo of the reverse migration. Steps 3 and 4 resolve that.
 
-```sql
-SELECT thread#, MAX(sequence#) AS last_applied
-  FROM v$archived_log
- WHERE applied = 'YES'
-   AND resetlogs_change# = (SELECT resetlogs_change# FROM v$database)
- GROUP BY thread#;
+### Step 3: Copy the New Wallet to Each Standby
 
-SELECT process, status, thread#, sequence# FROM v$managed_standby WHERE process LIKE 'MRP%';
-```
+Copy the **new** `ewallet.p12` and `cwallet.sso` from the primary to the wallet location of each standby. See [Moving Key Files to a Standby](#moving-key-files-to-a-standby). Keep `KEYSTORE_CONFIGURATION=HSM|FILE` on the standby. Do **not** run `REVERSE MIGRATE` on a standby, and do not restore an older wallet backup.
 
-**Expected:** on every standby, `last_applied` is equal to or higher than the `last_archived` value noted on the primary, for every thread, and `MRP0` is running.
+### Step 4: Restart Each Standby and Apply the Redo
 
-### Step 4: Switch Each Standby to the FILE Wallet
+Repeat for every standby.
 
-Repeat for every standby, only after step 3 passes for that standby.
+1. Restart the standby, still on `HSM|FILE`, as in the forward migration.
 
-1. Copy the **new** wallet pair from the primary. See [Moving Key Files to a Standby](#moving-key-files-to-a-standby).
-
-2. Set the keystore configuration. Do **not** run `REVERSE MIGRATE`, and do not restore an older wallet backup.
-
-   ```sql
-   ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=FILE" SCOPE=BOTH SID='*';
-   ```
-
-3. Restart the standby, as in the forward migration.
-
-4. Start redo apply if the broker has not started it.
+2. Start redo apply if the broker has not started it.
 
    ```sql
    ALTER DATABASE RECOVER MANAGED STANDBY DATABASE DISCONNECT FROM SESSION;
    ```
 
-5. Check the standby.
+3. Wait until the standby has applied the redo of the reverse migration.
+
+   ```sql
+   SELECT thread#, MAX(sequence#) AS last_applied
+     FROM v$archived_log
+    WHERE applied = 'YES'
+      AND resetlogs_change# = (SELECT resetlogs_change# FROM v$database)
+    GROUP BY thread#;
+
+   SELECT process, status, thread#, sequence# FROM v$managed_standby WHERE process LIKE 'MRP%';
+   ```
+
+   **Expected:** `last_applied` is equal to or higher than the `last_archived` value recorded in step 2, for every thread, and `MRP0` is running.
+
+### Step 5: Switch Each Standby to FILE
+
+Repeat for every standby, only after step 4 passes for that standby.
+
+1. Set the keystore configuration.
+
+   ```sql
+   ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=FILE" SCOPE=BOTH SID='*';
+   ```
+
+2. Restart the standby, and start redo apply if the broker has not started it.
+
+3. Check the standby.
 
    | Check               | Expected                                   |
    | ------------------- | ------------------------------------------ |
@@ -383,7 +392,7 @@ An isolated mode PDB has its own wallet directory and its own `TDE_CONFIGURATION
 * Do not run `MIGRATE` or `REVERSE MIGRATE` on a standby.
 * Do not disable the broker configuration or the redo transport destinations for a migration. Pause and resume redo apply only.
 * Do not copy wallet files to a standby before the primary has been restarted and validated.
-* Do not change a standby during a reverse migration before it has applied the redo.
+* Do not set a standby to `FILE` before it has applied the redo of the reverse migration.
 * Do not restore an older wallet backup on a standby in place of the current pair from the primary.
 * Do not switch over or fail over while a migration is in progress.
 

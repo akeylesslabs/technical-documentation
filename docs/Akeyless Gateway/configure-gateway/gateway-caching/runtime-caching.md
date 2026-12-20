@@ -55,6 +55,9 @@ Use runtime caching when:
 * You want Gateway to continue serving cached values during temporary SaaS interruptions.
 * You need a baseline caching mode that can be combined with proactive caching or cluster cache.
 
+> ℹ️ **Note:**
+> **Oracle TDE and other PKCS#11 clients:** to keep serving keys through an Akeyless SaaS outage, the Gateway needs a cluster cache (Redis) that is shared by all Gateway instances, together with proactive caching. The in-memory runtime cache alone is not enough. See [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages), [Cluster Cache (Standalone)](https://docs.akeyless.io/docs/cluster-cache-standalone), and [Cluster Cache High Availability (HA)](https://docs.akeyless.io/docs/cluster-cache-ha).
+
 ## When Not to Use
 
 Do not rely on runtime caching alone when:

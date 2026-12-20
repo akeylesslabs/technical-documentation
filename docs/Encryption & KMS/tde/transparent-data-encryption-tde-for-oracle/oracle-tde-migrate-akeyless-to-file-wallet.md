@@ -30,7 +30,7 @@ Read the pages that match your environment first:
 * **Every PDB is open.** A closed PDB receives no software key and cannot open its data after the switch to `FILE`.
 * `ewallet.p12`**&#x20;is updated in place.** Do not move, replace, or delete it.
 * `cwallet.sso`**&#x20;stays as it is until&#x20;**`FILE`**&#x20;is set,** because it keeps the Akeyless keystore open. Replace it afterwards and before any restart.
-* **Standbys are never reverse-migrated.** They keep Akeyless open until they have applied the redo of the reverse migration. Only then do they receive the new wallet.
+* **Standbys are never reverse-migrated.** They receive the new wallet first and stay on `HSM|FILE`, with Akeyless reachable, until they have applied the redo of the reverse migration. Only then do they switch to `FILE`.
 
 ## Before You Begin
 
@@ -249,7 +249,7 @@ SELECT con_id, wrl_type, wrl_parameter, status, wallet_type, wallet_order, keyst
 | `HSM` rows                             | May remain as `CLOSED`, `UNKNOWN`, `SECONDARY`. They are a leftover of the earlier configuration and are expected. |
 | Reference data and decrypt check       | `PASS` in **every** PDB, including PDBs created while the database used Akeyless                                   |
 
-Example for a database named `ORCL` with its wallet on ASM and one PDB (`CON_ID` 3):
+Example for a database named `ORCL` with its wallet on ASM and one PDB (`CON_ID` 3). The example leaves out `PDB$SEED` (`CON_ID` 2). It has no master key.
 
 ```text
 CON_ID WRL_TYPE WRL_PARAMETER           STATUS  WALLET_TYPE WALLET_ORDER KEYSTORE_MODE
@@ -264,11 +264,15 @@ An open wallet does not prove that every tablespace key was wrapped again. Readi
 
 ## Step 10: Back Up the New Wallet
 
-The new wallet pair is now the only wallet that can open the database. Copy it with the commands in [Wallet Files](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#1-wallet-files) into a directory such as `<BACKUP_DIR>/post_reverse_<YYYYMMDD>`, move the copy off the host, and take a new RMAN backup.
+The new wallet pair is now the only wallet that can open the database. Copy it with the commands in [Wallet Files](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#1-wallet-files) into a directory such as `<BACKUP_DIR>/post_reverse_<YYYYMMDD>`, move the copy off the host, and take a new RMAN backup:
+
+```text
+BACKUP DATABASE TAG 'POST_REVERSE_MIGRATE' PLUS ARCHIVELOG TAG 'POST_REVERSE_MIGRATE';
+```
 
 ## Next Steps
 
-* **Data Guard:** continue with [Reverse Migration with Data Guard](https://docs.akeyless.io/docs/oracle-tde-migration-data-guard#reverse-migration-with-data-guard). Do not touch a standby before it has applied the redo of step 6.
+* **Data Guard:** continue with [Reverse Migration with Data Guard](https://docs.akeyless.io/docs/oracle-tde-migration-data-guard#reverse-migration-with-data-guard). Copy the new wallet to each standby, restart it on `HSM|FILE`, let it apply the redo of step 6, and then switch it to `FILE`.
 * **Isolated mode PDBs:** reverse migrate each one separately. See [Isolated Keystore Mode](https://docs.akeyless.io/docs/oracle-tde-migration-topologies#isolated-keystore-mode).
 
 ## After the Reverse Migration
@@ -307,6 +311,8 @@ A backup taken while the database used Akeyless holds tablespace keys that are w
    **Expected:** the `HSM` rows are `OPEN`.
 
 3. Restore and recover with RMAN, following your backup procedures.
+
+   For `RECOVER TABLE`, or any other RMAN operation that uses an auxiliary instance, also set `tde_configuration='KEYSTORE_CONFIGURATION=HSM|FILE'` in the parameter file of the auxiliary instance. The auxiliary instance must also be able to read `pkcs11.conf`.
 
 4. Open the PDBs and run the [Decrypt Check](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#decrypt-check).
 

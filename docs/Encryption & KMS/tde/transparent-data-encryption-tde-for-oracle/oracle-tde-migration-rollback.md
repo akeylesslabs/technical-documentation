@@ -102,7 +102,7 @@ None of these changes any key. To confirm:
    | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
    | No `HSM` row is `OPEN`, no new key items in Akeyless | You are in stage F1. Fix the cause and run `MIGRATE` again, or set `FILE`. |
    | The `HSM` row of every open container is `OPEN` | `MIGRATE` succeeded. Continue with the next step of the procedure. |
-   | The `HSM` row is `OPEN` for some containers and `OPEN_NO_MASTER_KEY` for others | Treat as succeeded. Stay on `HSM\|FILE`, open the missing PDBs, and set their keys as described in [Step 7](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-7-migrate-the-master-keys). |
+   | The `HSM` row is `OPEN` for some containers and `OPEN_NO_MASTER_KEY` for others | Treat as succeeded. Stay on `HSM\|FILE`, open the missing PDBs, and run `MIGRATE` again from `CDB$ROOT`, as described in [Step 7](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-7-migrate-the-master-keys). |
 
 ### Stage F3: MIGRATE Succeeded, a Later Step Failed
 

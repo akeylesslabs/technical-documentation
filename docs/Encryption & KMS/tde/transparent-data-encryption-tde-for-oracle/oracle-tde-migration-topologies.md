@@ -145,7 +145,7 @@ A migration does not require a new wallet location, and changing `WALLET_ROOT` i
 United mode is the default. `CDB$ROOT` and all united mode PDBs share one keystore in `<WALLET_ROOT>/tde`, and each container has its own master key inside it.
 
 * Run `MIGRATE`, `REVERSE MIGRATE`, `ADD SECRET`, keystore backups, and auto-login creation in `CDB$ROOT`. Oracle does not allow these operations from inside a united mode PDB.
-* Open every PDB in `READ WRITE` first. A PDB that is closed during the statement keeps its old master key and must be handled individually, as described in the go or no-go check of each procedure.
+* Open every PDB in `READ WRITE` first. A PDB that is closed during the statement keeps its old master key. Handle it as described in the go or no-go check of each procedure.
 * `PDB$SEED` is not migrated and does not need a key.
 * Use `CONTAINER = ALL` when you open the keystore.
 
