@@ -73,11 +73,9 @@ Oracle requires that all instances of an Oracle RAC database share one software 
 * Because the wallet is shared, replace `cwallet.sso` once. There is nothing to copy between nodes.
 * Create the new auto-login keystore with `CREATE AUTO_LOGIN KEYSTORE`, never with `CREATE LOCAL AUTO_LOGIN KEYSTORE`.
 
-<Callout icon="ℹ️" theme="info">
-  ### **Note:**
-
-  If you prefer to change the keystore with a single instance running, stop the other instances before step 2 of the procedure and start them again after the auto-login keystore has been replaced. The steps themselves do not change.
-</Callout>
+> ℹ️ **Note:**
+>
+> If you prefer to change the keystore with a single instance running, stop the other instances before step 2 of the procedure and start them again with the restart that follows the migration statement: step 8 of the forward migration, step 9 of the reverse migration. The steps themselves do not change.
 
 ### Restart and Validation
 
@@ -182,20 +180,14 @@ Rules for isolated mode:
 
 ### Forward Migration of an Isolated PDB
 
+The order is the same as for `CDB$ROOT`: store the HSM credential and recreate the auto-login keystore first, while the configuration of the PDB is still `FILE`, then migrate.
+
 ```sql
 ALTER SESSION SET CONTAINER = <PDB_NAME>;
 
 ADMINISTER KEY MANAGEMENT SET KEYSTORE OPEN
   FORCE KEYSTORE
   IDENTIFIED BY "<PDB_WALLET_PASSWORD>";
-
-ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=HSM|FILE" SCOPE=BOTH;
-
-ADMINISTER KEY MANAGEMENT SET ENCRYPTION KEY
-  IDENTIFIED BY "<HSM_CREDENTIAL>"
-  FORCE KEYSTORE
-  MIGRATE USING "<PDB_WALLET_PASSWORD>"
-  WITH BACKUP;
 
 ADMINISTER KEY MANAGEMENT ADD SECRET '<HSM_CREDENTIAL>'
   FOR CLIENT 'HSM_PASSWORD'
@@ -210,6 +202,14 @@ Copy `<WALLET_ROOT>/<PDB_GUID>/tde/cwallet.sso` aside and remove it, then:
 ADMINISTER KEY MANAGEMENT CREATE AUTO_LOGIN KEYSTORE
   FROM KEYSTORE '<WALLET_ROOT>/<PDB_GUID>/tde'
   IDENTIFIED BY "<PDB_WALLET_PASSWORD>";
+
+ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=HSM|FILE" SCOPE=BOTH;
+
+ADMINISTER KEY MANAGEMENT SET ENCRYPTION KEY
+  IDENTIFIED BY "<HSM_CREDENTIAL>"
+  FORCE KEYSTORE
+  MIGRATE USING "<PDB_WALLET_PASSWORD>"
+  WITH BACKUP;
 
 ALTER SESSION SET CONTAINER = CDB$ROOT;
 ALTER PLUGGABLE DATABASE <PDB_NAME> CLOSE IMMEDIATE;
@@ -280,7 +280,7 @@ Oracle Database 19c supports the non-CDB architecture. The procedures apply with
 
 ### The HSM Credential Secret
 
-Oracle reads the credential for the external keystore from a client secret named `HSM_PASSWORD` in the software keystore. The secret is added once, after `MIGRATE`:
+Oracle reads the credential for the external keystore from a client secret named `HSM_PASSWORD` in the software keystore. Add the secret once, **before** `MIGRATE`, while `TDE_CONFIGURATION` is still `FILE`:
 
 ```sql
 ADMINISTER KEY MANAGEMENT ADD SECRET '<HSM_CREDENTIAL>'
@@ -290,24 +290,27 @@ ADMINISTER KEY MANAGEMENT ADD SECRET '<HSM_CREDENTIAL>'
   WITH BACKUP;
 ```
 
-To list the secrets in the keystore:
+After `MIGRATE`, the same statement fails with `ORA-46627`, and the database cannot open its keystores unattended. See [Stage F3](https://docs.akeyless.io/docs/oracle-tde-migration-rollback#stage-f3-migrate-succeeded-a-later-step-failed).
+
+To list the secrets in the keystore while the configuration is `FILE`:
 
 ```sql
 SELECT client, keystore_type, con_id FROM v$client_secrets;
 ```
 
-To change the stored value later, use `UPDATE SECRET` with the same clauses, then replace `cwallet.sso` again. The value itself is not validated by the Akeyless library. See [The HSM Credential](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#the-hsm-credential).
+The view returns no rows while the Akeyless keystore is open. The value itself is not validated by the Akeyless library. See [The HSM Credential](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#the-hsm-credential).
 
 ### When to Replace cwallet.sso
 
-Replace the auto-login keystore after each of these events, and before the next restart:
+Replace the auto-login keystore at these points, and before the next restart:
 
-* `MIGRATE` followed by `ADD SECRET`
-* `REVERSE MIGRATE`
-* A change of the `HSM_PASSWORD` secret
-* A change of the software keystore password
+* After `ADD SECRET`, before `MIGRATE`
+* After `REVERSE MIGRATE`, once `FILE` is set
+* After a change of the software keystore password
 
-Oracle does not overwrite an existing auto-login keystore. `CREATE AUTO_LOGIN KEYSTORE` fails with `ORA-46630` while a `cwallet.sso` is present. Always copy the existing file aside first, confirm the copy, remove the original, and then create the new one. The commands are in [Replace the Auto-Login Keystore](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-7-replace-the-auto-login-keystore).
+Oracle does not overwrite an existing auto-login keystore with `CREATE AUTO_LOGIN KEYSTORE`. The statement fails with `ORA-46630` while a `cwallet.sso` is present. Always copy the existing file aside first, confirm the copy, remove the original, and then create the new one. The commands are in [Replace the Auto-Login Keystore](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-4-replace-the-auto-login-keystore).
+
+Oracle itself rewrites `cwallet.sso` during `MIGRATE` and `REVERSE MIGRATE` and keeps a `cwallet_<timestamp>.sso` copy next to it. You do not need to recreate the file after `MIGRATE`.
 
 ### Auto-Login or Local Auto-Login
 

@@ -29,22 +29,22 @@ SELECT con_id, key_id, keystore_type, creation_time
 
 | Evidence                                                                                                                         | Meaning                                            |
 | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `tde_configuration` is `FILE`, no `HSM` key rows, no key items under `base_item_path` in Akeyless                                | No migration has taken place.                      |
-| `tde_configuration` is `HSM\|FILE`, `HSM` rows `CLOSED` or `OPEN_NO_MASTER_KEY`, no key items in Akeyless                        | The parameter is set, `MIGRATE` has not succeeded. |
-| `HSM` rows `OPEN` and `PRIMARY`, key items exist in Akeyless, `/logs/pkcs11.log` shows key creation at the time of the statement | `MIGRATE` succeeded.                               |
+| `tde_configuration` is `FILE`, no `HSM` rows `OPEN`, no new key items under `base_item_path` in Akeyless | No migration has taken place. |
+| `tde_configuration` is `HSM\|FILE`, `HSM` rows `CLOSED`, no new key items in Akeyless | The parameter is set, `MIGRATE` has not succeeded. |
+| `HSM` rows `OPEN` and `PRIMARY`, new key items exist in Akeyless, `/logs/pkcs11.log` shows activity at the time of the statement | `MIGRATE` succeeded. |
 | `tde_configuration` is `FILE\|HSM`, no software key newer than the start of the procedure                                        | `REVERSE MIGRATE` has not succeeded.               |
 | A software key newer than the start of the procedure exists for every container                                                  | `REVERSE MIGRATE` succeeded.                       |
 
-When the views and Akeyless disagree, trust Akeyless and the library log. If key items were created under `base_item_path` during the statement, treat the migration as succeeded.
+`V$ENCRYPTION_KEYS` can return no rows while Akeyless is the primary keystore. In that state, decide from the wallet rows, Akeyless, and the library log. If new key items were created under `base_item_path` during the statement, treat the migration as succeeded.
 
 ## Summary
 
 | Stage | Situation                                                  | Path                                                                                          |
 | ----- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | F0    | Backups and library installation only                      | Nothing to undo                                                                               |
-| F1    | `HSM\|FILE` is set, `MIGRATE` has not succeeded            | Set `FILE`                                                                                    |
+| F1 | Before `MIGRATE` succeeds: secret stored, auto-login replaced, or `HSM\|FILE` set | Set `FILE` |
 | F2    | `MIGRATE` failed or its result is unclear                  | Determine the stage, then F1 or F3                                                            |
-| F3    | `MIGRATE` succeeded, a later step failed                   | Complete the procedure, or reverse migrate                                                    |
+| F3 | `MIGRATE` succeeded, the keystores do not open after a restart | Open manually, then resolve the cause |
 | F4    | Migration complete, you want to return to FILE             | Reverse migration                                                                             |
 | F5    | Akeyless is unavailable after a completed migration        | Restore access to Akeyless. Last resort: restore the database to a point before the migration |
 | R1    | `FILE\|HSM` is set, `REVERSE MIGRATE` has not succeeded    | Set `HSM\|FILE`                                                                               |
@@ -61,11 +61,11 @@ When the views and Akeyless disagree, trust Akeyless and the library log. If key
 
 ### Stage F0: Before Any TDE Change
 
-Taking backups, installing the library, creating `pkcs11.conf`, and running the pre-checks do not change the database. A `BACKUP KEYSTORE` statement only adds an `ewallet_<timestamp>.p12` file next to the wallet. Leave it there. There is nothing to roll back. The installed library is not used while `tde_configuration` is `FILE`.
+Taking backups, installing the library, creating `pkcs11.conf`, and running the pre-checks do not change the database. A `BACKUP KEYSTORE` statement only adds an `ewallet_<timestamp>.p12` file, and a `cwallet_<timestamp>.sso` file when auto-login is used, next to the wallet. Leave them there. There is nothing to roll back. The installed library is not used while `tde_configuration` is `FILE`.
 
 ### Stage F1: HSM|FILE Is Set, MIGRATE Has Not Succeeded
 
-The master keys are still in the FILE wallet. Set the parameter back.
+This stage covers everything before a successful `MIGRATE`: steps 3 to 6 of the forward migration, and a `MIGRATE` that failed without creating keys. The master keys are still in the FILE wallet. If `HSM|FILE` is set, set the parameter back.
 
 ```sql
 ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=FILE" SCOPE=BOTH SID='*';
@@ -80,9 +80,19 @@ SELECT con_id, wrl_type, status, wallet_type, wallet_order
 
 **Expected:** `tde_configuration` is `KEYSTORE_CONFIGURATION=FILE`, `wallet_root` is unchanged, and the `FILE` or `ASM` rows are `OPEN`. Read the reference data in every PDB.
 
-You do not need to restore the wallet, because it was not changed. If the wallet does not reopen, restart the database. If you removed `cwallet.sso` before stopping, put the copy back first. See [Restore a Wallet from Backup](#restore-a-wallet-from-backup).
+You do not need to restore the wallet. The `HSM_PASSWORD` secret from step 3 and the auto-login keystore from step 4 can stay. They have no effect under `FILE`, and the new `cwallet.sso` opens the same software keys. If the wallet does not reopen, restart the database. If you removed `cwallet.sso` and did not create the new one, put the copy back first. See [Restore a Wallet from Backup](#restore-a-wallet-from-backup).
 
 ### Stage F2: MIGRATE Failed or Its Result Is Unclear
+
+A failed `MIGRATE` returns an Oracle error instead of `keystore altered.`. The common ones are:
+
+| Error | Meaning |
+|---|---|
+| `ORA-28353` | Oracle could not open the Akeyless keystore: authentication, configuration, or connection. See [ORA-28353: Find the Cause](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#ora-28353-find-the-cause). |
+| `ORA-28416` | `TDE_CONFIGURATION` is not `HSM\|FILE`. |
+| `ORA-46623` | Oracle Database 19c below Release Update 19.5. |
+
+None of these changes any key. To confirm:
 
 1. Read the error and `/logs/pkcs11.log`.
 2. Run the queries in [Identify the Current Stage](#identify-the-current-stage) and look for new key items under `base_item_path` in Akeyless.
@@ -90,23 +100,20 @@ You do not need to restore the wallet, because it was not changed. If the wallet
 
    | Finding                                             | Action                                                                                                                                                                                                                |
    | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | No `HSM` key anywhere, no new key items in Akeyless | You are in stage F1. Fix the cause and run `MIGRATE` again, or set `FILE`.                                                                                                                                            |
-   | Every open container has an `HSM` key               | `MIGRATE` succeeded. Continue with the next step of the procedure.                                                                                                                                                    |
-   | Some containers have an `HSM` key and others do not | Treat as succeeded. Stay on `HSM\|FILE`, open the missing PDBs, and set their keys as described in [Step 5](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-5-migrate-the-master-keys). |
-
-Typical causes of a failed `MIGRATE` are an authentication failure against Akeyless, which Oracle reports as an incorrect HSM password, a missing permission on `base_item_path`, and a `TDE_CONFIGURATION` that is not `HSM|FILE` (`ORA-28416`). None of them changes any key.
+   | No `HSM` row is `OPEN`, no new key items in Akeyless | You are in stage F1. Fix the cause and run `MIGRATE` again, or set `FILE`. |
+   | The `HSM` row of every open container is `OPEN` | `MIGRATE` succeeded. Continue with the next step of the procedure. |
+   | The `HSM` row is `OPEN` for some containers and `OPEN_NO_MASTER_KEY` for others | Treat as succeeded. Stay on `HSM\|FILE`, open the missing PDBs, and set their keys as described in [Step 7](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-7-migrate-the-master-keys). |
 
 ### Stage F3: MIGRATE Succeeded, a Later Step Failed
 
-The master keys are in Akeyless. Do not restore the pre-migration wallet and do not set `FILE`. Complete the procedure.
+The master keys are in Akeyless. Do not restore the pre-migration wallet and do not set `FILE`.
 
-| Problem                                                   | Action                                                                                                                                                                                                |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ADD SECRET` failed                                       | Run it again. If the client already exists, use `UPDATE SECRET`.                                                                                                                                      |
-| `CREATE AUTO_LOGIN KEYSTORE` fails with `ORA-46630`       | A `cwallet.sso` still exists in the wallet directory. Copy it aside, remove it, and run the statement again.                                                                                          |
-| The database was restarted without an auto-login keystore | Open the Akeyless keystore manually, then create the auto-login keystore and restart again. See below.                                                                                                |
-| After the restart the `HSM` row is not `OPEN`             | Check `/logs/pkcs11.log` for authentication and connection errors, confirm that `pkcs11.conf` and the library are unchanged, and confirm that the `HSM_PASSWORD` secret exists in `V$CLIENT_SECRETS`. |
-| Encrypted data cannot be read (`ORA-28365`)               | The keystore is not open. Resolve the `HSM` row first.                                                                                                                                                |
+| Problem | Cause | Action |
+|---|---|---|
+| After a restart **every** row in `V$ENCRYPTION_WALLET` is `CLOSED`, including the `FILE` or `ASM` rows, and data returns `ORA-28365` | The auto-login keystore does not hold the HSM credential. The `HSM_PASSWORD` secret was not stored before `MIGRATE`, or `cwallet.sso` was not recreated after it was stored. | Open the keystore manually, as shown below. This is needed after every restart until the cause is removed. |
+| `ADD SECRET` returns `ORA-46627` after `MIGRATE` | After `MIGRATE`, Oracle no longer accepts the software keystore password for this statement. | Do not repeat it. Running it with the HSM credential returns `keystore altered.` and stores nothing. Open the keystore manually after each restart. |
+| The `HSM` row is `OPEN` in `CDB$ROOT` and `CLOSED` in every PDB | Oracle Database 19c below Release Update 19.5. | Apply a current Release Update. |
+| The manual open fails with `ORA-28353` | The library, its configuration, or the connection to Akeyless. | See [ORA-28353: Find the Cause](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#ora-28353-find-the-cause). |
 
 To open the Akeyless keystore manually:
 
@@ -125,7 +132,9 @@ ALTER DATABASE OPEN;
 ALTER PLUGGABLE DATABASE ALL OPEN;
 ```
 
-A manual open that succeeds shows that the library and Akeyless work, and that the problem is in the `HSM_PASSWORD` secret or the auto-login keystore. Repeat [Step 6](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-6-store-the-hsm-credential-in-the-file-wallet) and [Step 7](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-7-replace-the-auto-login-keystore). A manual open that fails shows that the problem is in the library, its configuration, or the connection to Akeyless.
+`V$CLIENT_SECRETS` returns no rows while the Akeyless keystore is open, so it cannot confirm whether the secret is in the wallet.
+
+A database that was migrated without the secret keeps working, and it needs the manual open after every restart. Keep it running, and contact Akeyless Support for the procedure that restores unattended startup.
 
 If you decide not to complete the migration, and Akeyless is reachable, run the [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet).
 
@@ -135,19 +144,29 @@ Run the [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-ake
 
 ### Stage F5: Akeyless Is Unavailable After a Completed Migration
 
-Oracle checks the external keystore with a heartbeat every three seconds. When Akeyless cannot be reached, the heartbeat fails and Oracle closes the keystore. The database stays up, but encrypted data cannot be read or written (`ORA-28365`), and the alert log reports the heartbeat failure. Restarting the database does not help while Akeyless is unavailable, and restoring an older wallet makes the situation worse.
+Oracle checks the external keystore with a heartbeat every three seconds. When the check fails, Oracle closes the keystore. The database stays up, but encrypted data cannot be read or written (`ORA-28365`). Oracle records the heartbeat failure in the trace file of the `GEN0` background process, not in the alert log.
 
-1. Restore access to Akeyless. Check, in this order: name resolution and network path from the database host to `akeyless_url`, the Gateway, the validity of the credentials in `pkcs11.conf`, the Access Role on `base_item_path`, and the presence of the key items. The library log names the failing call.
+While the keystore is closed:
 
+* Data Pump exports fail, including exports of data that is not encrypted.
+* RMAN backups keep working.
+* Opening a PDB is slow.
+* Restarting the database does not help, and restoring an older wallet makes the situation worse.
+
+Find out which part is unavailable. `/logs/pkcs11.log` on the database host names the failing call.
+
+| Situation | Log on the database host | Action |
+|---|---|---|
+| The database host cannot reach the Gateway | `no such host`, `connection refused`, `i/o timeout` | Restore name resolution, the network path, the load balancer, or the Gateway. |
+| The Gateway is up and cannot reach the Akeyless SaaS | `gateway error` or `listItems failed` with an HTTP error status | Restore the connection of the Gateway. Do not restart Gateway instances or the database while the SaaS is unreachable. Only a Gateway that meets the [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages) keeps serving the keys in this situation. |
+| Akeyless rejects the database host | `auth failed` | Check the credentials in `pkcs11.conf`, the Authentication Method, and the Access Role on `base_item_path`. |
+| The keys are not found | No error, or `CKR_FUNCTION_FAILED` | Check that `base_item_path` is unchanged and that the key items exist and are `Enabled`. |
+
+1. Restore access to Akeyless.
 2. If a standby can reach Akeyless and the primary cannot, a [switchover](https://docs.akeyless.io/docs/oracle-tde-migration-data-guard#switchover) or failover to that standby restores service.
+3. When access is back, the keystore normally reopens by itself within seconds. Check `V$ENCRYPTION_WALLET`. If an `HSM` row stays `CLOSED` for more than a minute, restart the database.
 
-3. When access is back, check `V$ENCRYPTION_WALLET`. If the `HSM` row is not `OPEN`, open the keystore, or restart the database so that auto-login opens it.
-
-   ```sql
-   ADMINISTER KEY MANAGEMENT SET KEYSTORE OPEN
-     IDENTIFIED BY "<HSM_CREDENTIAL>"
-     CONTAINER = ALL;
-   ```
+   Do not rely on `SET KEYSTORE OPEN` here. Because the FILE keystore is open, the statement returns `ORA-28354` and leaves the `HSM` rows `CLOSED`. If any keystore statement was run during the outage, a restart is always required.
 
 4. Read the reference data in every PDB. If you then want to remove the dependency, run the reverse migration.
 

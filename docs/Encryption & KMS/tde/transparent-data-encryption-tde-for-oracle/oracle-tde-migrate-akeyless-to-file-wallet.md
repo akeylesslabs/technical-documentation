@@ -36,6 +36,7 @@ Read the pages that match your environment first:
 
 | Requirement                                                                             | Reference                                                                                                     |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Oracle Database 19c at Release Update 19.5 or later, or a later release | [Requirements](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#requirements) |
 | `tde_configuration` is `KEYSTORE_CONFIGURATION=HSM\|FILE` and the `HSM` rows are `OPEN` | Step 1                                                                                                        |
 | Software keystore password and HSM credential known                                     | [The HSM Credential](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#the-hsm-credential)     |
 | A maintenance window for the restart in step 9                                          | Steps 1 to 8 run online                                                                                       |
@@ -83,6 +84,8 @@ SELECT con_id, key_id, keystore_type, creation_time, activating_pdbname
 | Akeyless                         | Reachable. `/logs/pkcs11.log` shows no errors.                                                                                                |
 | Reference data and decrypt check | `PASS` in every PDB                                                                                                                           |
 
+`V$ENCRYPTION_KEYS` can return no rows while Akeyless is the primary keystore. That is expected. The wallet rows and the decrypt check are the pre-checks that count.
+
 ## Step 2: Back Up
 
 A full database backup is the only clean way back once keys are wrapped again.
@@ -92,7 +95,7 @@ rman target /
 ```
 
 ```text
-BACKUP DATABASE PLUS ARCHIVELOG TAG 'PRE_REVERSE_MIGRATE';
+BACKUP DATABASE TAG 'PRE_REVERSE_MIGRATE' PLUS ARCHIVELOG TAG 'PRE_REVERSE_MIGRATE';
 ```
 
 Copy the current wallet pair with the commands in [Wallet Files](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#1-wallet-files), into a directory such as `<BACKUP_DIR>/pre_reverse_<YYYYMMDD>`. Leave the originals in place. Label this set as the Akeyless-period wallet. Do not confuse it with the set taken before the forward migration.
@@ -121,7 +124,9 @@ ADMINISTER KEY MANAGEMENT SET KEYSTORE OPEN
   CONTAINER = ALL;
 ```
 
-If Oracle reports that the keystore is already open, continue.
+If Oracle reports that the keystore is already open (`ORA-28354`), confirm that the `HSM` rows are still `OPEN` and continue.
+
+If the statement returns `ORA-28353`, Oracle could not open the Akeyless keystore. Do not continue. A reverse migration needs Akeyless for every container. See [ORA-28353: Find the Cause](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#ora-28353-find-the-cause).
 
 ## Step 5: Set the Keystore Configuration to FILE|HSM
 
@@ -146,6 +151,8 @@ ADMINISTER KEY MANAGEMENT SET ENCRYPTION KEY
 ```
 
 **Expected:** `keystore altered.`
+
+`WITH BACKUP` writes an `ewallet_<timestamp>.p12` copy first. Oracle also rewrites `cwallet.sso` during this statement and keeps a `cwallet_<timestamp>.sso` copy. Leave all of these files in place.
 
 Now confirm that **every** container received a new software key. This is the go or no-go check before Akeyless leaves the configuration.
 
@@ -192,17 +199,13 @@ ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=FILE" SCOPE=BOTH SID=
 SHOW PARAMETER tde_configuration
 ```
 
-<Callout icon="ℹ️" theme="info">
-  ### **Note:**
-
-  Oracle also supports leaving the configuration at `FILE|HSM`, with the software keystore as the primary and Akeyless as the secondary keystore. Choose `FILE` when the database must start without any dependency on Akeyless. Whichever you choose, keep the keys in Akeyless. See [After the Reverse Migration](#after-the-reverse-migration).
-</Callout>
+Keep the keys in Akeyless after this step. See [After the Reverse Migration](#after-the-reverse-migration).
 
 ## Step 8: Replace the Auto-Login Keystore
 
-The existing `cwallet.sso` was created before the reverse migration. It does not contain the new software keys. Under `FILE`, the instance needs an auto-login keystore built from the updated `ewallet.p12`, and it needs it before the next restart.
+Recreate the auto-login keystore from the updated `ewallet.p12` now that `FILE` is set, so that it matches the final state before the next restart.
 
-Copy the existing file aside and remove it, using the commands in [Replace the Auto-Login Keystore](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-7-replace-the-auto-login-keystore) with a target name such as `cwallet.sso.pre_reverse`. Then create the new one:
+Copy the existing file aside and remove it, using the commands in [Replace the Auto-Login Keystore](https://docs.akeyless.io/docs/oracle-tde-migrate-file-wallet-to-akeyless#step-4-replace-the-auto-login-keystore) with a target name such as `cwallet.sso.pre_reverse`. Then create the new one:
 
 ```sql
 ADMINISTER KEY MANAGEMENT CREATE AUTO_LOGIN KEYSTORE
@@ -210,7 +213,7 @@ ADMINISTER KEY MANAGEMENT CREATE AUTO_LOGIN KEYSTORE
   IDENTIFIED BY "<TDE_WALLET_PASSWORD>";
 ```
 
-**Expected:** `keystore altered.` The wallet directory contains `ewallet.p12`, a new `cwallet.sso`, and the `ewallet_<timestamp>.p12` backup from step 6.
+**Expected:** `keystore altered.` The wallet directory contains `ewallet.p12`, a new `cwallet.sso`, and the `ewallet_<timestamp>.p12` and `cwallet_<timestamp>.sso` copies from step 6.
 
 ## Step 9: Restart, Open All PDBs, and Validate
 
@@ -246,14 +249,13 @@ SELECT con_id, wrl_type, wrl_parameter, status, wallet_type, wallet_order, keyst
 | `HSM` rows                             | May remain as `CLOSED`, `UNKNOWN`, `SECONDARY`. They are a leftover of the earlier configuration and are expected. |
 | Reference data and decrypt check       | `PASS` in **every** PDB, including PDBs created while the database used Akeyless                                   |
 
-Example for a database named `ORCL` with its wallet on ASM and one PDB (`CON_ID` 3). `CON_ID` 2 is `PDB$SEED`.
+Example for a database named `ORCL` with its wallet on ASM and one PDB (`CON_ID` 3):
 
 ```text
 CON_ID WRL_TYPE WRL_PARAMETER           STATUS  WALLET_TYPE WALLET_ORDER KEYSTORE_MODE
 ------ -------- ----------------------- ------- ----------- ------------ -------------
      1 ASM      +DATA/ORCL/WALLET/tde/  OPEN    AUTOLOGIN   PRIMARY      NONE
      1 HSM                              CLOSED  UNKNOWN     SECONDARY    NONE
-     2 ASM                              OPEN    AUTOLOGIN   SINGLE       UNITED
      3 ASM                              OPEN    AUTOLOGIN   PRIMARY      UNITED
      3 HSM                              CLOSED  UNKNOWN     SECONDARY    UNITED
 ```
@@ -274,8 +276,50 @@ The new wallet pair is now the only wallet that can open the database. Copy it w
 | Topic                                       | What to do                                                                                                                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Keys in Akeyless                            | Keep them. Database backups, archived redo, and Data Pump exports created while the database used Akeyless still need them. Delete nothing until all of those have expired.                |
-| Restoring a backup from the Akeyless period | Set `KEYSTORE_CONFIGURATION=FILE\|HSM` with Akeyless reachable, restore and recover, then set `FILE` again.                                                                                |
+| Restoring a backup from the Akeyless period | Follow [Restore a Backup from the Akeyless Period](#restore-a-backup-from-the-akeyless-period). |
 | Earlier wallet backups                      | Mark the pre-migration and Akeyless-period wallet sets as superseded so that nobody restores them onto the current database.                                                               |
 | New wallet backup                           | Protect it like the HSM credentials. It opens the database without Akeyless.                                                                                                               |
-| Library and `pkcs11.conf`                   | They can stay installed. With `FILE` they are not used at startup.                                                                                                                         |
+| Library and `pkcs11.conf` | They can stay installed. With `FILE` the database does not need them to open its data. Keep them if you may have to restore a backup from the Akeyless period. |
 | Migrating again later                       | Start again from [Prerequisites and Preparation](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites) with new backups. The leftover `HSM` rows do not block a new migration. |
+
+## Restore a Backup from the Akeyless Period
+
+A backup taken while the database used Akeyless holds tablespace keys that are wrapped by the master keys in Akeyless. To restore and recover it after a reverse migration, make Akeyless the primary keystore again for the duration of the restore.
+
+> ⚠️ **Warning:**
+>
+> Use `HSM|FILE` for this, not `FILE|HSM`. With `FILE|HSM` the `HSM` rows stay `CLOSED`, `RECOVER` fails with `ORA-28374`, and the PDB cannot open. Changing `TDE_CONFIGURATION` alone does not reopen the keystores, and `SET KEYSTORE OPEN` returns `ORA-28354`.
+
+1. Confirm that Akeyless is reachable and that the key items of that period still exist and are `Enabled`.
+
+2. Set `HSM|FILE` and close the keystore. The auto-login keystore reopens it under the new configuration.
+
+   ```sql
+   ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=HSM|FILE" SCOPE=BOTH SID='*';
+
+   ADMINISTER KEY MANAGEMENT SET KEYSTORE CLOSE CONTAINER = ALL;
+
+   SELECT con_id, wrl_type, status, wallet_type, wallet_order
+     FROM v$encryption_wallet
+    ORDER BY con_id, wrl_type;
+   ```
+
+   **Expected:** the `HSM` rows are `OPEN`.
+
+3. Restore and recover with RMAN, following your backup procedures.
+
+4. Open the PDBs and run the [Decrypt Check](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#decrypt-check).
+
+5. Set `FILE` again, close the keystore once more so that auto-login reopens it, and validate.
+
+   ```sql
+   ALTER SYSTEM SET TDE_CONFIGURATION="KEYSTORE_CONFIGURATION=FILE" SCOPE=BOTH SID='*';
+
+   ADMINISTER KEY MANAGEMENT SET KEYSTORE CLOSE CONTAINER = ALL;
+
+   SELECT con_id, wrl_type, status, wallet_type, wallet_order
+     FROM v$encryption_wallet
+    ORDER BY con_id, wrl_type;
+   ```
+
+   **Expected:** the `FILE` or `ASM` rows are `OPEN` with `WALLET_TYPE` `AUTOLOGIN`. If they are not, restart the database.
