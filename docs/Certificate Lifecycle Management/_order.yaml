@@ -9,5 +9,5 @@
 - kubectl-access
 - ssh-and-pkitls-certificates
 - public-ca
-- signing-tools
 - public-ca-compatibility-matrix
+- signing-tools
