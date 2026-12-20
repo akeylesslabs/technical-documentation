@@ -102,14 +102,15 @@ A Gateway can keep serving the TDE master keys while it cannot reach the Akeyles
 | Requirement | Details |
 |---|---|
 | Key type | Classic Keys, with `akeyless_url` set to the Gateway. |
-| More than one Gateway instance | Behind a load balancer or service address. |
+| More than one Gateway instance | Behind a load balancer or service address. Not available with Docker Compose, which runs a single Gateway on one host. |
 | Cluster cache | A cache shared by all Gateway instances, backed by Redis. See [Cluster Cache for Standalone Deployments](https://docs.akeyless.io/docs/cluster-cache-standalone) and [Cluster Cache for High Availability](https://docs.akeyless.io/docs/cluster-cache-ha). |
 | Proactive cache | Enabled, so that the Gateway fetches the keys ahead of use. See [Proactive Caching](https://docs.akeyless.io/docs/proactive-caching) and [Gateway Caching](https://docs.akeyless.io/docs/gateway-caching). |
+| Gateway deployment | Kubernetes with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm), which Akeyless recommends for production, or [Docker Compose](https://docs.akeyless.io/docs/gateway-deploy-docker-compose) with its included Redis service. A Docker Compose deployment runs one Gateway and one Redis on one host and has no failover. A standalone Docker container started with `docker run` has no cluster cache and is not supported for this purpose. |
 | Warm cache | After a migration, a key rotation, or a new PDB, wait for one full proactive cache cycle before you rely on the cache. A key created after the last cycle is not in it. |
 
 While the SaaS is unreachable:
 
-* Do not restart Gateway instances.
+* Do not restart Gateway instances or the Redis service of the cluster cache.
 * Do not restart the database, and do not create or rotate master keys.
 * Expect PDB opens to be slow.
 
