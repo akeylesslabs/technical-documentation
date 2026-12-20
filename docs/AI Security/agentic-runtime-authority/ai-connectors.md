@@ -77,105 +77,27 @@ Saving changes from either tab updates the underlying secret.
 
 Deleting an AI Connector from the list clears only its AI Connector object. It does not delete the secret, and it does not clear the secret's stored Agentic Runtime Authority rules or AI Quorum setting, those values stay on the secret in case it is added back as an AI Connector later. Because the Gateway refuses every Agentic Runtime Authority call on a secret that is not currently marked as an AI Connector, removing it stops agents from reaching it through Agentic Runtime Authority even though the stored rules are not cleared.
 
-## CLI And API Parity
+### Create A Static MCP Secret
 
-Every AI Connectors page action maps to an existing CLI command, which is also available through the API and SDKs:
+To use a static secret as an MCP target, create it with the `create-mcp-secret` command for the MCP server's authentication type:
 
-| Console action | CLI |
-| --- | --- |
-| List | `ai-connector list` (or `list-items --ai-connector-only`) |
-| View | `describe-item` |
-| Create a Remote MCP connector | `create-mcp-secret bearer-token`, `create-mcp-secret oauth-client-credentials`, or `create-mcp-secret oauth-authorization-code` |
-| Add an existing secret as a connector | `ai-connector add --name <name>` |
-| Edit Agentic Runtime Authority settings | `ai-connector add --name <name>` with `--enable-agentic-runtime-authority`, `--ara-enabled`, `--enable-ai-quorum`, `--input-rule`, and `--output-rule` |
-| Remove | `ai-connector remove --name <name>` |
+* [Bearer token](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-bearer-token)
+* [OAuth 2.0 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
+* [OAuth 2.0 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
 
-For Remote MCP secret fields and update syntax, see `create-mcp-secret` and `update-mcp-secret` in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference). For Agentic Runtime Authority rule and AI Quorum syntax, see [Configure Rules With The CLI](https://docs.akeyless.io/docs/ara-access-and-rules#configure-rules-with-the-cli).
 
-## Secret Structure Requirements
 
-Agentic Runtime Authority (ARA) runs against existing Akeyless secrets. The required structure depends on the target type, but these baseline requirements apply in all cases:
+## Act On Behalf Of A User With OAuth 2.1 Authorization Code
 
-* The secret path is stable and scoped by RBAC so the calling role can access only the intended path.
-* The secret type is supported for ARA runtime execution (dynamic, rotated, or static).
-* ARA is enabled on the secret in the Console.
-* Input and output rules are configured when runtime guardrails are needed.
+An AI Connector of type **OAuth 2.1 — Authorization Code** lets the agent act on the remote MCP server on behalf of a user. The user signs in to the provider once and approves the access that the AI Connector requests. From then on, the agent works with that user's identity: the provider applies the user's permissions, limited to the approved scopes, and records every action under the user's account. The agent never sees the user's password or tokens; the Gateway holds them.
 
-For OAuth 2.1-backed service workflows, use a static secret that includes the service's OAuth client configuration. At minimum, keep the following values available in the secret definition and service setup:
+The first request through the AI Connector starts the sign-in:
 
-* Client identity values (for example, client ID and client secret).
-* Authorization and token endpoints for the target service.
-* Redirect URI values that match the OAuth app registration.
-* Required scopes for the operations the agent must run.
+1. The agent sends an action through the AI Connector. The Gateway has no sign-in for the provider yet, so it does not run the action. It returns a sign-in link instead, and the agent shows the link to the user.
+2. The user opens the link within 10 minutes, signs in to the provider, and approves the requested access. The browser shows **Authorization complete**.
+3. The agent sends the same action again. The Gateway now holds the user's sign-in, so it runs the action on the remote MCP server and returns the result.
 
-### Static MCP Secret JSON Fields
-
-When a static secret is used as an MCP target for `service-execute`, the secret value must be JSON with MCP connection and auth settings.
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `mcp_url` | string | yes | MCP server URL. |
-| `mcp_type` | string | no | Short vendor label (for example, `hubspot`). Auto-derived from `mcp_url` host when omitted. |
-| `auth_type` | string | no | Use `header`, `oauth_client_credentials`, or `oauth_authorization_code`. If omitted, the runtime treats the MCP server as unauthenticated. |
-| `header_name` | string | only `header` | Use `Authorization` for bearer auth headers. |
-| `header_value` | string | only `header` | For example, `Bearer <api-key>`. |
-| `oauth_client_id` | string | both OAuth modes | Required for `oauth_client_credentials` and `oauth_authorization_code`. |
-| `oauth_client_secret` | string | only `oauth_client_credentials` | Client secret for machine-to-machine token exchange. |
-| `oauth_token_url` | string | no | Token endpoint. Auto-discovered from MCP metadata when omitted. |
-| `oauth_scopes` | \[]string | no | Optional scopes list. |
-| `oauth_redirect_uri` | string | no | Required for hosted IdP flows. Local CLI defaults typically use localhost. |
-| `oauth_refresh_token` | string | no | Persisted by runtime after first auth-code exchange; usually not set manually. |
-
-The following examples show the secret value for each `auth_type`.
-
-`header` (static bearer token):
-
-```json
-{
-  "mcp_url": "https://mcp.postman.com/minimal",
-  "auth_type": "header",
-  "header_name": "Authorization",
-  "header_value": "Bearer <api-key>"
-}
-```
-
-`oauth_client_credentials` (machine-to-machine):
-
-```json
-{
-  "mcp_url": "https://mcp.example.com/sse",
-  "auth_type": "oauth_client_credentials",
-  "oauth_client_id": "client-id",
-  "oauth_client_secret": "client-secret",
-  "oauth_token_url": "https://auth.example.com/oauth/token",
-  "oauth_scopes": ["read", "write"]
-}
-```
-
-`oauth_authorization_code` (browser user flow):
-
-```json
-{
-  "mcp_url": "https://mcp.linear.app/sse",
-  "auth_type": "oauth_authorization_code",
-  "oauth_client_id": "client-id",
-  "oauth_redirect_uri": "https://your-tenant.akeyless.io/oauth/callback",
-  "oauth_scopes": ["read"]
-}
-```
-
-## OAuth 2.1 Workflow For `service-execute`
-
-When `service-execute` targets an OAuth-backed service, use this runtime sequence:
-
-1. The agent calls `service-execute` with `secret-name`, `payload`, and `agent-id`.
-2. The runtime returns an authorization URL when user consent is required.
-3. The user signs in and approves access in the provider consent page.
-4. The provider redirects back with an authorization code and state value.
-5. The agent calls `service-execute` again with `auth-code` and `state` (plus the original request context) to complete the flow.
-6. The action is executed and returned through the ARA runtime path.
-
-Treat `state` as a required anti-forgery value and preserve it exactly between the initial and follow-up calls.
+The agent never receives the user's sign-in. The Gateway keeps it and renews it automatically, so later actions run without another sign-in.
 
 ### Example: Application Developer
 
