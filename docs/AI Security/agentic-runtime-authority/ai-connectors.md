@@ -89,7 +89,7 @@ To use a static secret as an MCP target, create it with the `create-mcp-secret` 
 
 ## Act On Behalf Of A User With OAuth 2.1 Authorization Code
 
-An AI Connector of type **OAuth 2.1 — Authorization Code** lets the agent act on the remote MCP server on behalf of a user. The user signs in to the provider once and approves the access that the AI Connector requests. From then on, the agent works with that user's identity: the provider applies the user's permissions, limited to the approved scopes, and records every action under the user's account. The agent never sees the user's password or tokens; the Gateway holds them.
+An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on the remote MCP server on behalf of a user. The user signs in to the provider once and approves the access that the AI Connector requests. From then on, the agent works with that user's identity: the provider applies the user's permissions, limited to the approved scopes, and records every action under the user's account. The agent never sees the user's password or tokens; the Gateway holds them.
 
 The first request through the AI Connector starts the sign-in:
 
