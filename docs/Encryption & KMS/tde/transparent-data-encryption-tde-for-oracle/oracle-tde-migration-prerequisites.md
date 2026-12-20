@@ -31,6 +31,8 @@ SELECT version_full FROM v$instance;
 
 On Oracle Database 19c below Release Update 19.5, the migration fails or leaves the PDBs without access to their keys. Apply a Release Update before you continue.
 
+On Oracle Database 19c, also apply the Data Pump Bundle Patch that matches your Release Update. See My Oracle Support Doc ID 2819284.1. Without it, an encrypted Data Pump export or a transportable tablespace export that uses `ENCRYPTION_PASSWORD` fails with `ORA-39126` and `ORA-01422` while the configuration is `HSM|FILE`.
+
 If the database still uses `ENCRYPTION_WALLET_LOCATION` in `sqlnet.ora` instead of `WALLET_ROOT`, move to `WALLET_ROOT` and `TDE_CONFIGURATION` by following the Oracle documentation before you continue. Point `WALLET_ROOT` at the parent of the existing wallet directory so that the wallet is found in `<WALLET_ROOT>/tde`.
 
 ## Configure Akeyless
@@ -81,11 +83,13 @@ After a migration the database depends on the Akeyless endpoint continuously, no
 
 The heartbeat is an Oracle mechanism for external keystores. Oracle performs a small operation with the master key through the PKCS#11 library every three seconds. **When the heartbeat fails, Oracle closes the keystore.** The database stays up, but encrypted data cannot be read or written (`ORA-28365`) until the keystore is open again. A short network interruption can be enough. When the connection returns, the keystore normally reopens by itself within seconds.
 
+How fast sessions fail depends on how the endpoint becomes unreachable. When the connection is refused, for example because the Gateway is stopped, statements fail at once with `ORA-28365`. When packets are dropped, for example by a firewall or during a network outage, each attempt waits for the TCP timeout of about 30 seconds, and sessions hang for minutes before they fail. Recovery is automatic in both cases.
+
 * Do not point `akeyless_url` at a single Gateway instance for a production database. Run more than one Gateway instance and use the address of the load balancer or service in front of them. See [Choose a Deployment Model](https://docs.akeyless.io/docs/deploy-gateway) and [Gateway Best Practices](https://docs.akeyless.io/docs/gateway-best-practices).
 * Place the endpoint close to the database, on a network path with low and stable latency.
 * Make sure the endpoint that a standby site uses stays available when the primary site is lost.
 * Expect a constant stream of requests from every instance. Size the Gateway and your log forwarding for it.
-* Monitor for heartbeat failures. Oracle records them in the trace file of the `GEN0` background process, not in the alert log. Monitor that trace file, `V$ENCRYPTION_WALLET`, and `/logs/pkcs11.log` for request errors. See [Troubleshooting](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#troubleshooting).
+* Monitor for heartbeat failures. Oracle records them in the trace file of the `GEN0` background process, not in the alert log. Monitor that trace file for `HSM heartbeat died`, `V$ENCRYPTION_WALLET`, and `/logs/pkcs11.log` for `GO_Login: Error` and other request errors. See [Troubleshooting](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#troubleshooting).
 * Deploy a fixed Gateway version, not `latest`, and record the version with the migration. Upgrade the Gateway as a planned change.
 * Oracle provides events that change how many failed heartbeats are tolerated (event 28420) and how reconnection is attempted with an auto-login keystore (event 28421). Set them only with guidance from Oracle Support.
 * Include the Akeyless endpoint in the startup dependencies and in the disaster recovery runbook of the database.
@@ -305,7 +309,7 @@ getent hosts <gateway-host>
 curl -sS -o /dev/null -w '%{http_code}\n' --connect-timeout 5 https://<gateway-host>:8000/api/v2
 ```
 
-* The host name must resolve, and `curl` must print an HTTP status code. An HTTP `404` or `405` is acceptable for this check. A connection error or a TLS error is not.
+* The host name must resolve, and `curl` must print an HTTP status code. Gateway 5.9.0 and later return `405`, and earlier versions return `404`. Both are acceptable for this check. A connection error or a TLS error is not.
 * If the Gateway certificate is issued by a private certificate authority, add that CA to the operating system trust store of the host. The library validates TLS certificates against the system trust store. On Oracle Linux and Red Hat Enterprise Linux, run as root:
 
   ```shell

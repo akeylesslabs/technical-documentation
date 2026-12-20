@@ -69,6 +69,14 @@ Note the timestamp as `<T0>`. It marks the start of the migration in the databas
 
 **Expected:** every PDB except `PDB$SEED` is `READ WRITE`, and `tde_configuration` is `KEYSTORE_CONFIGURATION=FILE`. A PDB that stays closed is not migrated, and Oracle does not report an error for it.
 
+Check that no PDB is `MOUNTED`:
+
+```sql
+SELECT name, open_mode FROM v$pdbs WHERE open_mode = 'MOUNTED';
+```
+
+**Expected:** no rows. Do not continue while any PDB is closed.
+
 ## Step 2: Open the Password-Protected Keystore
 
 An auto-login keystore cannot be used for a migration. Open the password-protected keystore in all containers.
@@ -220,18 +228,13 @@ grep -E 'GO_Login|Error|error|failed' /logs/pkcs11.log | tail -n 40
 >
 > Do not run `ADD SECRET` after `MIGRATE`. It fails with `ORA-46627`, and repeating it does not help. If you reached this point without step 3, see [Stage F3](https://docs.akeyless.io/docs/oracle-tde-migration-rollback#stage-f3-migrate-succeeded-a-later-step-failed).
 
-**If a container shows `OPEN_NO_MASTER_KEY` on its `HSM` row,** it was not open during the migration and has no master key in Akeyless. Oracle skips a closed PDB without an error. Stay on `HSM|FILE`, open the PDB, and set its key. Oracle unwraps with the software key from the secondary keystore and wraps with a new key in Akeyless.
+**If a container shows `OPEN_NO_MASTER_KEY` on its `HSM` row, or still has only its software key,** it was not open during the migration and has no master key in Akeyless. Oracle skips a closed PDB without an error. Stay on `HSM|FILE`, open the PDB, and run the `MIGRATE` statement of this step again from `CDB$ROOT`.
 
 ```sql
 ALTER PLUGGABLE DATABASE <PDB_NAME> OPEN;
-ALTER SESSION SET CONTAINER = <PDB_NAME>;
-
-ADMINISTER KEY MANAGEMENT SET KEY
-  FORCE KEYSTORE
-  IDENTIFIED BY "<HSM_CREDENTIAL>";
-
-ALTER SESSION SET CONTAINER = CDB$ROOT;
 ```
+
+Do not run `SET KEY` or `MIGRATE` inside the PDB. `SET KEY` fails with `ORA-28415`, because the PDB still holds its software key, and `MIGRATE` inside a united mode PDB fails with `ORA-65040`.
 
 **If the statement fails:**
 

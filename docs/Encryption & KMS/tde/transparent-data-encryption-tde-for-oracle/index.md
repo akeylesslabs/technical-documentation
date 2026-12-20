@@ -50,8 +50,8 @@ The database encrypts and decrypts data itself, with keys it holds in memory, so
 ## Prerequisites
 
 | Requirement                                                                         | Reference                                                                                                                                    |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Oracle Database 19c or later on Linux x86-64. Oracle Database 19c requires Release Update 19.5 or later. | [Requirements](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#requirements) |
+|---|---|
+| Oracle Database 19c or later on Linux x86-64. Oracle Database 19c requires Release Update 19.5 or later. Akeyless recommends the current Release Update. Check with `SELECT version_full FROM v$instance;` | [Requirements](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#requirements) |
 | Akeyless Authentication Method, Access Role, and key folder                         | [Configure Akeyless](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#configure-akeyless)                                    |
 | `libakeyless.so` installed on every database host                                   | [Install the Akeyless PKCS#11 Library](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#install-the-akeyless-pkcs11-library) |
 | `pkcs11.conf` created, with `default_aes_mechanism="CBC"`                           | [Create the Library Configuration](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#create-the-library-configuration)        |
@@ -264,6 +264,8 @@ Verify:
 SELECT owner, table_name, column_name, encryption_alg, salt, integrity_alg
   FROM dba_encrypted_columns;
 ```
+
+Output on Oracle Database 19c:
 
 ```text
 OWNER  TABLE_NAME COLUMN_NAME ENCRYPTION_ALG SALT INTEGRITY_ALG
