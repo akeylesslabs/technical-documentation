@@ -28,7 +28,7 @@ This page extends the [forward migration](https://docs.akeyless.io/docs/oracle-t
 | RMAN backup                                            | Yes       | Optional                                                                    |
 | Set `TDE_CONFIGURATION`                                | Yes       | Yes, at the point stated in each procedure                                  |
 | `MIGRATE` or `REVERSE MIGRATE`                         | Yes, once | **Never**                                                                   |
-| `ADD SECRET` for `HSM_PASSWORD`                        | Yes       | No. It arrives inside the copied `ewallet.p12`                              |
+| `ADD SECRET` for `HSM_PASSWORD` | Yes, before `MIGRATE` | No. It arrives inside the copied `ewallet.p12` |
 | Create the auto-login keystore                         | Yes       | No. `cwallet.sso` is copied from the primary                                |
 | Copy `ewallet.p12` and `cwallet.sso`                   | Source    | Target: the standby's own `<WALLET_ROOT>/tde`                               |
 | Restart                                                | Yes       | Yes                                                                         |
@@ -126,7 +126,7 @@ asmcmd ls -l <STANDBY_WALLET_ROOT>/tde/
 
 ### Step 1: Prepare Every Member
 
-1. Complete [Prerequisites and Preparation](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites) on the primary and on **every** standby host, including the wallet backup of each standby.
+1. Complete [Prerequisites and Preparation](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites) on the primary and on **every** standby host, including the Release Update check and the wallet backup of each standby.
 2. Run the [Health Check](#health-check).
 3. Pause redo apply on each standby for the migration window. Redo transport stays enabled.
 
@@ -356,7 +356,7 @@ A failover to a standby that has completed the standby steps behaves like a swit
 | Event on the primary                                                     | Action on each standby                                                                                                                          |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Master key rotation, or a new PDB key, while in the Akeyless state       | None. The new keys are in Akeyless and are available to every member.                                                                           |
-| Change of the `HSM_PASSWORD` secret or of the software keystore password | Copy the new `ewallet.p12` and `cwallet.sso`.                                                                                                   |
+| Change of the software keystore password | Recreate the auto-login keystore on the primary, then copy the new `ewallet.p12` and `cwallet.sso`. |
 | Master key rotation while in the FILE state                              | Copy the wallet pair, as required for any FILE wallet with Data Guard.                                                                          |
 | A new standby is added                                                   | Install the library and `pkcs11.conf`, copy the current wallet pair, and set the same `TDE_CONFIGURATION` before the standby starts redo apply. |
 

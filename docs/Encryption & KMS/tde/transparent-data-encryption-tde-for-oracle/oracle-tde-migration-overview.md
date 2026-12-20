@@ -32,7 +32,7 @@ The procedures use only SQL and operating system commands. They do not depend on
 
 | Item              | Supported                                                                                                               |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Oracle Database   | 19c and later (19c, 21c, 23ai, 26ai), with a current Release Update applied and TDE already in use                      |
+| Oracle Database | 19c and later (19c, 21c, 23ai, 26ai), with TDE already in use. Oracle Database 19c requires Release Update 19.5 or later. Akeyless recommends the current Release Update. |
 | Platform          | Linux x86-64                                                                                                            |
 | Deployment        | Single instance, Oracle Restart, Oracle RAC                                                                             |
 | Disaster recovery | Oracle Data Guard, one or more physical standbys, with or without the broker                                            |
@@ -77,10 +77,10 @@ The table follows one database through a forward migration, the creation of a ne
 | Stage | `TDE_CONFIGURATION` | `ewallet.p12` | `cwallet.sso` | Akeyless |
 |---|---|---|---|---|
 | 1. FILE wallet | `FILE` | **v1**: K1, K2 active | **s1**: auto-login of v1 | No keys |
-| 2. After forward migration | `HSM\|FILE` | **v2**: K1, K2 retired, plus the `HSM_PASSWORD` secret | **s2**: auto-login of v2, opens Akeyless | H1, H2 active |
+| 2. After forward migration | `HSM\|FILE` | **v2**: K1, K2 retired, plus the `HSM_PASSWORD` secret, which is stored before `MIGRATE` | **s2**: auto-login of v2, opens Akeyless | H1, H2 active |
 | 3. New PDB created | `HSM\|FILE` | v2 unchanged | s2 unchanged | H1, H2, **H3** active |
 | 4. During reverse migration | `FILE\|HSM` | **v3**: v2 plus K1', K2', K3' active | s2, now out of date | H1 to H3 used to unwrap, then retired |
-| 5. After reverse migration | `FILE` | v3 | **s3**: auto-login of v3 | H1 to H3 retained, not used at startup |
+| 5. After reverse migration | `FILE` | v3 | **s3**: auto-login of v3 | H1 to H3 retained. Needed only to restore backups from stages 2 to 4. |
 
 Three wallet generations exist over the life of this database. A wallet backup can only open the database state of its own generation: v1 cannot decrypt a database that has been migrated, and v2 cannot open the database without Akeyless. Label every backup with the stage it belongs to.
 
@@ -92,7 +92,7 @@ Three wallet generations exist over the life of this database. A wallet backup c
 4. **Open every PDB** in `READ WRITE` before either migration statement. A closed PDB is not migrated.
 5. **Run the migration statement once, on one instance, on the primary database.** Never on a standby. Other Oracle RAC instances and standbys follow through the shared wallet, redo, and file copies.
 6. **Back up before each stage, and label the backup with its stage.** Copy the wallet files and take an RMAN backup. RMAN does not back up the wallet.
-7. **Recreate `cwallet.sso` after every change to `ewallet.p12`** and before the next restart.
+7. **Store the HSM credential and recreate `cwallet.sso` before `MIGRATE`.** Oracle rejects `ADD SECRET` after `MIGRATE`, and a database migrated without the secret cannot open its keystores unattended. After `REVERSE MIGRATE`, recreate `cwallet.sso` once `FILE` is set and before the next restart.
 8. **Never delete keys in Akeyless or wallet files** while any backup that depends on them still exists.
 
 ## Do Not Run
@@ -105,8 +105,10 @@ The following actions orphan existing master keys or leave the database unable t
 | `ADMINISTER KEY MANAGEMENT CREATE KEYSTORE` in a new location | Creates an empty wallet that contains none of the existing keys. |
 | Set `KEYSTORE_CONFIGURATION=HSM` and run `ADMINISTER KEY MANAGEMENT SET KEY` without `MIGRATE` | The FILE wallet is no longer part of the configuration, so the new master key in Akeyless is not linked to the existing tablespace keys. |
 | Set `KEYSTORE_CONFIGURATION=FILE` alone to "go back" after a successful `MIGRATE` | This changes a parameter only. The tablespace keys are still wrapped by the master keys in Akeyless. Use [reverse migration](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet). |
+| Run `MIGRATE` before the `HSM_PASSWORD` secret is stored and the auto-login keystore is recreated, or run `ADD SECRET` for `HSM_PASSWORD` after `MIGRATE` | After `MIGRATE` the statement fails with `ORA-46627`. With the HSM credential in place of the wallet password it returns `keystore altered.` and stores nothing. After the next restart every keystore is `CLOSED` until it is opened manually. |
 | Set `KEYSTORE_CONFIGURATION=FILE` before `REVERSE MIGRATE` | The statement fails with `ORA-28416`. Set `FILE\|HSM` first. |
 | Run `MIGRATE` or `REVERSE MIGRATE` on a standby database | A standby receives the result through redo and wallet copies. Running the statement there creates keys the primary does not know. |
+| Set `KEYSTORE_CONFIGURATION=FILE\|HSM` to restore a backup from the Akeyless period after a reverse migration | The `HSM` rows stay `CLOSED` and `RECOVER` fails with `ORA-28374`. Use `HSM\|FILE`. See [Restore a Backup from the Akeyless Period](https://docs.akeyless.io/docs/oracle-tde-migrate-akeyless-to-file-wallet#restore-a-backup-from-the-akeyless-period). |
 | Restore a pre-migration wallet onto a migrated database, or a post-migration wallet onto a reverse-migrated database | A wallet only matches the database state of its own generation. See [How the Keys and Files Change](#how-the-keys-and-files-change). |
 | Move, rename, or delete `ewallet.p12`, or delete the `ewallet_<timestamp>.p12` backups Oracle writes next to it | `ewallet.p12` is updated in place by both migrations and stays in use afterwards. |
 | Remove the live `cwallet.sso` without first copying it aside, or restart between removing it and recreating it | The database cannot open its keystores at startup without it. |

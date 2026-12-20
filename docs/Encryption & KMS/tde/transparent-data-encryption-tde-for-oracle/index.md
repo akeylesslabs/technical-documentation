@@ -51,7 +51,7 @@ The database encrypts and decrypts data itself, with keys it holds in memory, so
 
 | Requirement                                                                         | Reference                                                                                                                                    |
 | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Oracle Database 19c or later on Linux x86-64, with a current Release Update applied |                                                                                                                                              |
+| Oracle Database 19c or later on Linux x86-64. Oracle Database 19c requires Release Update 19.5 or later. | [Requirements](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#requirements) |
 | Akeyless Authentication Method, Access Role, and key folder                         | [Configure Akeyless](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#configure-akeyless)                                    |
 | `libakeyless.so` installed on every database host                                   | [Install the Akeyless PKCS#11 Library](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#install-the-akeyless-pkcs11-library) |
 | `pkcs11.conf` created, with `default_aes_mechanism="CBC"`                           | [Create the Library Configuration](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#create-the-library-configuration)        |
@@ -122,7 +122,7 @@ SELECT con_id, wrl_type, status, wallet_type FROM v$encryption_wallet ORDER BY c
 
 **Expected:** `keystore altered.` twice, and an `HSM` row with `STATUS` `OPEN` for every container. In Akeyless, new key items appear under the folder set as `base_item_path`.
 
-If the first statement fails, see [Troubleshooting](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#troubleshooting). An incorrect password or PIN error means that the library could not authenticate to Akeyless.
+If the first statement fails with `ORA-28353`, or with an incorrect password or PIN error, the cause is between the library and Akeyless, not the credential string. See [ORA-28353: Find the Cause](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#ora-28353-find-the-cause).
 
 ## Step 4: Configure Auto-Login
 
@@ -271,6 +271,8 @@ OWNER  TABLE_NAME COLUMN_NAME ENCRYPTION_ALG SALT INTEGRITY_ALG
 HR     EMPLOYEES  SALARY      AES 192 bits   YES  SHA-1
 ```
 
+On Oracle Database 23ai and later, the default column encryption algorithm is AES256, and `ENCRYPTION_ALG` shows `AES 256 bits`.
+
 To prove decryption after any change to the keystore, use the [Decrypt Check](https://docs.akeyless.io/docs/oracle-tde-migration-validation-troubleshooting#decrypt-check).
 
 ## Key Lifecycle in Akeyless
@@ -292,6 +294,7 @@ For the validation status of the Akeyless cryptographic modules, see [FIPS Certi
 | Topic                    | What to do                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New PDB                  | Open it, switch to it, and run `ADMINISTER KEY MANAGEMENT SET KEY FORCE KEYSTORE IDENTIFIED BY "<HSM_CREDENTIAL>";`. `ORA-28361` in a PDB means it has no master key yet.                                                                                                                                                                                                           |
+| Dropping a PDB | No keystore action is needed. The key item of the PDB stays in Akeyless and stays `Enabled`. Keep it while backups of the PDB exist. |
 | Key rotation             | `ADMINISTER KEY MANAGEMENT SET KEY FORCE KEYSTORE IDENTIFIED BY "<HSM_CREDENTIAL>" CONTAINER = ALL;` creates new master keys in Akeyless. Earlier keys remain and must not be deleted. See [Oracle: Managing the Keystore and the Master Encryption Key](https://docs.oracle.com/en/database/oracle/oracle-database/19/asoag/managing-keystore-and-tde-master-encryption-key.html). |
 | Wallet backup            | Back up `ewallet.p12` and `cwallet.sso` from `<WALLET_ROOT>/tde`. RMAN does not include them.                                                                                                                                                                                                                                                                                       |
 | Restoring an RMAN backup | The database being restored needs the wallet files, the library, `pkcs11.conf`, and access to the same key items in Akeyless that were active when the backup was taken.                                                                                                                                                                                                            |
