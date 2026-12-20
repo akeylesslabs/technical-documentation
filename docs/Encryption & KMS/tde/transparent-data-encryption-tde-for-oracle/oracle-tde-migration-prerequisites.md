@@ -105,7 +105,6 @@ A Gateway can keep serving the TDE master keys while it cannot reach the Akeyles
 | More than one Gateway instance | Behind a load balancer or service address. |
 | Cluster cache | A cache shared by all Gateway instances, backed by Redis. See [Cluster Cache for Standalone Deployments](https://docs.akeyless.io/docs/cluster-cache-standalone) and [Cluster Cache for High Availability](https://docs.akeyless.io/docs/cluster-cache-ha). |
 | Proactive cache | Enabled, so that the Gateway fetches the keys ahead of use. See [Proactive Caching](https://docs.akeyless.io/docs/proactive-caching) and [Gateway Caching](https://docs.akeyless.io/docs/gateway-caching). |
-| Gateway deployment | A Gateway on Kubernetes, deployed with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm). This is required. Standalone Docker and Docker Compose deployments do not keep Oracle TDE available through a SaaS outage: Standalone Docker does not support a cluster cache, and Docker Compose does not provide the Redis service. |
 | Warm cache | After a migration, a key rotation, or a new PDB, wait for one full proactive cache cycle before you rely on the cache. A key created after the last cycle is not in it. |
 
 While the SaaS is unreachable:

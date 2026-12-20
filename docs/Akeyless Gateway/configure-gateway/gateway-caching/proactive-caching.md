@@ -71,9 +71,6 @@ Use proactive caching when:
 * You want cache to remain warm through planned cache restarts or Gateway reschedules.
 * You run multi-pod Gateway workloads and want consistent pre-warmed state across pods.
 
-> ℹ️ **Note:**
-> **Oracle TDE and other PKCS#11 clients:** to keep serving keys through an Akeyless SaaS outage, the Gateway needs a cluster cache (Redis) that is shared by all Gateway instances, together with proactive caching. The in-memory runtime cache alone is not enough. See [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages), [Cluster Cache (Standalone)](https://docs.akeyless.io/docs/cluster-cache-standalone), and [Cluster Cache High Availability (HA)](https://docs.akeyless.io/docs/cluster-cache-ha).
-
 ## When Not to Use
 
 Do not use proactive caching when:
