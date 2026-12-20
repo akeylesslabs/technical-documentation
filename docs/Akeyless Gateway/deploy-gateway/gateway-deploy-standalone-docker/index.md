@@ -69,6 +69,12 @@ To upgrade your current Gateway version, simply restart the container using the 
 
 For further deployment options, visit the [Gateway Docker Advanced Configuration](https://docs.akeyless.io/docs/gateway-docker-advanced-configuration) page.
 
+<Callout icon="⚠️" theme="warn">
+  ### **Warning:**
+
+  A single Gateway container started with `docker run` has no cluster cache. It does not keep Oracle TDE running during an Akeyless SaaS outage, and it is a single point of failure. For Oracle TDE, deploy the Gateway on Kubernetes with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm) or with [Docker Compose](https://docs.akeyless.io/docs/gateway-deploy-docker-compose). See [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages).
+</Callout>
+
 ### Initial Configuration
 
 To configure your Akeyless Gateway:

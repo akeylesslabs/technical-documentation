@@ -358,6 +358,9 @@ docker run -d -p 8000:8000 -p 8200:8200 -p 5696:5696 -e GATEWAY_ACCESS_ID="your-
 
 It is also possible to configure runtime and proactive caching in the Gateway Console after the Gateway is deployed.
 
+> ℹ️ **Note:**
+> The variables in this section configure the cache of a single Gateway container. They do not share the cache between Gateway instances, and Standalone Docker does not support a cluster cache. See [Cluster Cache (Standalone)](https://docs.akeyless.io/docs/cluster-cache-standalone). Oracle TDE needs a cluster cache to keep working through an Akeyless SaaS outage. Use Kubernetes with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm) or [Docker Compose](https://docs.akeyless.io/docs/gateway-deploy-docker-compose) for that. See [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages).
+
 ## Access Scope and Defaults
 
 ### Restrict Gateway Access

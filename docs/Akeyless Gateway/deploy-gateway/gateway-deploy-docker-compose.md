@@ -157,6 +157,20 @@ For the complete and current list, see [Gateway Access Permissions Reference](ht
 
 You may also edit this parameter on your console, by going to the Gateways tab and selecting the desired Gateway. On the right of the screen, you will see the Gateway details, including **Access Permissions**.
 
+## Caching
+
+The Compose file includes a Redis service, `akeyless-cache`, that the Gateway uses as its cluster cache. It starts with the `gateway` and `sra` profiles.
+
+* Set the Redis password as `REDIS_PASS` in `cache.env`. Replace the example value.
+* `gateway.env` enables the cluster cache with `GATEWAY_CLUSTER_CACHE="enable"`, `USE_CLUSTER_CACHE="true"`, and `REDIS_ADDR="akeyless-cache:6379"`.
+* For [proactive caching](https://docs.akeyless.io/docs/proactive-caching), `gateway.env` must also have `CACHE_ENABLE="true"`, `PROACTIVE_CACHE_ENABLE="true"`, and `NEW_PROACTIVE_CACHE_ENABLE="true"`.
+* The Redis service keeps the cache in memory only. Restarting the `akeyless-cache` container empties the cache.
+
+For the variables, see [Cluster Cache Environment Variables (Docker Compose)](https://docs.akeyless.io/docs/cluster-cache-standalone#cluster-cache-environment-variables-docker-compose).
+
+> ℹ️ **Note:**
+> **Oracle TDE:** with the cluster cache and proactive caching enabled, this deployment meets the cache requirements for keeping Oracle TDE master keys available through an Akeyless SaaS outage. It runs one Gateway and one Redis on one host and has no failover. For production databases, Akeyless recommends Kubernetes with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm). See [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages).
+
 ## Profiles
 
 Profiles let you choose which services to start when running the configuration. The available profiles are:
