@@ -169,7 +169,7 @@ The Compose file includes a Redis service, `akeyless-cache`, that the Gateway us
 For the variables, see [Cluster Cache Environment Variables (Docker Compose)](https://docs.akeyless.io/docs/cluster-cache-standalone#cluster-cache-environment-variables-docker-compose).
 
 > ℹ️ **Note:**
-> **Oracle TDE:** with the cluster cache and proactive caching enabled, this deployment meets the cache requirements for keeping Oracle TDE master keys available through an Akeyless SaaS outage. It runs one Gateway and one Redis on one host and has no failover. For production databases, Akeyless recommends Kubernetes with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm). See [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages).
+> A workload that must keep reading its secrets and keys while the Gateway cannot reach the Akeyless SaaS needs the cluster cache together with proactive caching. This deployment provides both on a single host. It runs one Gateway and one Redis and has no failover. For production, Akeyless recommends Kubernetes with [Helm](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm). For an example of such a workload and its requirements, see Oracle TDE: [Gateway Requirements for SaaS Outages](https://docs.akeyless.io/docs/oracle-tde-migration-prerequisites#gateway-requirements-for-saas-outages).
 
 ## Profiles
 
