@@ -9,21 +9,17 @@ metadata:
   title: Agentic Runtime Authority Access and Rules
   description: >-
     Understand how the secret behind an AI Connector grants agent access, and
-    configure Agentic Runtime Authority input rules, output rules, and AI Quorum.
+    configure Agentic Runtime Authority input rules, output rules, and AI
+    Quorum.
   robots: index
 ---
-An AI Connector defines what an AI agent can do on a protected resource. The secret behind the AI Connector grants the access, and [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) (ARA) rules control each action that uses it.
+An AI Connector defines what an AI agent can do on a protected resource. This definition is built on three layers. An action runs only when all three layers allow it, and each layer can only narrow what the layer before it allows:
 
-To control which identities can use an AI Connector, see [RBAC](https://docs.akeyless.io/docs/ara-rbac).
+1. **Access (RBAC)**: Controls which AI Connectors the agent can use. The agent authenticates to Akeyless with its own Authentication Method, and an Access Role on that Authentication Method lists the AI Connectors that the agent can use. A request to any other AI Connector is refused. For more information, see [RBAC](https://docs.akeyless.io/docs/ara-rbac).
+2. **Identity**: Controls what the agent can do on the resource. The secret behind the AI Connector authenticates to the resource as an identity, such as a temporary user, a managed account, a short-lived SSH certificate, or an MCP token. The resource enforces the permissions of that identity, and the agent never receives the credential. For more information, see [Access By Secret Type](https://docs.akeyless.io/docs/ara-access-and-rules#access-by-secret-type).
+3. **Rules**: Control which actions and returned data are allowed. Input rules check each action before it runs, and output rules mask or remove data in the result before the agent receives it. AI Quorum can add more models to each check. For more information, see [Input And Output Rules](https://docs.akeyless.io/docs/ara-access-and-rules#input-and-output-rules).
 
-## How Access Is Determined
-
-Two settings on an AI Connector decide what an agent can do:
-
-* **The secret**: The agent acts on the resource with the credential that the secret provides. The agent can never do more than that credential allows, because the resource itself enforces it.
-* **The rules**: Input rules and output rules restrict the actions and the returned data inside that access.
-
-Grant the secret the least privilege that the agent needs first, and then add rules.
+A built-in safety check also runs on every request, even when an AI Connector has no rules.
 
 ## Access By Secret Type
 
@@ -40,7 +36,13 @@ To define the permissions of a secret, see [Dynamic Secrets](https://docs.akeyle
 
 ### Restrict Hosts For Remote Commands
 
-An SSH Certificate Issuer or an LDAP secret can list the hosts that an agent may reach. To set the allowed hosts with the CLI, run the following command:
+An SSH Certificate Issuer or an LDAP secret can list the hosts that an agent may reach. Which hosts the agent can reach depends on which host lists are set on the secret:
+
+* **Allowed hosts are set**: The agent can reach only the allowed hosts. The allowed hosts completely replace the Secure Remote Access hosts of the secret.
+* **Only Secure Remote Access hosts are set**: The agent can reach the Secure Remote Access hosts of the secret.
+* **Neither list is set**: Every host is refused.
+
+To set the allowed hosts with the CLI, run the following command:
 
 ```shell
 akeyless ai-connector add \
@@ -55,7 +57,7 @@ Where:
 
 ## Input And Output Rules
 
-For additional security, Agentic Runtime Authority supports both input rules and output rules on the Dynamic Secret. Use these rules to limit unsafe requests and reduce accidental exposure of sensitive information.
+For additional security, Agentic Runtime Authority supports both input rules and output rules on the Secret. Use these rules to limit unsafe requests and reduce accidental exposure of sensitive information.
 
 * **Input rules**: Constrain what the agent is allowed to send (queries, prompts, commands). Blocked requests are denied before reaching the target.
 * **Output rules**: Constrain what data can be returned to the agent from protected resources. Blocked response content is filtered or redacted.
@@ -66,7 +68,7 @@ When a request or response matches a blocked rule, the action is denied and the 
 
 Use the Console to turn on Agentic Runtime Authority and to manage rules on a secret:
 
-1. Open the [Dynamic Secret](https://docs.akeyless.io/docs/how-to-create-dynamic-secret) that the AI agent will use.
+1. Open the Secret that the AI agent will use.
 2. Open the **Agentic Runtime Authority** step or details tab.
 3. Turn on **Enable Agentic Runtime Authority**.
 4. Review the **Input Rules** table. Add an **Input Rule** to block disallowed prompts.
