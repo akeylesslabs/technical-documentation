@@ -1,5 +1,5 @@
 ---
-title: RBAC
+title: ARA RBAC model
 excerpt: >-
   Control which identities can use an AI Connector and view Agentic Runtime
   Authority sessions.
