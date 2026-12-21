@@ -57,12 +57,12 @@ Where:
 
 ## Input And Output Rules
 
-For additional security, Agentic Runtime Authority supports both input rules and output rules on the Secret. Use these rules to limit unsafe requests and reduce accidental exposure of sensitive information.
+Agentic Runtime Authority supports input rules and output rules on the secret behind an AI Connector. Use these rules to limit unsafe actions and reduce accidental exposure of sensitive data.
 
-* **Input rules**: Constrain what the agent is allowed to send (queries, prompts, commands). Blocked requests are denied before reaching the target.
-* **Output rules**: Constrain what data can be returned to the agent from protected resources. Blocked response content is filtered or redacted.
+* **Input rules**: Control what the agent can send, such as queries, prompts, and commands. When an action breaks an input rule, it's blocked before it reaches the resource.
+* **Output rules**: Control what data is returned to the agent. An output rule can replace a value with `***`, remove a column, or drop rows from the result. An output rule rejects the whole result only when its text says to reject, block, deny, or not return the result.
 
-When a request or response matches a blocked rule, the action is denied and the protected data is not returned. This approach keeps the AI agent useful for legitimate queries while ensuring access remains controlled and secure.
+Rules are enforced only while **Enable Agentic Runtime Authority** is turned on. When it's turned off, the rules stay saved but aren't enforced, and the AI Connector works as [Secretless AI](https://docs.akeyless.io/docs/agentic-runtime-authority). Either way, the built-in safety check runs on every request.
 
 ### Configure Rules In The Console
 
