@@ -82,8 +82,8 @@ Deleting an AI Connector from the list clears only its AI Connector object. It d
 To use a static secret as an MCP target, create it with the `create-mcp-secret` command for the MCP server's authentication type:
 
 * [Bearer token](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-bearer-token)
-* [OAuth 2.0 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
-* [OAuth 2.0 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
+* [OAuth 2.1 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
+* [OAuth 2.1 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
 
 ## Act On Behalf Of A User
 
