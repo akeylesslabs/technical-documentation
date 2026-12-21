@@ -72,26 +72,11 @@ Use the Console to turn on Agentic Runtime Authority and to manage rules on a se
 2. Open the **Agentic Runtime Authority** step or details tab.
 3. Turn on **Enable Agentic Runtime Authority**.
 4. Review the **Input Rules** table. Add an **Input Rule** to block disallowed prompts.
-5. Review the **Output Rules** table. Add an **Output Rule** to block disallowed response content.
+5. Review the **Output Rules** table. Add an **Output Rule** to mask or block disallowed response content.
 6. Add, edit, or delete rules as needed.
-7. Save the Dynamic Secret.
+7. Save the Secret.
 
 The same settings are available on the **Agentic Runtime Authority** tab of an AI Connector. See [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#view-and-edit-an-ai-connector).
-
-For new Dynamic Secrets, the current Console implementation can pre-populate default input rules for these producer types:
-
-* MySQL
-* PostgreSQL
-* Redshift
-* MSSQL
-* Oracle
-* Snowflake
-* HanaDB
-* Cassandra
-* Redis
-* MongoDB
-
-These defaults are producer-specific. For example, SQL producers receive read-only and no-multi-statement input rules by default.
 
 ### Configure Rules With The CLI
 
@@ -111,34 +96,6 @@ Where:
 * `enable-agentic-runtime-authority`: Turns rule enforcement on or off for this AI Connector, `true` or `false`.
 * `input-rule`: An input rule. Repeat the flag for more than one rule.
 * `output-rule`: An output rule. Repeat the flag for more than one rule.
-
-Example input and output rule values:
-
-```text
-name=read-only-sql,rule=Only allow read-only SQL statements: SELECT, SHOW, DESCRIBE, DESC, EXPLAIN, WITH. Reject any DML or DDL statements such as INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, GRANT, REVOKE.
-name=mask-email,rule=Mask email addresses in the returned results.
-```
-
-The current CLI parser requires both `name` and `rule` for each repeated flag.
-
-## Rule Examples
-
-Use this example, for a Platform Engineer, to set baseline runtime guardrails on a Dynamic Secret using input and output rules.
-
-1. Define producer-appropriate input rules.
-2. Apply the rules to the AI Connector.
-3. Save and test a safe query to confirm rule behavior.
-
-The following rules are examples for two producer types:
-
-```text PostgreSQL
-name=read-only-sql,rule=Only allow read-only SQL statements: SELECT, SHOW, DESCRIBE, DESC, EXPLAIN, WITH. Reject any DML or DDL statements such as INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, GRANT, REVOKE.
-```
-```text Redis
-name=denied-commands,rule=Deny the following Redis commands: KEYS, FLUSHALL, FLUSHDB, DEBUG, SHUTDOWN, BGSAVE, BGREWRITEAOF, SLAVEOF, REPLICAOF, CLUSTER, MIGRATE, MONITOR, SUBSCRIBE, PSUBSCRIBE, EVAL, EVALSHA, EVALRO, EVALSHA_RO, SCRIPT. Also deny CONFIG subcommands SET, REWRITE, and RESETSTAT.
-```
-
-To apply the PostgreSQL example, use the command in [Configure Rules With The CLI](https://docs.akeyless.io/docs/ara-access-and-rules#configure-rules-with-the-cli).
 
 ## AI Quorum
 
@@ -163,6 +120,41 @@ To implement AI Quorum, run the following commands:
     ```
 
 AI Quorum is also available in the Console, in the **Agentic Runtime Authority** step of an AI Connector. See [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-3-agentic-runtime-authority).
+
+## AI Quorum
+
+By default, Agentic Runtime Authority checks each agent action against one model: the default model that is configured on the Gateway under [AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight).
+
+AI Quorum checks each action against every model that is configured on the Gateway, instead of relying on one model. AI Quorum covers both checks:
+
+* **Input rules and the built-in safety check**: If any model decides that the action breaks a rule, the Gateway blocks the action.
+* **Output rules**: Every model reviews the result, and the most restrictive outcome wins. Data that any model masks or removes is masked or removed for the agent.
+
+When one model rejects an action, the Gateway cancels the model requests that are still pending and records them with a `skipped` vote. This saves tokens and returns the result faster. If a model is unreachable or doesn't answer in time, the action is denied, the same as a rejection.
+
+AI Quorum runs only when all the following are true:
+
+* AI Quorum is turned on for the account.
+* AI Quorum is turned on for the AI Connector.
+* More than one model is configured on the Gateway. With only one model configured, that model decides alone.
+
+To turn on AI Quorum with the CLI, run the following commands:
+
+1. Turn on AI Quorum for the account:
+
+   ```shell
+   akeyless update-account-settings --enable-ai-quorum true
+   ```
+
+2. Turn on AI Quorum for the AI Connector:
+
+   ```shell
+   akeyless ai-connector add \
+     --name <connector-name> \
+     --enable-ai-quorum true
+   ```
+
+To turn on AI Quorum in the Console, use the **AI Quorum** toggle in the **Agentic Runtime Authority** step of an AI Connector. The toggle is unavailable until AI Quorum is turned on for the account. For more information, see [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-3-agentic-runtime-authority).
 
 ### What's Next
 
