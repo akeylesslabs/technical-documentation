@@ -50,24 +50,24 @@ $env:CERT_File = ".\\signing.pem"
 This key will sign the certificates issued by your internal CA.
 
 ```shell
-akeyless create-dfc-key \
+akeyless clm create signer-key \
   --profile default \
   --name /YourCompany/code-signing/root-key \
   --alg RSA2048 \
   --split-level 3 \
   --certificate-common-name code.sign.example.com \
   --certificate-ttl 30 \
-  --generate-self-signed-certificate true
+  --self-signed true
 ```
 
-[Read more about the create-dfc-key command.](https://docs.akeyless.io/reference/createdfckey)
+[Read more about the clm create signer-key command.](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-signer-key)
 
 ### Create 4096-bit Key and Generate CSR
 
 This is the key used for actual code signing.
 
 ```shell
-akeyless generate-csr \
+akeyless clm create csr \
   --profile default \
   --split-level 2 \
   --name /YourCompany/code-signing/signing-key \
@@ -84,13 +84,13 @@ akeyless generate-csr \
 This defines the policy for your internal CA.
 
 ```shell
-akeyless create-pki-cert-issuer \
+akeyless clm create root-ca-issuer \
   --profile default \
   --name /YourCompany/code-signing/pki-issuer \
   --allowed-domains code.sign.example.com \
   --signer-key-name /YourCompany/code-signing/root-key \
   --code-signing-flag \
-  --key-usage DigitalSignature \
+  --key-usage digital-signature \
   --critical-key-usage true \
   --ttl 600d \
   --destination-path /YourCompany/code-signing
@@ -103,10 +103,10 @@ akeyless create-pki-cert-issuer \
 Sign the CSR generated in step 2.
 
 ```shell
-akeyless get-pki-certificate \
+akeyless clm create certificate \
   --profile default \
-  --cert-issuer-name /YourCompany/code-signing/pki-issuer \
-  --extended-key-usage codesigning \
+  --issuer-name /YourCompany/code-signing/pki-issuer \
+  --extended-key-usage code-signing \
   --csr-file-path signing.csr \
   > signing.pem
 ```
@@ -161,7 +161,7 @@ Note: You may need to restart your shell or machine for this to take effect glob
 ```curl S3
 curl.exe https://akeylessservices.s3.us-east-2.amazonaws.com/services/akeyless-ksp/release/latest/AkeylessKspInstaller.msi --output AkeylessKspInstaller.msi
 ```
-```curl GCP 
+```curl GCP
 curl.exe https://storage.googleapis.com/akeyless-services/services/akeyless-ksp/release/latest/AkeylessKspInstaller.msi --output AkeylessKspInstaller.msi
 ```
 

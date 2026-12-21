@@ -1,5 +1,6 @@
 ---
 title: Certificate Provisioning
+slug: certificate-provisioning
 excerpt: ''
 deprecated: false
 hidden: false
@@ -14,12 +15,12 @@ Certificate Provisioning delivers a [stored](https://docs.akeyless.io/docs/certi
 
 Akeyless supports provisioning certificates to the following endpoints. Each has its own dedicated page with the required Target, CLI command, and Console fields:
 
-- **SSH servers**: Linux, or Windows over SSH, using an [SSH Target](https://docs.akeyless.io/docs/ssh-target). See [Certificate Provisioning to SSH Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-ssh).
-- **Windows servers**: over WinRM, using a [Windows Target](https://docs.akeyless.io/docs/windows-target). See [Certificate Provisioning to Windows Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-windows).
-- **F5 BIG-IP**: using an [F5 Target](https://docs.akeyless.io/docs/f5-target). See [Certificate Provisioning to F5 BIG-IP](https://docs.akeyless.io/docs/certificate-provisioning-to-f5-big-ip).
-- **AWS Certificate Manager**: using an [AWS Target](https://docs.akeyless.io/docs/aws-targets). See [Certificate Provisioning to AWS Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-aws).
-- **Azure Key Vault**: using an [Azure Target](https://docs.akeyless.io/docs/azure-targets). See [Certificate Provisioning to Azure Key Vault](https://docs.akeyless.io/docs/certificate-provisioning-to-azure).
-- **GCP Certificate Manager**: using a [GCP Target](https://docs.akeyless.io/docs/gcp-targets). See [Certificate Provisioning to GCP Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-gcp).
+* **SSH servers**: Linux, or Windows over SSH, using an [SSH Target](https://docs.akeyless.io/docs/ssh-target). See [Certificate Provisioning to SSH Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-ssh).
+* **Windows servers**: over WinRM, using a [Windows Target](https://docs.akeyless.io/docs/windows-target). See [Certificate Provisioning to Windows Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-windows).
+* **F5 BIG-IP**: using an [F5 Target](https://docs.akeyless.io/docs/f5-target). See [Certificate Provisioning to F5 BIG-IP](https://docs.akeyless.io/docs/certificate-provisioning-to-f5-big-ip).
+* **AWS Certificate Manager**: using an [AWS Target](https://docs.akeyless.io/docs/aws-targets). See [Certificate Provisioning to AWS Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-aws).
+* **Azure Key Vault**: using an [Azure Target](https://docs.akeyless.io/docs/azure-targets). See [Certificate Provisioning to Azure Key Vault](https://docs.akeyless.io/docs/certificate-provisioning-to-azure).
+* **GCP Certificate Manager**: using a [GCP Target](https://docs.akeyless.io/docs/gcp-targets). See [Certificate Provisioning to GCP Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-gcp).
 
 <Callout icon="📘" theme="info">
   ### Post-Provision Command for Web Servers
@@ -31,35 +32,43 @@ Akeyless supports provisioning certificates to the following endpoints. Each has
 
 ## How Provisioning Works
 
-- **Multiple targets per certificate:** A certificate can be provisioned to several targets. Each target is a separate row in the certificate's **Provisioning** table, with its own settings. Adding a target adds a row and doesn't replace the existing ones. Each target can be added to a certificate only once.
-- **Immediate provisioning:** When you add a target, the certificate is provisioned to it right away. If that first provisioning fails, the target isn't added.
-- **Automatic provisioning after renewal:** After every renewal, the certificate is provisioned again to every target in the **Provisioning** table. Each target is provisioned through its own Gateway, and a failure on one target doesn't stop the others. If a [provisioning schedule](#scheduling-provisioning) is set on a target, provisioning after renewal waits for the next scheduled day and time instead of running right away.
-- **Events:** Every provisioning raises a `certificate-provisioning-success` or `certificate-provisioning-failure` event, which you can forward with the [Event Center](https://docs.akeyless.io/docs/event-center).
+* **Multiple targets per certificate:** A certificate can be provisioned to several targets. Each target is a separate row in the certificate's **Provisioning** table, with its own settings. Adding a target adds a row and doesn't replace the existing ones. Each target can be added to a certificate only once.
+* **Immediate provisioning:** When you add a target, the certificate is provisioned to it right away. If that first provisioning fails, the target isn't added.
+* **Automatic provisioning after renewal:** After every renewal, the certificate is provisioned again to every target in the **Provisioning** table. Each target is provisioned through its own Gateway, and a failure on one target doesn't stop the others. If a [provisioning schedule](#scheduling-provisioning) is set on a target, provisioning after renewal waits for the next scheduled day and time instead of running right away.
+* **Events:** Every provisioning raises a `certificate-provisioning-success` or `certificate-provisioning-failure` event, which you can forward with the [Event Center](https://docs.akeyless.io/docs/event-center).
 
 Setting up certificate provisioning requires **Target** permissions on the Gateway.
+
+> ℹ️ **Note:**
+>
+> The PFX and JKS formats are not available for a certificate with an ML-DSA private key. Provision such a certificate in the PEM format. For more information, see [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography).
 
 ### Provisioning on Demand
 
 To provision a certificate again without renewing it, run:
 
 ```shell
-akeyless provision-certificate --name <Certificate name>
+akeyless clm provision target \
+--name <Certificate name> \
+--reprovision
 ```
 
 Without `--target-name`, the certificate is provisioned to every target in its **Provisioning** table. Add `--target-name <Target name>` to provision it to that target only.
 
-You can find the complete list of parameters for `assoc-target-item` in the [CLI Reference - Encryption Keys](https://docs.akeyless.io/docs/cli-reference-encryption-keys#assoc-target-item) section.
+You can find the complete list of parameters for `clm provision target` in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-provision-target) section.
 
 ## Scheduling Provisioning
 
 By default, a certificate is provisioned to a target right away, both when the target is first attached and after every renewal. To instead run the automatic provisioning that follows a renewal during a planned maintenance window, set a weekly provisioning schedule on the target.
 
-A provisioning schedule doesn't affect the immediate provisioning done when the target is first attached, or provisioning triggered on demand - only automatic provisioning after a renewal waits for the schedule.
+A provisioning schedule doesn't affect provisioning triggered on demand - only automatic provisioning after a renewal waits for the schedule.
 
-To set a schedule from the CLI, add the following parameters to `akeyless assoc-target-item`:
+When a target is attached with the CLI and a schedule is set, the certificate isn't provisioned at that moment. To provision it right away, run the command from [Provisioning on Demand](#provisioning-on-demand).
 
-- `--provisioning-schedule-days`: A comma-separated list of the UTC weekdays on which the certificate can be provisioned, for example `mon,wed,fri`.
-- `--provisioning-schedule-time`: The UTC time of day, as `HH:MM`, at which the certificate is provisioned on the scheduled days.
+To set a schedule with the CLI, add the following parameters to `akeyless clm provision target`:
+
+* `--provisioning-schedule-days`: A comma-separated list of the UTC weekdays on which the certificate can be provisioned, for example `mon,wed,fri`.
+* `--provisioning-schedule-time`: The UTC time of day, as `HH:MM`, at which the certificate is provisioned on the scheduled days.
 
 Both parameters must be set together. After a renewal, the certificate is provisioned at the first occurrence of the scheduled day and time.
 

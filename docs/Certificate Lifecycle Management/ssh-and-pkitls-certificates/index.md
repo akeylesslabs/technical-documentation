@@ -19,21 +19,13 @@ slug: ssh-and-pkitls-certificates
 
 Akeyless can act as a Certificate Authority (CA) for the internal environment. This page focuses on PKI Cert Issuer, [read more about how to create and work with SSH certificates](https://docs.akeyless.io/docs/sra-ssh-certificates).
 
-To start building your chain of trust using Akeyless PKI Issuer, you can either bring your own CA certificate with the signing RSA key or simply generate your CA certificate as part of the signing key creation.
+Akeyless PKI is ready for post-quantum cryptography (PQC). The signer key of a PKI Issuer can be an ML-DSA key, and the issuer then signs certificates and certificate revocation lists (CRLs) with ML-DSA. The examples on this page use `MLDSA65` keys, and they work the same way with RSA and elliptic-curve (EC) keys. See [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography) for the requirements and for the features that still need RSA or EC keys.
+
+To start building your chain of trust using Akeyless PKI Issuer, you can either generate your CA certificate as part of the signing key creation, or bring your own CA certificate with its signing key.
 
 Using the PKI Issuer templates alongside the defined constraints enables maximum security with common PKI use cases, for example, limiting a PKI Issuer to accept issuance requests of specific key types and algorithms for example **RSA4096** for specific **Allowed Domains** while templating the resulted certificate to use a specific list of **Key Usage** with a well defined **Location** settings.
 
-If you want to use your existing key, upload your RSA private key with the matching certificate for signing intermediate CA or leaf certificates based on your chain of trust, using the following command:
-
-```shell Upload CA
-akeyless upload-rsa \
---name <Key Name> \
---alg <RSA2048> \
---rsa-key-file-path </path/to/RSAKey.pem> \
---cert </path/to/CACert>
-```
-
-Alternatively, you can create a new RSA key with a self-signed certificate:
+To create a new ML-DSA key with a self-signed CA certificate:
 
 1. Create a CSR configuration file. For example:
 
@@ -55,22 +47,33 @@ Alternatively, you can create a new RSA key with a self-signed certificate:
 2. Create the **Signer Key**:
 
    ```shell Create-Key-In-Akeyless
-   akeyless create-dfc-key \
-   --name <RSA-key-name> \
-   --alg RSA2048 \
-   --generate-self-signed-certificate true \
+   akeyless clm create signer-key \
+   --name <signer-key-name> \
+   --key-type classic-key \
+   --alg MLDSA65 \
+   --self-signed true \
    --certificate-ttl 365 \
    --conf-file-path ./csr.conf \
-   --certificate-format pem
+   --certificate-format pem \
+   --gateway-url 'https://<Your-Akeyless-GW-URL>:8000'
    ```
 
-   You can find the complete list of parameters for this command in the [CLI Reference - Encryption Keys](https://docs.akeyless.io/docs/cli-reference-encryption-keys#create-dfc-key) section.
+   You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-signer-key) section.
 
-<Callout icon="ℹ️" theme="info">
-  ### **Note:**
+> ℹ️ **Note:**
+>
+> ML-DSA keys are [Classic Keys](https://docs.akeyless.io/docs/classic-keys), so the command needs `--key-type classic-key` and a Gateway, version 5.9.0 or later. To create a [DFC Key](https://docs.akeyless.io/docs/encryption-keys) with RSA instead, remove `--key-type` and `--gateway-url`, and set `--alg RSA4096`.
 
-  The example above demonstrates a very basic usage of Signer key, to support all PKI settings You can work with Classic Keys as well to generate a signing key with a self-signed certificate.
-</Callout>
+If you want to use your existing RSA key, upload your RSA private key with the matching certificate for signing intermediate CA or leaf certificates based on your chain of trust, using the following command:
+
+```shell Upload CA
+akeyless clm create signer-key \
+--name <Key Name> \
+--import \
+--alg <RSA2048> \
+--key-file-path </path/to/RSAKey.pem> \
+--cert-file-path </path/to/CACert>
+```
 
 ### Creating a Certificate Issuer
 
@@ -87,16 +90,16 @@ A PKI Issuer enables you to issue certificates while the certificate templates a
 To create the PKI Issuer, use the following command:
 
 ```shell Create PKI Cert Issuer
-akeyless create-pki-cert-issuer \
+akeyless clm create root-ca-issuer \
 --name <my_pki_cert_issuer> \
---signer-key-name <RSA-key-name> \
+--signer-key-name <signer-key-name> \
 --ttl 30d \
 --destination-path /path/to/store/issued/certificates \
 --create-public-crl \
---gw-cluster-url 'https://Gateway URL:8000' \
+--gw-cluster-url 'https://<Your-Akeyless-GW-URL>:8000' \
 --expiration-event-in 30 \
 --allowed-extra-extensions '{"OID":["Value"]}' \
---split-certificate-chain[=false]                
+--split-certificate-chain false
 ```
 
 Where:
@@ -113,7 +116,7 @@ Where:
 
 - `create-private-crl` Optional, creates the CRL endpoint on the [Gateway](https://docs.akeyless.io/docs/gateway-overview) at: `https://<gatewayURL>/crl/<cert-issuer-display-id>`.
 
-- `gw-cluster-url` Akeyless Gateway Configuration Manager URL (port 8000). Required for **private CRL**.
+- `gw-cluster-url` Akeyless Gateway Configuration Manager URL (port 8000). Required for **private CRL**, and for a CRL of an issuer with an ML-DSA signer key.
 
 - `expiration-event-in`: How many days before the expiration of the certificate would you like to be notified. To specify multiple events, use the argument multiple times: --expiration-event-in 30 --expiration-event-in 60 to get events 60 and 30 days in advance.
 
@@ -125,12 +128,12 @@ Where:
 
 - `split-certificate-chain[=false]`: When enabled, separates the leaf certificate from the certificate chain.
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#create-pki-cert-issuer) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-root-ca-issuer) section.
 
 <Callout icon="ℹ️" theme="info">
   ### **Note:**
 
-  Set `--auto-renew` and `--scheduled-renew` on the PKI Issuer to automatically renew any issued certificate before it expires. Renewal is scheduled based on the certificate's actual expiration date — not the issuer `ttl` — so the schedule remains accurate even when a signing CA issues certificates with a shorter validity than requested.
+  Set `--auto-renew` and `--scheduled-renew` on the PKI Issuer to automatically renew any issued certificate before it expires. Renewal is scheduled based on the certificate's actual expiration date, not the issuer `ttl`, so the schedule remains accurate even when a signing CA issues certificates with a shorter validity than requested.
 </Callout>
 
 ### Creating a Certificate Signing Request Using the CLI
@@ -139,24 +142,42 @@ You can generate a Certificate Signing Request (CSR) in Akeyless to issue a new 
 
 It is possible to either use an existing Classic Key/DFC key or [create a new one](https://docs.akeyless.io/docs/classic-keys).
 
-Generate a new Certificate Signing Request:
+To create a CSR for a post-quantum certificate, create an ML-DSA key first, and then create the CSR from that key:
 
 ```shell
-akeyless generate-csr \
+akeyless create-classic-key \
+--name <name/of/new/Classic-Key> \
+--alg MLDSA65 \
+--gateway-url 'https://<Your-Akeyless-GW-URL>:8000'
+```
+
+```shell
+akeyless clm create csr \
+--name <name/of/new/Classic-Key> \
+--common-name <mydomain.com> \
+--gateway-url 'https://<Your-Akeyless-GW-URL>:8000' > mycsr.csr
+```
+
+The command uses the existing key because `--alg` is not set.
+
+For an RSA or EC key, the key and the CSR can be created in one command:
+
+```shell
+akeyless clm create csr \
 --name <name/of/new/Classic-Key> or <name/of/new/DFC-Key> \
---generate-key \
+--generate-key true \
 --alg <RSA2048> \
 --common-name <mydomain.com> \
---gateway-url 'https://Akeyless-Gateway-URL:8000' 
+--gateway-url 'https://<Your-Akeyless-GW-URL>:8000' > mycsr.csr
 ```
 
 Where:
 
-- `name`: Full name of a new [Classic Key](https://docs.akeyless.io/docs/classic-keys) or DFC Key that will be generated.
+- `name`: Full name of the existing key, or of a new [Classic Key](https://docs.akeyless.io/docs/classic-keys) or DFC Key that will be generated.
 
 - `generate-key`: Use this flag to generate a new classic key or dfc key with the CSR.
 
-- `alg`: Algorithm to use for generating the new key supporting: `RSA1024`, `RSA2048`, `RSA3072`, `RSA4096`, `EC256`, `EC384`.
+- `alg`: Algorithm to use for generating the new key supporting: `RSA1024`, `RSA2048`, `RSA3072`, `RSA4096`, `EC256`, `EC384`. An ML-DSA key cannot be generated by this command. Create it first, as shown above.
 
 - `common-name`: Certificate common name.
 
@@ -168,7 +189,7 @@ Where:
   When using a wildcard certificate, if the `*` character is used in the name, it will be automatically replaced with `~` in the Akeyless Console when the `--destination-path` is specified (that is, when the certificate is stored in Akeyless).
 </Callout>
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#generate-csr) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-csr) section.
 
 ### Creating a Certificate Signing Request Using the Akeyless Console
 
@@ -194,13 +215,13 @@ You can find the complete list of parameters for this command in the [CLI Refere
 
    - **Common Name:&#x20;**&#x53;et the Common Name for the certificate.
 
-   - **Subject Alternative Name:&#x20;**&#x41; comma-seperated list of DNS alternative names.
+   - **Subject Alternative Name:&#x20;**&#x41; comma-separated list of DNS alternative names.
 
-   - **Email Addresses:&#x20;**&#x41; comma-seperated list of Email Address alternative names.
+   - **Email Addresses:&#x20;**&#x41; comma-separated list of Email Address alternative names.
 
-   - **IP Address SAN:&#x20;**&#x41; comma-seperated list of IP Address alternative names.
+   - **IP Address SAN:&#x20;**&#x41; comma-separated list of IP Address alternative names.
 
-   - **URI SANs:&#x20;**&#x41; comma-seperated list of URI alternative names.
+   - **URI SANs:&#x20;**&#x41; comma-separated list of URI alternative names.
 
    - **Mark key usage as critical:&#x20;**&#x41;dd **Critical&#x20;**&#x20;to the key usage extension.&#x20;
 
@@ -229,15 +250,15 @@ A pop-up window displays the generated CSR, allowing you to copy it.
 To issue and sign a new certificate, use the following command:
 
 ```shell Issue Certificate
-akeyless get-pki-certificate \
---cert-issuer-name <my_pki_cert_issuer> \
+akeyless clm create certificate \
+--issuer-name <my_pki_cert_issuer> \
 --csr-file-path ./mycsr.csr \
 --outfile pki-certificate.pem
 ```
 
 Where:
 
-- `cert-issuer-name`: **Required**, the name of the PKI certificate issuer.
+- `issuer-name`: **Required**, the name of the PKI certificate issuer.
 
 - `csr-file-path`: Path to the Certificate Signing Request file.
 
@@ -249,7 +270,7 @@ Where:
   You can provide the private key as well as part of the sign command for future certificate renewals using the `key-file-path` option.
 </Callout>
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#get-pki-certificate) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-certificate) section.
 
 ### Signer Certificate Validation
 
@@ -272,7 +293,7 @@ The check applies to every issuance from the issuer, including issuances through
 To revoke an existing certificate run the following command:
 
 ```shell
-akeyless revoke-certificate \
+akeyless clm revoke certificate \
 --name <certificate name> \
 --item-id <certificate item id> \
 --version <certificate version> \
@@ -343,7 +364,7 @@ Creating a CA private key and root certificate to build your chain of trust:
 
    - **Allowed URI sans:** Specify the allowed URI for the certificates issued.
 
-4. [Read more about the descriptions of advanced and location parameters.](https://docs.akeyless.io/docs/cli-reference-certificates#create-pki-cert-issuer).
+4. [Read more about the descriptions of advanced and location parameters.](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-root-ca-issuer).
 
 ### Issuing a Certificate
 

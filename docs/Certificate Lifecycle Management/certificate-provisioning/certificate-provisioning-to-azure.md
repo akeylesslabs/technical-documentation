@@ -13,14 +13,14 @@ Every certificate provisioned by Akeyless is tagged with `provisioned-by: akeyle
 
 ## Prerequisites
 
-- An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
-- A certificate item stored in Akeyless that includes its private key. For more information, see [Certificate Storage](https://docs.akeyless.io/docs/certificate-storage).
-- An Azure Target whose service principal has the **Key Vault Certificates Officer** role on the Key Vault, or, when using access policies, the **Get**, **List**, and **Import** certificate permissions.
+* An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
+* A certificate item stored in Akeyless that includes its private key. For more information, see [Certificate Storage](https://docs.akeyless.io/docs/certificate-storage).
+* An Azure Target whose service principal has the **Key Vault Certificates Officer** role on the Key Vault, or, when using access policies, the **Get**, **List**, and **Import** certificate permissions.
 
 ## Provider-Specific Fields
 
 | Field                | Description                                                                 |
-| -------------------- | ---------------------------------------------------------------------------- |
+| --- | --- |
 | **Certificate Name** | The certificate name in Azure Key Vault.                                     |
 | **Key Vault Name**   | Mandatory. The Azure Key Vault where the certificate object will be stored.  |
 
@@ -29,23 +29,23 @@ Every certificate provisioned by Akeyless is tagged with `provisioned-by: akeyle
 Run the following CLI command to provision a certificate to Azure Key Vault:
 
 ```shell
-akeyless assoc-target-item \
+akeyless clm provision target \
 --name <Certificate name> \
 --target-name <Azure Target name> \
 --gateway-url 'https://<Your-Akeyless-GW-URL>:8000' \
---certificate-name <Certificate name in Key Vault> \
+--cloud-certificate-name <Certificate name in Key Vault> \
 --key-vault <Key Vault name>
 ```
 
 Where:
 
-- `name`: The Certificate item name.
-- `target-name`: The Azure Target item name to provision the certificate with.
-- `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
-- `certificate-name`: The name of the certificate in Azure Key Vault.
-- `key-vault`: The name of the Azure Key Vault where the certificate will be stored.
+* `name`: The Certificate item name.
+* `target-name`: The Azure Target item name to provision the certificate with.
+* `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
+* `cloud-certificate-name`: The name of the certificate in Azure Key Vault. In this command, `certificate-name` is the Akeyless Certificate item (the same as `name`), so the name in the cloud provider is set with `cloud-certificate-name`.
+* `key-vault`: The name of the Azure Key Vault where the certificate will be stored.
 
-You can find the complete list of additional parameters for this command in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference) section.
+You can find the complete list of additional parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-provision-target) section.
 
 ## Provisioning a Certificate Using the Akeyless Console
 
@@ -53,8 +53,8 @@ You can find the complete list of additional parameters for this command in the 
 2. Click on the Certificate item, click on the **Provisioning** tab, and then **Attach**.
 3. Select an Azure **Target**.
 4. Enter the fields:
-   - **Certificate Name:** The certificate name in Azure Key Vault.
-   - **Key Vault Name:** The Azure Key Vault where the certificate object will be stored.
+   * **Certificate Name:** The certificate name in Azure Key Vault.
+   * **Key Vault Name:** The Azure Key Vault where the certificate object will be stored.
 5. Select the **Gateway** through which the certificate will be provisioned. Choose a Gateway that has network access to the Azure Key Vault API, so provisioning goes through the right Gateway.
 6. Click **Save**.
 

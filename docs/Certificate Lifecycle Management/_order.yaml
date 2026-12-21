@@ -1,13 +1,11 @@
 - certificate-lifecycle-management
-- acme-server
-- scep-server
+- certificate-authorities
+- ssh-and-pkitls-certificates
 - certificate-storage
 - certificate-provisioning
 - certificate-discovery
 - certificate-renewal
 - certificate-revocation-list
+- certificate-authentication-pki
 - kubectl-access
-- ssh-and-pkitls-certificates
-- public-ca
-- public-ca-compatibility-matrix
 - signing-tools

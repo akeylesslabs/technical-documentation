@@ -26,10 +26,10 @@ The issuance flow uses a Public CA Target with Akeyless [PKI Issuer](https://doc
 Run the following command to create a PKI Certificate Issuer with a Public CA Target:
 
 ```shell
-akeyless create-pki-cert-issuer \
+akeyless clm create external-ca-issuer \
 --name <PKI Issuer name> \
 --ca-target <Path/To/Target> \
---gw-cluster-url https://<Your-Gateway-URL>:8000 \
+--gw-cluster-url 'https://<Your-Akeyless-GW-URL>:8000' \
 --ttl <7776000> \
 --allowed-domains <domain1.com,domain2.com> \
 --destination-path </Certificate/Storage/Folder> \
@@ -58,7 +58,7 @@ Where:
 
 * `scheduled-renew`: Number of days before the certificate's expiration date to trigger automatic renewal.
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#create-pki-cert-issuer) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-external-ca-issuer) section.
 
 * **Allowed Domains**: Due to the nature of some Public CAs, for example, GoDaddy, **CN** might be sent with the classic `www.` prefix; it is recommended to check this in advance for future automated renewal.
 * **Auto-Renew and Public CA Certificate Validity**: `scheduled-renew` schedules renewal relative to the **certificate's actual expiration date**, not the issuer `ttl`. Public CAs may issue certificates with a shorter validity period than the `ttl` requested. For example, GlobalSign might cap validity at 200 days even if the issuer `ttl` is set to 365 days. In that case, Akeyless bases the renewal schedule on the real certificate expiry. With `--scheduled-renew 14` and a 200-day certificate, renewal is triggered on day 186. If the requested `ttl` falls outside what the Public CA supports (for example, below the CA's minimum validity policy), the certificate request fails with an error returned by the Public CA, instead of a certificate being silently issued with an unsupported validity.
@@ -70,12 +70,12 @@ You can find the complete list of parameters for this command in the [CLI Refere
 Run the following command to create a new Certificate Signing Request (CSR):
 
 ```shell
-akeyless generate-csr \
+akeyless clm create csr \
 --name <Name/of/New/Classic-Key> \
 --generate-key \
---alg <RSA1024> \
+--alg <RSA2048> \
 --common-name <common name to be included in the CSR certificate> \
---gateway-url 'https://Akeyless-Gateway-URL:8000'
+--gateway-url 'https://<Your-Akeyless-GW-URL>:8000' > MyCSR.csr
 ```
 
 Where:
@@ -90,17 +90,21 @@ Where:
 
 * `gateway-url`: Akeyless Gateway URL (port `8000`). to generate the classic key, relevant only when using the `generate-key` option.
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#generate-csr) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-csr) section.
 
 > ℹ️ **Note:**
 >
 > The `Common Name` field (For example, server FQDN) - Should be listed under the `allowed-domains` as configured in the [PKI Issuer](https://docs.akeyless.io/docs/ssh-and-pkitls-certificates) item.
+>
+> **Post-quantum keys:**
+>
+> Public CAs do not issue ML-DSA certificates through Akeyless today, and a Public CA issuer refuses a request for an ML-DSA key. Use an RSA or EC key with a Public CA. For post-quantum certificates, use a private CA issuer. See [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography).
 
 To issue a new certificate, run the following command:
 
 ```shell
-akeyless get-pki-certificate \
---cert-issuer-name <PKI Issuer name> \
+akeyless clm create certificate \
+--issuer-name <PKI Issuer name> \
 --csr-file-path MyCSR.csr
 ```
 
@@ -110,19 +114,19 @@ The output of this command contains the following value:
 
 > ℹ️ **GlobalSign targets:**
 >
-> For GlobalSign-based issuance, a single `get-pki-certificate` request is handled as a single issuance flow to avoid duplicate certificate issuance during transient retries.
+> For GlobalSign-based issuance, a single `clm create certificate` request is handled as a single issuance flow to avoid duplicate certificate issuance during transient retries.
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#get-pki-certificate) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-certificate) section.
 
 To retrieve the certificate, run the following command:
 
 ```shell
-akeyless get-certificate-value \
---cert-issuer-name <Issuer Name> \
+akeyless clm get certificate \
+--issuer-name <Issuer Name> \
 --display-id <Certificate display ID>
 ```
 
-You can find the complete list of parameters for this command in the [CLI Reference - certificates](https://docs.akeyless.io/docs/cli-reference-certificates#get-certificate-value) section.
+You can find the complete list of parameters for this command in the [CLI Reference - certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-get-certificate) section.
 
 Once the certificate issue request is processed, the selected public CA target validation flow is triggered and handled through the [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
 
