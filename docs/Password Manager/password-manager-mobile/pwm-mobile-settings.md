@@ -10,6 +10,7 @@ Open settings with **More** → **Settings**.
 | **Account** | At the top: who you are signed in as |
 | **Dark Mode** | Switches the app between light and dark. Your choice is kept after you sign out. Hidden when your organization's branding sets the theme |
 | **File storage** | How much of your account's file storage quota is used and how much remains |
+| **Apple Watch** | iPhone only, when a watch with Akeyless installed is paired. Shows how many logins are on the watch and lets you remove them all. See [Apple Watch](https://docs.akeyless.io/docs/pwm-mobile-apple-watch) |
 | **Contact Support** | Opens your organization's support page, or Akeyless support |
 | **Privacy Policy** | Opens your organization's privacy policy, or the Akeyless one |
 | **Version** | The app version — include it when you contact support |
