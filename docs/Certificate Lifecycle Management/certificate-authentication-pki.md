@@ -386,6 +386,7 @@ The expected output is `gateway-1.crt: OK`.
 
 ### Step 3.5: Log In with the Certificate
 
+<!-- secret-stdout-scan:ok -->
 ```shell
 akeyless auth \
 --access-id <access-id> \
