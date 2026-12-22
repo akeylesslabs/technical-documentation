@@ -126,7 +126,7 @@ akeyless create-mcp-secret bearer-token \
 
 ## `create-mcp-secret oauth-authorization-code`
 
-Create an MCP secret using OAuth 2.0 Authorization Code authentication
+Create an MCP secret using OAuth 2.1 Authorization Code authentication
 
 ### Usage
 
@@ -152,7 +152,7 @@ akeyless create-mcp-secret oauth-authorization-code \
 
 `--oauth-scopes`: OAuth scopes. Provide a comma-separated list or repeat the flag
 
-`--oauth-redirect-uri`: OAuth redirect URI the authorization server redirects to after consent
+`--oauth-redirect-uri`: OAuth redirect URI the authorization server redirects to after consent https\://<your-gateway-address>/config/ara_oauth_callback
 
 `--oauth-refresh-token`: OAuth refresh token to seed the authorization code flow
 
@@ -180,7 +180,7 @@ akeyless create-mcp-secret oauth-authorization-code \
 
 ## `create-mcp-secret oauth-client-credentials`
 
-Create an MCP secret using OAuth 2.0 Client Credentials authentication
+Create an MCP secret using OAuth 2.1 Client Credentials authentication
 
 ### Usage
 
