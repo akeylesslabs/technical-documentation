@@ -100,7 +100,13 @@ The final file name indicates which operations were applied:
 
 #### How Encoding Runs
 
-Encoding is executed by way of a **[decrypt file command](https://docs.akeyless.io/docs/cli-reference-encryption-keys#decrypt-file)**.
+If the recording key is a classic key, the file name carries the key version, for example `session-host.m4v.v2.enc`. Decrypt it with the [decrypt command](https://docs.akeyless.io/docs/cli-reference-encryption-keys#decrypt):
+
+```shell
+akeyless decrypt -k <key name> --version 2 --in <file> --out <file>
+```
+
+The version is required.
 
 #### Where to Configure
 
