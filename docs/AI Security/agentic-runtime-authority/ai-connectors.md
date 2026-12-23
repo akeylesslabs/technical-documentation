@@ -179,14 +179,14 @@ akeyless ai-connector update-tools \
   --clear
 ```
 
-| Flag                             | What it does                                                                                                     |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `--init`                         | Starts tool permissions with every scanned tool allowed. Required with the other flags when none are stored yet. |
-| `--tool <tool>=allowed\|blocked` | Sets a tool and all of its sub-commands.                                                                         |
-| `--sub-tool <tool>/<sub>=...`    | Sets one sub-command. On a tool that takes a list of names, a new name is added to the list.                     |
-| `--remove-sub-tool <tool>/<sub>` | Deletes a stored sub-command setting or a name from a list.                                                      |
-| `--tools-json <file>`            | Replaces all tool permissions with the content of a file. Cannot be combined with the other tool flags.          |
-| `--clear`                        | Removes the tool permissions. Cannot be combined with the other tool flags.                                      |
+Where:
+
+* `init`: Starts tool permissions with every scanned tool allowed. Required with the other flags when none are stored yet.
+* `tool`: Sets a tool and all of its sub-commands, in `<tool>=allowed|blocked` format.
+* `sub-tool`: Sets one sub-command, in `<tool>/<sub>=allowed|blocked` format. On a tool that takes a list of names, a new name is added to the list.
+* `remove-sub-tool`: Deletes a stored sub-command setting or a name from a list, in `<tool>/<sub>` format.
+* `tools-json`: The path of a file that replaces all tool permissions. Cannot be combined with the other tool flags.
+* `clear`: Removes the tool permissions. Cannot be combined with the other tool flags.
 
 ## Act On Behalf Of A User
 
