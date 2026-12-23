@@ -594,5 +594,6 @@ To implement AI Quorum, run the following commands:
 ## Related AI Guides
 
 * Identity and Secrets Intelligence
+* [AI Connector Tool Permissions](https://docs.akeyless.io/docs/ai-connector-tool-permissions)
 * [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight)
 * [Prompt Injection Protection for AI Agents](https://docs.akeyless.io/docs/prompt-injection-protection-for-ai-agents)

@@ -96,6 +96,7 @@ For Remote MCP secret fields and update syntax, see `create-mcp-secret` and `upd
 
 ## Related AI Guides
 
+* [AI Connector Tool Permissions](https://docs.akeyless.io/docs/ai-connector-tool-permissions)
 * [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority)
 * [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight)
 * [MCP Server](https://docs.akeyless.io/docs/mcp)
