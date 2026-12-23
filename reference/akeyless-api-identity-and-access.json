@@ -7946,6 +7946,11 @@
           "type": "array",
           "x-go-name": "K8SPublicKeysPEM"
         },
+        "k8s_tls_server_name": {
+          "description": "K8STLSServerName is the hostname used to verify the API server certificate and sent as TLS SNI, instead of the host in K8SHost",
+          "type": "string",
+          "x-go-name": "K8STLSServerName"
+        },
         "k8s_token_reviewer_jwt": {
           "description": "K8STokenReviewerJWT is the bearer for clusterApiTypeK8s, used during TokenReview API call",
           "type": "string",
@@ -10516,6 +10521,11 @@
           },
           "type": "array",
           "x-go-name": "K8SPublicKeysPEM"
+        },
+        "k8s_tls_server_name": {
+          "description": "K8STLSServerName is the hostname used to verify the API server certificate and sent as TLS SNI, instead of the host in K8SHost",
+          "type": "string",
+          "x-go-name": "K8STLSServerName"
         },
         "k8s_token_reviewer_jwt": {
           "description": "K8STokenReviewerJWT is the bearer for clusterApiTypeK8s, used during TokenReview API call",
@@ -47633,6 +47643,11 @@
           "type": "string",
           "x-go-name": "K8SIssuer"
         },
+        "k8s-tls-server-name": {
+          "description": "The hostname the gateway uses to verify the Kubernetes API server certificate and to send as TLS SNI, instead of the host in k8s-host. The connection still goes to k8s-host and the certificate must chain to k8s-ca-cert (which is then required). DNS name or IP.",
+          "type": "string",
+          "x-go-name": "K8STLSServerName"
+        },
         "name": {
           "description": "K8S Auth config name",
           "type": "string",
@@ -54507,6 +54522,11 @@
           "type": "string",
           "x-go-name": "K8SIssuer"
         },
+        "k8s-tls-server-name": {
+          "description": "The hostname the gateway uses to verify the Kubernetes API server certificate and to send as TLS SNI, instead of the host in k8s-host. The connection still goes to k8s-host and the certificate must chain to k8s-ca-cert (which is then required). DNS name or IP.",
+          "type": "string",
+          "x-go-name": "K8STLSServerName"
+        },
         "name": {
           "description": "K8S Auth config name",
           "type": "string",
@@ -55326,6 +55346,11 @@
           "description": "The Kubernetes JWT issuer name. K8SIssuer is the claim that specifies who issued the Kubernetes token",
           "type": "string",
           "x-go-name": "K8SIssuer"
+        },
+        "k8s-tls-server-name": {
+          "description": "The hostname the gateway uses to verify the Kubernetes API server certificate and to send as TLS SNI, instead of the host in k8s-host. The connection still goes to k8s-host and the certificate must chain to k8s-ca-cert (which is then required). DNS name or IP.",
+          "type": "string",
+          "x-go-name": "K8STLSServerName"
         },
         "name": {
           "description": "K8S Auth config name",

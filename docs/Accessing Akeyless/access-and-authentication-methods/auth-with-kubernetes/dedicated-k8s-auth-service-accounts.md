@@ -241,6 +241,21 @@ Where:
 
 * `k8s-issuer`: Optional, the [Kubernetes JWT issuer name](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#service-account-issuer-discovery) (default is `kubernetes/serviceaccount`).
 
+* `k8s-tls-server-name`: Optional, the hostname (DNS name or IP) that the Gateway uses to verify the Kubernetes API server certificate and to send as TLS SNI, instead of the hostname in `k8s-host`. The connection is still made to `k8s-host`; only the name used for certificate verification and SNI changes. Requires `k8s-ca-cert` to be set.
+
+  Use this when the API server is reachable only through a name that isn't in its certificate, for example a managed or edge cluster reached through a per-cluster NAT address, where the certificate lists a generic name such as `kubernetes` instead:
+
+  ```shell
+  akeyless gateway-create-k8s-auth-config --name k8s-conf \
+  --gateway-url https://<Your_Akeyless_GW_URL>:8000 \
+  --access-id $ACCESS_ID \
+  --signing-key $PRV_KEY \
+  --k8s-host https://<Your_Kubernetes_NAT_Address> \
+  --token-reviewer-jwt $SA_JWT_TOKEN \
+  --k8s-ca-cert $CA_CERT \
+  --k8s-tls-server-name kubernetes
+  ```
+
 When the cluster access type is **Rancher**, add the following parameters:
 (in addition to the relevant parameters above)
 

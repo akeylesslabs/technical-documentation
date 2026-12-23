@@ -139,6 +139,8 @@ akeyless gateway-create-k8s-auth-config --name k8s-conf \
 
 `--k8s-issuer[=kubernetes/serviceaccount]`: The Kubernetes JWT issuer name. If not set, this \<Kubernetes/ServiceAccount> will be used by default
 
+`--k8s-tls-server-name`: Optional, the hostname (DNS name or IP) that the Gateway uses to verify the Kubernetes API server certificate and sends as TLS SNI, instead of the host in `k8s-host`. The connection still goes to `k8s-host`; only the verified name and SNI change. Requires `k8s-ca-cert` to be set
+
 `--disable-issuer-validation[=true]`: Disable issuer validation `true`/`false`
 
 `--config-encryption-key-name`: Encrypt Kubernetes Auth config with following key
@@ -229,6 +231,8 @@ akeyless gateway-update-k8s-auth-config \
 `--rancher-cluster-id`: The cluster ID as define in rancher (relevant for `rancher` only)
 
 `--k8s-issuer=[kubernetes/serviceaccount]`: The Kubernetes JWT issuer name. If not set, this \<Kubernetes/ServiceAccount> will be used by default.
+
+`--k8s-tls-server-name`: Optional, the hostname (DNS name or IP) that the Gateway uses to verify the Kubernetes API server certificate and sends as TLS SNI, instead of the host in `k8s-host`. The connection still goes to `k8s-host`; only the verified name and SNI change. Requires `k8s-ca-cert` to be set
 
 `--disable-issuer-validation[=true]`: Disable issuer validation `true`/`false`
 
