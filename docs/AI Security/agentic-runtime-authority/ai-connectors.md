@@ -33,6 +33,17 @@ Select **Add** to open the **Create AI Connector** wizard. The wizard has four s
 
 The types are grouped by category, with search to filter by name. Each type except **Custom AI Connector** adds an existing secret of that type.
 
+Unless noted, a type adds a Dynamic Secret or a Rotated Secret:
+
+| Category | Types |
+| --- | --- |
+| Database | Cassandra, MSSQL, MongoDB, MySQL, Oracle, PostgreSQL, Redis, Redshift, SAP HanaDB (Dynamic Secrets only), and Snowflake |
+| Cloud | AWS, GCP, and Azure (Rotated Secrets only) |
+| Kubernetes | EKS, GKE, and Generic |
+| Operating System | SSH (SSH Certificate Issuers and Rotated Secrets) and Windows (Rotated Secrets and RDP Dynamic Secrets) |
+| Infra | GitHub |
+| Other | LDAP and Custom AI Connector |
+
 ### Step 2: Basic Configuration
 
 **For an existing secret**, select it in **Name**. The list shows only secrets of the selected type that are not already AI Connectors. The step then shows the secret's **Location**, **Item Type**, **Target**, **Connection Type**, and **Gateway**, which cannot be edited here.
@@ -108,13 +119,33 @@ Saving changes from any tab updates the underlying secret.
 
 Deleting an AI Connector from the list clears only its AI Connector object. It does not delete the secret, and it does not clear the secret's stored tool permissions, Agentic Runtime Authority rules or AI Quorum setting, those values stay on the secret in case it is added back as an AI Connector later. Because the Gateway refuses every Agentic Runtime Authority call on a secret that is not currently marked as an AI Connector, removing it stops agents from reaching it through Agentic Runtime Authority even though the stored rules are not cleared.
 
-### Create A Static MCP Secret
+## Create A Custom AI Connector From The CLI
 
-To use a static secret as an MCP target, create it with the `create-mcp-secret` command for the MCP server's authentication type:
+To create a Custom AI Connector for a remote MCP server, use the `ai-connector add custom` command for the authentication type of the MCP server. The command creates the static secret and adds it as an AI Connector, with Agentic Runtime Authority turned on.
 
-* [Bearer token](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-bearer-token)
-* [OAuth 2.1 Authorization Code](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-authorization-code)
-* [OAuth 2.1 Client Credentials](https://docs.akeyless.io/docs/cli-reference-static-secrets#create-mcp-secret-oauth-client-credentials)
+```shell
+# Bearer token
+akeyless ai-connector add custom bearer-token \
+  --name <connector-name> \
+  --url <mcp-server-url> \
+  --bearer-token <token>
+
+# OAuth 2.1 Client Credentials
+akeyless ai-connector add custom oauth-client-credentials \
+  --name <connector-name> \
+  --url <mcp-server-url> \
+  --oauth-client-id <client-id> \
+  --oauth-client-secret <client-secret>
+
+# OAuth 2.1 Authorization Code
+akeyless ai-connector add custom oauth-authorization-code \
+  --name <connector-name> \
+  --url <mcp-server-url> \
+  --oauth-client-id <client-id> \
+  --oauth-redirect-uri https://<your-gateway-address>/config/ara_oauth_callback
+```
+
+For the sign-in that follows an OAuth 2.1 Authorization Code connector, see [Act On Behalf Of A User](#act-on-behalf-of-a-user).
 
 ## Manage Tool Permissions From The CLI
 
