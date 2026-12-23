@@ -347,7 +347,7 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
      The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](https://docs.akeyless.io/docs/act-on-behalf-of-a-user) for the value to enter and how to complete the sign-in.
    </Callout>
 
-4. In **Tools**, select a Gateway to scan the tools of the MCP server. When the Console asks you to sign in to the MCP server, open the sign-in link, approve the access, and select **Retry**. Then set the permission for each tool. See [Step 3: Tools](#step-3-tools).
+4. In **Tools**, select a Gateway to scan the tools of the MCP server. When the Console asks you to sign in to the MCP server, open the sign-in link, approve the access, and select **Retry**. Then set the permission for each tool.
 
 5. In **Agentic Runtime Authority**, turn on **Enable Agentic Runtime Authority**, add input and output rules as needed, and finish the wizard.
 
