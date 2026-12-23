@@ -1,6 +1,5 @@
 ---
 title: Authentication Methods
-slug: access-and-authentication-methods
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +9,7 @@ metadata:
   robots: index
 next:
   description: ''
+slug: access-and-authentication-methods
 ---
 In [Authentication and Authorization](https://docs.akeyless.io/docs/auth-overview), we saw that Authentication Methods represent machine identities or human identities.
 
@@ -67,6 +67,21 @@ The following optional features are available across Authentication Methods:
 * **Allowed Client Type:** Select the allowed client types that will be authorized to use this authentication method. Multiple options can be selected. For example, `CLI`, `Web UI`, `Extension`, `Mobile`, `Gateway Admin`, or `SDK`.
 * **Delete Protection:** Enable this option to protect the authentication method from accidental deletion.
 * **Require Sub Claim on role association:** Enable this checkbox to require sub-claims when a role is associated with this authentication method.
+
+- **Tags:** Add tags to group and find authentication methods.
+
+  Add a tag when you create the method with `--tag`, and change tags later with `--add-tag` or `--rm-tag`:
+
+  ```shell
+  akeyless auth-method create api-key --name <Name> --tag production
+  akeyless auth-method update api-key --name <Name> --add-tag billing --rm-tag production
+  ```
+
+  To list the authentication methods that have a tag:
+
+  ```shell
+  akeyless auth-method list --tag billing
+  ```
 
 ## Tutorial
 
