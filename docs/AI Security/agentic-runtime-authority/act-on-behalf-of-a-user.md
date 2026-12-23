@@ -13,7 +13,7 @@ On Gateway versions below 5.8.0, the Gateway cannot receive the provider's redir
 <Callout icon="ℹ️" theme="info">
   ### Note
 
-  On Gateway version 5.8.0 or later, the Gateway completes the sign-in by itself. See [Act On Behalf Of A User](link-to-main-section).
+  On Gateway version 5.8.0 or later, the Gateway completes the sign-in by itself. See [Act On Behalf Of A User](https://docs.akeyless.io/docs/ai-connectors).
 </Callout>
 
 ### Prerequisites
