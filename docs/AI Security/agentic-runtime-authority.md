@@ -282,7 +282,7 @@ Examples by `auth_type`:
   "mcp_url": "https://mcp.linear.app/sse",
   "auth_type": "oauth_authorization_code",
   "oauth_client_id": "client-id",
-  "oauth_redirect_uri": "https://your-tenant.akeyless.io/oauth/callback",
+  "oauth_redirect_uri": "https://<your-gateway-address>/config/ara_oauth_callback",
   "oauth_scopes": ["read"]
 }
 ```
