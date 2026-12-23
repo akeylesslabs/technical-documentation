@@ -16,6 +16,14 @@ metadata:
 
 In Agentic Runtime Authority (ARA), RBAC controls which identities can use an [AI Connector](https://docs.akeyless.io/docs/ai-connectors). To grant access, add an **Agentic Runtime Authority** rule with the **Allow Access** capability to a role, on the path of the secret behind the AI Connector. Every identity that authenticates with an [Authentication Method](https://docs.akeyless.io/docs/access-and-authentication-methods) associated with the role can then use the AI Connector. The rule applies only to secrets that are already added as AI Connectors.<br />To define what an agent can do after it has access, see [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules).
 
+Item permissions on the secret control who can manage an AI Connector:
+
+| Permission | Rule type | What it allows |
+| --- | --- | --- |
+| **Update** | Item rule | Adding the secret as an AI Connector, editing the AI Connector, setting its tool permissions, and removing it |
+| **Read** | Item rule | Also needed to set tool permissions when the Gateway connects to the resource to list its tools, as it does for a Custom AI Connector |
+| **Create** | Item rule | Creating a Custom AI Connector, on the path of its new secret |
+
 RBAC also controls what each identity sees:
 
 | Permission                                                                     | Rule type                      | What it shows                                                                             |
