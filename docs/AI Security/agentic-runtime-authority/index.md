@@ -36,7 +36,7 @@ Akeyless secures agent access in two layers. **Secretless AI** removes the crede
 | Configured with  | An [AI Connector](https://docs.akeyless.io/docs/ai-connectors) and an **Allow Access** role rule | an **Allow Access** role rule and **Enable Agentic Runtime Authority** on the AI Connector, with rules and, optionally, AI Quorum            |
 | Protects against | Credential exposure and theft                                                                    | Unsafe or unintended actions by an agent that holds valid access                                                                             |
 
-Agentic Runtime Authority extends Akeyless AI security beyond secretless credential retrieval by adding runtime controls and reporting for agent access. Every request is recorded as a session in both layers.
+Agentic Runtime Authority extends Akeyless AI security beyond secretless credential retrieval by adding runtime controls and reporting for agent access. Every request is recorded as a session in both layers. <br />see [Sessions and Reporting.](https://docs.akeyless.io/docs/ara-sessions-and-reporting)
 
 Four controls decide what an agent can do. Configure them in this order:
 
@@ -160,18 +160,6 @@ Runtime authority is exposed through these entry points:
 * The `ara-reports-access` role administrative rule for dashboard visibility.
 * The ARA role-rule **Allow Access** capability (`allow_access`) for runtime execution.
 * Repeated `--input-rule` and `--output-rule` flags on the `ai-connector add` command.
-
-## Policy Control And Traceability Summary
-
-Agentic Runtime Authority policy controls are central to secure agent execution. **Input and output rules define what the agent can send and what data it can receive**, and each runtime session is traceable for monitoring and audit workflows.
-
-### Traceability: Full Audit Trail
-
-* **Session recording**: Each runtime request is recorded as an ARA session with execution metadata (for example secret path, target type, agent or MCP identifiers, status, and payload).
-* **Access scope**: Runtime behavior is scoped by role rules and secret permissions.
-* **Monitoring and audit**: Use the `ara-reports-access` administrative rule to grant access to Agentic Runtime Authority reporting data for compliance and investigation workflows.
-
-For monitoring steps, see [Sessions and Reporting](https://docs.akeyless.io/docs/ara-sessions-and-reporting).
 
 ## Related AI Guides
 
