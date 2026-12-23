@@ -24,7 +24,7 @@ The result is:
 ## Prerequisites
 
 * An Akeyless account with Agentic Runtime Authority on the Enterprise or Enterprise+ tier.
-* An existing secret of a type that Agentic Runtime Authority supports. See [Supported Targets And Secret Types](https://docs.akeyless.io/docs/agentic-runtime-authority#supported-targets-and-secret-types). This guide uses a PostgreSQL Dynamic Secret.
+* An existing secret of a type that Agentic Runtime Authority supports. See [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-1-select-type). This guide uses a PostgreSQL Dynamic Secret.
 * An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview) version 5.9.0 or later, reachable from the machine where the agent runs on its configuration port (`8000`). The Gateway Access ID must have `read` permission on the secret.
 * [Akeyless AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight) enabled at the account level, and configured on the Gateway with an LLM target.
 * An authentication method for the agent.

@@ -134,12 +134,7 @@ sequenceDiagram
 
 ## Supported Targets And Secret Types
 
-**Agentic Runtime Authority** supports these target categories for runtime execution:
-
-* **Database targets**: MySQL, PostgreSQL, MSSQL, Oracle, Snowflake, HanaDB, Redshift, MongoDB, Redis, and Cassandra.
-* **Service targets**: AWS, GCP, Azure, Kubernetes (native K8s, EKS, and GKE), and GitHub.
-* **Remote command targets**: SSH, Windows, RDP, and LDAP (Active Directory).
-* **Remote MCP servers**: Any remote MCP server, added as a **Custom AI Connector**.
+**Agentic Runtime Authority** supports databases, cloud platforms, Kubernetes, SSH and Windows hosts, GitHub, LDAP, and remote MCP servers. For the list of supported types, see [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-1-select-type).
 
 The runtime authority execution path supports these secret types:
 
@@ -147,8 +142,6 @@ The runtime authority execution path supports these secret types:
 * **Rotated secrets**: For regularly rotated credentials.
 * **Static secrets**: For MCP-based service workflows, including OAuth authorization-code flows.
 * **SSH Certificate Issuers**: For running remote commands on SSH hosts with short-lived signed certificates.
-
-For the supported types by AI Connector category, see [AI Connectors](https://docs.akeyless.io/docs/ai-connectors).
 
 ## Runtime Entry Points
 
