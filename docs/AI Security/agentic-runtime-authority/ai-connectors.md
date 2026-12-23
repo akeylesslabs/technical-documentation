@@ -107,7 +107,7 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
    | **Redirect URI**  | Yes      | `https://<your-gateway-address>/config/ara_oauth_callback`                               |
    | **Refresh Token** | No       | Leave empty. The Gateway fills it in after the first sign-in.                            |
 
-   Register the same **Redirect URI** in the provider's OAuth app. The two values must match exactly.<br />
+   Register the same **Redirect URI** in the provider's OAuth app. The two values must match exactly.
 
    <Callout icon="ℹ️" theme="info">
      ### Note
