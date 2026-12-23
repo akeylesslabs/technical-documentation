@@ -31,7 +31,7 @@ Select **Add** to open the **Create AI Connector** wizard. The wizard has four s
 
 ### Step 1: Select Type
 
-The types are grouped by category, with search to filter by name. Each type except **Custom AI Connector** adds an existing secret of that type:
+The types are grouped by category, with search to filter by name. Each type except **Custom AI Connector** adds an existing secret of that type.
 
 ### Step 2: Basic Configuration
 
