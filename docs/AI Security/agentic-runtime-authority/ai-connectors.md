@@ -55,7 +55,7 @@ The selected secret becomes an AI Connector, which agents can use when their rol
 
 **The Gateway scans the tools again each time the tab opens, so tools and sub-commands that the resource added since the last save appear here, blocked and marked New.**
 
-This step sets which tools of the AI Connector an agent can call. The Gateway scans the resource and lists its tools. Some tools also list sub-commands. For example, a database has one `query-db` tool with a sub-command for each SQL statement type, such as `SELECT`, `INSERT`, `UPDATE`, `DELETE`, and `DDL`.
+This step sets which tools of the AI Connector an agent can call. The Gateway scans the resource and lists its tools. Some tools also list sub-commands.
 
 * **Gateway** - The Gateway that scans the tools. Select one when the secret is not already tied to a Gateway.
 * **All tools permission** - **All Allow** or **All Block** sets every tool at once.
@@ -74,12 +74,10 @@ A sub-command that can run other statements, such as `EXECUTE` on a database, ru
 
 **For a Custom AI Connector of type OAuth 2.1 — Authorization Code**, the Gateway must sign in to the MCP server before it can list the tools. Open the sign-in link that the Console shows, approve the access, and select **Retry**. The **Redirect URI** must be the Gateway callback address. See [Act On Behalf Of A User](#act-on-behalf-of-a-user).
 
-The Gateway refuses every call to a blocked tool or sub-command and records the call as a blocked session. When an agent lists the tools of an AI Connector, the blocked tools are marked as denied.
-
 <Callout icon="ℹ️" theme="info">
   ### Note
 
-  Tool permissions are enforced from Gateway version 5.10.0. On an older Gateway every tool can run, and the Console shows **This gateway does not enforce tool permissions yet. Upgrade the gateway.**
+  Tool permissions are enforced from Gateway version 5.10.0. On an older Gateway every tool can run.
 </Callout>
 
 ### Step 4: Agentic Runtime Authority
