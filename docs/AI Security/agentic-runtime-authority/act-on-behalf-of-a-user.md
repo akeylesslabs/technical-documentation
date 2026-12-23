@@ -10,7 +10,11 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
 
 On Gateway versions below 5.8.0, the Gateway cannot receive the provider's redirect. The user copies an authorization code from the browser instead, and the agent passes it to the Gateway.
 
-> **Note:** On Gateway version 5.8.0 or later, the Gateway completes the sign-in by itself. See [Act On Behalf Of A User](link-to-main-section).
+<Callout icon="ℹ️" theme="info">
+  ### Note
+
+  On Gateway version 5.8.0 or later, the Gateway completes the sign-in by itself. See [Act On Behalf Of A User](link-to-main-section).
+</Callout>
 
 ### Prerequisites
 
