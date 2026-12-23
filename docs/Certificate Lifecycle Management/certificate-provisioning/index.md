@@ -18,7 +18,7 @@ Akeyless supports provisioning certificates to the following endpoints. Each has
 * **SSH servers**: Linux, or Windows over SSH, using an [SSH Target](https://docs.akeyless.io/docs/ssh-target). See [Certificate Provisioning to SSH Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-ssh).
 * **Windows servers**: over WinRM, using a [Windows Target](https://docs.akeyless.io/docs/windows-target). See [Certificate Provisioning to Windows Servers](https://docs.akeyless.io/docs/certificate-provisioning-to-windows).
 * **F5 BIG-IP**: using an [F5 Target](https://docs.akeyless.io/docs/f5-target). See [Certificate Provisioning to F5 BIG-IP](https://docs.akeyless.io/docs/certificate-provisioning-to-f5-big-ip).
-* **AWS Certificate Manager**: using an [AWS Target](https://docs.akeyless.io/docs/aws-targets). See [Certificate Provisioning to AWS Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-aws).
+* **AWS Certificate Manager**: using an [AWS Target](https://docs.akeyless.io/docs/aws-targets). See [Certificate Provisioning to AWS Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-cloud-providers).
 * **Azure Key Vault**: using an [Azure Target](https://docs.akeyless.io/docs/azure-targets). See [Certificate Provisioning to Azure Key Vault](https://docs.akeyless.io/docs/certificate-provisioning-to-azure).
 * **GCP Certificate Manager**: using a [GCP Target](https://docs.akeyless.io/docs/gcp-targets). See [Certificate Provisioning to GCP Certificate Manager](https://docs.akeyless.io/docs/certificate-provisioning-to-gcp).
 
