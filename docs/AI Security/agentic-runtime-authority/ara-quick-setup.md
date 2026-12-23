@@ -80,7 +80,7 @@ A role with the **Allow Access** capability lets an identity use the AI Connecto
       --am-name <auth-method-name>
     ```
 
-For the Console steps and for dashboard visibility, see [RBAC](https://docs.akeyless.io/docs/ara-rbac).
+For the Console steps and for dashboard visibility, see [ARA RBAC model](https://docs.akeyless.io/docs/ara-rbac).
 
 ## Step 3: Add The MCP Server To The Agent
 
@@ -174,5 +174,5 @@ Each request is recorded as a session. To view it, log in to the Akeyless Consol
 
 * [AI Connectors](https://docs.akeyless.io/docs/ai-connectors)
 * [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules)
-* [RBAC](https://docs.akeyless.io/docs/ara-rbac)
+* [ARA RBAC model](https://docs.akeyless.io/docs/ara-rbac)
 * [Sessions and Reporting](https://docs.akeyless.io/docs/ara-sessions-and-reporting)

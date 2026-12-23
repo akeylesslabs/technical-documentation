@@ -22,7 +22,7 @@ Each runtime session is traceable for monitoring and audit workflows:
 
 ## Monitoring Access
 
-Use the `ara-reports-access` administrative rule to grant access to Agentic Runtime Authority reporting data. The rule accepts `none`, `scoped`, or `all`. For role setup details, see [Control Dashboard Visibility](https://docs.akeyless.io/docs/ara-rbac#control-dashboard-visibility).
+Use the `ara-reports-access` administrative rule to grant access to Agentic Runtime Authority reporting data. The rule accepts `none`, `scoped`, or `all`. For role setup details, see [Set Visibility With The CLI](https://docs.akeyless.io/docs/ara-rbac#set-visibility-with-the-cli).
 
 ## View Sessions In The Console
 
@@ -56,5 +56,5 @@ Each request in a session has one of these statuses:
 
 ### What's Next
 
-* [RBAC](https://docs.akeyless.io/docs/ara-rbac)
+* [ARA RBAC model](https://docs.akeyless.io/docs/ara-rbac)
 * [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules)

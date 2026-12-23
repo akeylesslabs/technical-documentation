@@ -48,7 +48,7 @@ Unless noted, a type adds a Dynamic Secret or a Rotated Secret:
 
 **For an existing secret**, select it in **Name**. The list shows only secrets of the selected type that are not already AI Connectors. The step then shows the secret's **Location**, **Item Type**, **Target**, **Connection Type**, and **Gateway**, which cannot be edited here.
 
-The selected secret becomes an AI Connector, which agents can use when their role has the Allow Access permission on it. See [RBAC](https://docs.akeyless.io/docs/ara-rbac).<br /><br />The secret's own permissions decide what the agent can do on the resource. See [Access By Secret Type](https://docs.akeyless.io/docs/ara-access-and-rules).
+The selected secret becomes an AI Connector, which agents can use when their role has the Allow Access permission on it. See [ARA RBAC model](https://docs.akeyless.io/docs/ara-rbac).<br /><br />The secret's own permissions decide what the agent can do on the resource. See [Access By Secret Type](https://docs.akeyless.io/docs/ara-access-and-rules#access-by-secret-type).
 
 **For Custom AI Connector**, this step creates a static secret that holds the connection details of the remote MCP server:
 
@@ -215,7 +215,7 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
    <Callout icon="ℹ️" theme="info">
      ### Note
 
-     The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](https://docs.akeyless.io/docs/act-on-behalf-of-a-user) for the value to enter and how to complete the sign-in.
+     The Gateway callback address is available from Gateway version 5.8.0. For an older Gateway, see [Act On Behalf Of A User: Gateway Versions Below 5.8.0](https://docs.akeyless.io/docs/act-on-behalf-of-a-user) for the value to enter and how to complete the sign-in.
    </Callout>
 
 4. In **Tools**, select a Gateway to scan the tools of the MCP server. When the Console asks you to sign in to the MCP server, open the sign-in link, approve the access, and select **Retry**. Then set the permission for each tool.

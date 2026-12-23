@@ -22,7 +22,7 @@ Use these pages to set up and operate Agentic Runtime Authority (ARA):
 * [Quick Setup](https://docs.akeyless.io/docs/ara-quick-setup): Set up one AI Connector, one agent, and one recorded session from start to finish.
 * [AI Connectors](https://docs.akeyless.io/docs/ai-connectors): Create and manage the secrets that agents reach, including remote Model Context Protocol (MCP) servers.
 * [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules): Define what an agent can do through an AI Connector with the secret, input rules, output rules, and AI Quorum.
-* [RBAC](https://docs.akeyless.io/docs/ara-rbac): Control which identities can use an AI Connector and view sessions.
+* [ARA RBAC model](https://docs.akeyless.io/docs/ara-rbac): Control which identities can use an AI Connector and view sessions.
 * [Sessions and Reporting](https://docs.akeyless.io/docs/ara-sessions-and-reporting): Monitor and audit agent activity.
 
 ## Secretless AI And Agentic Runtime Authority
@@ -45,7 +45,7 @@ Four controls decide what an agent can do. Configure them in this order:
 | Secret | Which resource the agent reaches, and with which privileges | [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules) |
 | Tool permissions | Which tools of the AI Connector the agent can call | [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-3-tools) |
 | Rules | Which actions are allowed, and what data is returned | [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules) |
-| Role-based access control (RBAC) | Which identities can use an AI Connector and view sessions | [RBAC](https://docs.akeyless.io/docs/ara-rbac) |
+| Role-based access control (RBAC) | Which identities can use an AI Connector and view sessions | [ARA RBAC model](https://docs.akeyless.io/docs/ara-rbac) |
 
 ## Architecture
 
