@@ -165,13 +165,6 @@ Runtime authority is exposed through these entry points:
 
 Agentic Runtime Authority policy controls are central to secure agent execution. **Input and output rules define what the agent can send and what data it can receive**, and each runtime session is traceable for monitoring and audit workflows.
 
-### Control: What the Agent Can and Cannot Do
-
-* **Input rules**: Constrain what the agent is allowed to send (queries, prompts, commands) when accessing dynamic, rotated, or static secrets. Blocked requests are denied before reaching the target.
-* **Output rules**: Constrain what data can be returned to the agent from protected resources. Blocked response content is filtered or redacted.
-
-For configuration steps, see [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules).
-
 ### Traceability: Full Audit Trail
 
 * **Session recording**: Each runtime request is recorded as an ARA session with execution metadata (for example secret path, target type, agent or MCP identifiers, status, and payload).
