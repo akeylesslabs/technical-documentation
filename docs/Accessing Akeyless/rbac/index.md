@@ -275,6 +275,23 @@ The JSON file structure should be as follows:
 
 Where the relevant Akeyless paths, for example, `secret/foo` and `secret/bar` correlate with the `--path` parameter, the rule type with the `rule-type` key, and the capabilities with the `capabilities` key that you would attach to a single rule command as described above.
 
+## Tag Access Roles
+
+Add tags to group and find Access Roles.
+
+```shell
+akeyless create-role --name <Role Name> --tag production
+akeyless update-role --name <Role Name> --add-tag billing --rm-tag production
+```
+
+To list the Access Roles that have a tag:
+
+```shell
+akeyless list-roles --tag billing
+```
+
+Each Access Role can have up to 50 tags. A tag can be up to 255 characters and cannot contain a comma. The tag filter returns exact matches only.
+
 ## View As
 
 To verify the settings of your Access Roles, you can use the **Impersonate As** feature inside the Akeyless Console. Admins can validate and explore what kind of access they grant to clients.<br />Click your account logo in the top-right corner of your console, and select **Impersonate As**.<br />In the dialog, choose from the drop-down menu an existing [Authentication Method](https://docs.akeyless.io/docs/access-and-authentication-methods). Where needed, provide the relevant [Sub-Claims](https://docs.akeyless.io/docs/sub-claims) as well to validate the level of access the relevant audience has.
