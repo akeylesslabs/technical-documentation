@@ -62,16 +62,6 @@ Where:
 4. Select the **Allow Access** capability.
 5. Save the role.
 
-## Control Session Visibility
-
-The **Agentic Runtime Authority** administrative rule on a role controls which sessions appear on the **Agentic Runtime Authority** > **Sessions** page:
-
-* **None**: Shows no sessions.
-* **Scoped**: Shows the sessions of the secrets under the paths that the user's roles cover through item rules, Secure Remote Access rules, or Agentic Runtime Authority rules. These include the sessions of every agent that used those secrets.
-* **All**: Shows every session in the account.
-
-Account administrators see every session. Session visibility and AI Connector access are separate: **Allow Access** alone shows no sessions, and session visibility doesn't grant access to an AI Connector.
-
 ### Set Visibility With The CLI
 
 To set session visibility on a new role, run the following command:
