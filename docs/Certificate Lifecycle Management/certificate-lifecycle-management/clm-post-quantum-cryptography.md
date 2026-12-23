@@ -113,7 +113,7 @@ Moving to post-quantum algorithms starts with knowing which certificates and key
 
 * [Certificate Discovery](https://docs.akeyless.io/docs/certificate-discovery) scans hosts and networks, and adds the certificates that it finds to the Akeyless inventory.
 * Identity Security Intelligence (ISI) applies the **Not Quantum Ready** [certificate policy](https://docs.akeyless.io/docs/certificate-policies) to every certificate whose signature algorithm is not a post-quantum algorithm.
-* ISI applies the **Key Not Quantum Ready** [key policy](https://docs.akeyless.io/docs/key-policies) to keys that use RSA, an elliptic curve, or AES-128.
+* ISI applies the **Key Not Quantum Ready** [key policy](https://docs.akeyless.io/docs/key-policies) to keys that use RSA, an elliptic curve, Ed25519, SM2, or AES-128.
 
 ## Plan the Move
 
