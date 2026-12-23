@@ -100,30 +100,6 @@ Where:
 
 ## AI Quorum
 
-By default, Agentic Runtime Authority validates each agent action against a single LLM.
-
-AI Quorum validates each action against multiple LLMs configured on the Gateway under [AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight), rather than relying on a single model. If any one of the models determines that the action violates policy, the Gateway blocks the action. The system always defaults to the most restrictive verdict.
-
-The Gateway also cancels all pending model requests and records them with a `skipped` vote. This saves tokens and returns the result faster.
-
-To implement AI Quorum, run the following commands:
-
-1. Enable at the account level
-
-    ```shell
-    akeyless update-account-settings --enable-ai-quorum true
-    ```
-
-2. Enable at the item level
-
-    ```shell
-    akeyless update-item --name <item-name> --enable-ai-quorum true
-    ```
-
-AI Quorum is also available in the Console, in the **Agentic Runtime Authority** step of an AI Connector. See [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-4-agentic-runtime-authority).
-
-## AI Quorum
-
 By default, Agentic Runtime Authority checks each agent action against one model: the default model that is configured on the Gateway under [AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight).
 
 AI Quorum checks each action against every model that is configured on the Gateway, instead of relying on one model. AI Quorum covers both checks:
