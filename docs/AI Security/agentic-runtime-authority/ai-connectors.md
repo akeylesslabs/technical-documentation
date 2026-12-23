@@ -109,7 +109,7 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
 
    Register the same **Redirect URI** in the provider's OAuth app. The two values must match exactly.
 
-   > **Note:** The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](link-to-manual-code-flow) for the value to enter and how to complete the sign-in.
+   > **Note:** The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](https://docs.akeyless.io/docs/act-on-behalf-of-a-user) for the value to enter and how to complete the sign-in.
 
 4. In **Tools**, select a Gateway to scan the tools of the MCP server. When the Console asks you to sign in to the MCP server, open the sign-in link, approve the access, and select **Retry**. Then set the permission for each tool.
 
