@@ -147,12 +147,6 @@ The following values apply to every client:
 * `gateway-url`: The Gateway URL.
 * `profile`: The CLI profile with the required RBAC permissions for working with Agentic Runtime Authority.
 
-```shell
-
-  --secret-name /demo/apps/analytics/postgres-ro \
-  --profile <profile-name>
-```
-
 For the tools that the MCP server gives the agent, see [MCP Server](https://docs.akeyless.io/docs/mcp#when-to-use-akeyless-mcp-runtime-authority).
 
 ## Step 4: Run A Request And Check The Session
