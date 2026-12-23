@@ -100,6 +100,7 @@ This step sets the runtime control for the AI Connector. When **Enable Agentic R
 * **Input Rules** - Define what the agent is allowed to send, such as queries, commands, or service actions. A request that breaks an input rule is blocked before it reaches the resource.
 * **Output Rules** - Define what data can be returned to the agent. Content that breaks an output rule is filtered or redacted.
 * **Allowed Hosts** - Shown only for an SSH Certificate Issuer or an LDAP secret. Limits the hosts that the agent can reach through this AI Connector. Add at least one host in **Host(s)**, or select linked **Targets**. It is required whether Agentic Runtime Authority is on or off.
+* **Allowed Hosts** - Shown only for an SSH Certificate Issuer or an LDAP secret. Add at least one host in **Host(s)**, or select linked **Targets**. It is required whether Agentic Runtime Authority is on or off. For more information, see [Restrict Hosts For Remote Commands](https://docs.akeyless.io/docs/ara-access-and-rules#restrict-hosts-for-remote-commands).
 
 To write rules, see [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules).
 
