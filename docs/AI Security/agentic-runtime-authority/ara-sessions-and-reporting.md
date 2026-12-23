@@ -18,7 +18,6 @@ Each runtime session is traceable for monitoring and audit workflows:
 
 * **Session recording**: Each runtime request is recorded as an ARA session with execution metadata (for example secret path, target type, agent or Model Context Protocol (MCP) identifiers, status, and payload).
 * **Access scope**: Runtime behavior is scoped by role rules and secret permissions.
-* **Monitoring and audit**: Use the `ara-reports-access` administrative rule to grant access to Agentic Runtime Authority reporting data for compliance and investigation workflows.
 
 ## Monitoring Access
 
