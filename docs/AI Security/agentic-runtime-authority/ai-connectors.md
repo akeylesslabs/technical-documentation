@@ -150,6 +150,81 @@ Follow-up MCP tool call (after consent redirect):
 }
 ```
 
+<br />
+
+## Act On Behalf Of A User
+
+An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on the remote MCP server with a user's sign-in. The user signs in to the provider once and approves the access that the AI Connector requests. The Gateway exchanges that approval for tokens, keeps them, and renews them automatically. The agent never sees the user's password or tokens.
+
+### Create The AI Connector
+
+1. In the Console, go to **Agentic Runtime Authority** > **AI Connectors** and create a new AI Connector. The **Create AI Connector** wizard opens.
+
+2. In **Select Type**, choose **Custom AI Connector**.
+
+3. In **Basic Configuration**, enter a name, select the authentication type **OAuth 2.1 - Authorization Code**, and fill in the fields:
+
+   | Field             | Required | What to enter                                                                            |
+   | ----------------- | -------- | ---------------------------------------------------------------------------------------- |
+   | **URL**           | Yes      | The URL of the remote MCP server.                                                        |
+   | **Client ID**     | Yes      | The Client ID of the provider's OAuth app.                                               |
+   | **Client Secret** | No       | The Client Secret of the provider's OAuth app, if it has one.                            |
+   | **Token URL**     | No       | The provider's token endpoint. When empty, the Gateway discovers it from the MCP server. |
+   | **Scopes**        | No       | The access the AI Connector requests, separated by spaces, for example `read write`.     |
+   | **Redirect URI**  | Yes      | `https://<your-gateway-address>/config/ara_oauth_callback`                               |
+   | **Refresh Token** | No       | Leave empty. The Gateway fills it in after the first sign-in.                            |
+
+   Register the same **Redirect URI** in the provider's OAuth app. The two values must match exactly.
+
+   > **Note:** The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](link-to-manual-code-flow) for the value to enter and how to complete the sign-in.
+
+4. In **Tools**, select a Gateway to scan the tools of the MCP server. When the Console asks you to sign in to the MCP server, open the sign-in link, approve the access, and select **Retry**. Then set the permission for each tool.
+
+5. In **Agentic Runtime Authority**, turn on **Enable Agentic Runtime Authority**, add input and output rules as needed, and finish the wizard.
+
+To create the same AI Connector from the CLI:
+
+```shell
+akeyless create-mcp-secret oauth-authorization-code \
+  --name /demo/services/github/oauth-app \
+  --url <mcp-server-url> \
+  --oauth-client-id <client-id> \
+  --oauth-client-secret <client-secret> \
+  --oauth-scopes <scopes> \
+  --oauth-redirect-uri https://<your-gateway-address>/config/ara_oauth_callback
+
+akeyless ai-connector add \
+  --name /demo/services/github/oauth-app \
+  --enable-agentic-runtime-authority true
+```
+
+### Sign In
+
+The first request through the AI Connector starts the sign-in:
+
+1. The agent sends an action through the AI Connector. The Gateway has no sign-in for the provider yet, so it does not run the action. It returns a sign-in link instead, and the agent shows the link to the user.
+2. The user opens the link within 10 minutes, signs in to the provider, and approves the requested access. The browser shows **Authorization complete**.
+3. The agent sends the same action again. The Gateway now holds the sign-in, so it runs the action on the remote MCP server and returns the result.
+
+Later actions run without another sign-in.
+
+If the browser shows **Authorization failed**, the link expired, was already used, or the user cancelled. The agent sends the action again to get a new link.
+
+### Example
+
+The first call and the call after the sign-in are identical:
+
+```json
+{
+  "tool": "service-execute",
+  "arguments": {
+    "secret-name": "/demo/services/github/oauth-app",
+    "payload": "{\"action\":\"list-repositories\"}",
+    "agent-id": "ai-assistant-01"
+  }
+}
+```
+
 ## Related AI Guides
 
 * [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority)
