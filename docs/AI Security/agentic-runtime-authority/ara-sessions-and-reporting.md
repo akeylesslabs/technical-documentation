@@ -1,14 +1,13 @@
 ---
 title: Sessions and Reporting
-excerpt: >-
-  Monitor and audit AI agent activity with Agentic Runtime Authority sessions.
+excerpt: Monitor and audit AI agent activity with Agentic Runtime Authority sessions.
 deprecated: false
 hidden: false
 metadata:
   title: Agentic Runtime Authority Sessions and Reporting
   description: >-
-    Review Agentic Runtime Authority sessions in the Akeyless Console, understand
-    session statuses, and grant access to reporting data.
+    Review Agentic Runtime Authority sessions in the Akeyless Console,
+    understand session statuses, and grant access to reporting data.
   robots: index
 ---
 Each session and resource query is logged by the runtime services of [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) (ARA). Use sessions to monitor agent activity and to support audit workflows.
@@ -33,48 +32,27 @@ Use the `ara-reports-access` administrative rule to grant access to Agentic Runt
 
 When [AI Quorum](https://docs.akeyless.io/docs/ara-access-and-rules#ai-quorum) evaluates a request, the session details also show the vote of each model.
 
+## Forensic Traceability
+
+Forensic Traceability shows what happened in a session, request by request. To open it, select **Forensic Traceability** in the **Actions** menu of a session.
+
+Each request appears on a timeline as two entries:
+
+* **The request** - The AI Connector, the payload the agent sent, the user's original prompt when the agent passed one, and the time.
+* **The outcome** - The status of the request. An approved request shows the action that ran. Any other status shows the reason the request did not run.
+
+For a request that AI Quorum evaluated, the outcome also lists each model with its vote and its reason.
+
 ## Session Statuses
 
 Each request in a session has one of these statuses:
 
-| Status | Meaning |
-| --- | --- |
-| Approved | The request passed the checks, and the Gateway ran it. |
-| Blocked | The request did not run. An input rule denied it, the role has no **Allow Access** capability on the secret, or the secret is not an AI Connector. |
-| Overruled | The request did not run. AI Quorum evaluated it, and the models disagreed. |
-| Failed | The request did not complete because of an error, for example an unreachable target. |
-
-## Example: Security Analyst
-
-Use this example to run an auditable read-only query through Gateway runtime authority.
-
-1. Run a read-only query against an ARA-enabled secret.
-2. Confirm the request succeeds and returns expected rows.
-3. Verify the session in ARA reporting.
-
-To run the query, use the following command:
-
-```shell
-akeyless runtime-authority \
-  --name /demo/apps/analytics/postgres-ro \
-  --payload 'SELECT count(*) FROM customers;' \
-  --agent-id ai-assistant-01 \
-  -u https://<gateway-url>:8000 \
-  --profile <profile-name>
-```
-
-Expected output (example; response fields vary by target type and query):
-
-```json
-{
-  "target_type": "postgres",
-  "results": [
-    {
-      "count": 42
-    }
-  ]
-}
-```
+| Status    | Meaning                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Approved  | The request passed the checks, and the Gateway ran it.                                                                                                                                |
+| Blocked   | The request did not run. An input rule denied it, a tool permission blocks the tool, the role has no **Allow Access** capability on the secret, or the secret is not an AI Connector. |
+| Overruled | The request did not run. AI Quorum evaluated it, and at least one model allowed it while at least one model denied it.                                                                |
+| Failed    | The request did not complete because of an error, for example an unreachable target.                                                                                                  |
 
 ### What's Next
 
