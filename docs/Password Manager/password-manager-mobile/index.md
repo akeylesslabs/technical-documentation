@@ -48,6 +48,11 @@ hover buttons, and bottom sheets instead of menus.
 
 - [AutoFill on iPhone and Android](https://docs.akeyless.io/docs/pwm-mobile-autofill)
 
+## On your Apple Watch
+
+- [Apple Watch](https://docs.akeyless.io/docs/pwm-mobile-apple-watch): keep chosen Personal
+  passwords and their 2FA codes on your watch (iPhone only)
+
 ## Settings and help
 
 - [Security and Privacy](https://docs.akeyless.io/docs/pwm-mobile-security)
