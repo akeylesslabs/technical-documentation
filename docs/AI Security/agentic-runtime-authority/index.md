@@ -38,11 +38,12 @@ Akeyless secures agent access in two layers. **Secretless AI** removes the crede
 
 Agentic Runtime Authority extends Akeyless AI security beyond secretless credential retrieval by adding runtime controls and reporting for agent access. Every request is recorded as a session in both layers.
 
-Three controls decide what an agent can do. Configure them in this order:
+Four controls decide what an agent can do. Configure them in this order:
 
 | Control | Decides | Configured In |
 | --- | --- | --- |
 | Secret | Which resource the agent reaches, and with which privileges | [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules) |
+| Tool permissions | Which tools of the AI Connector the agent can call | [AI Connectors](https://docs.akeyless.io/docs/ai-connectors#step-3-tools) |
 | Rules | Which actions are allowed, and what data is returned | [Access and Rules](https://docs.akeyless.io/docs/ara-access-and-rules) |
 | Role-based access control (RBAC) | Which identities can use an AI Connector and view sessions | [RBAC](https://docs.akeyless.io/docs/ara-rbac) |
 
@@ -137,7 +138,8 @@ sequenceDiagram
 
 * **Database targets**: MySQL, PostgreSQL, MSSQL, Oracle, Snowflake, HanaDB, Redshift, MongoDB, Redis, and Cassandra.
 * **Service targets**: AWS, GCP, Azure, Kubernetes (native K8s, EKS, and GKE), and GitHub.
-* **Remote command targets**: SSH, Windows, LDAP (Active Directory).
+* **Remote command targets**: SSH, Windows, RDP, and LDAP (Active Directory).
+* **Remote MCP servers**: Any remote MCP server, added as a **Custom AI Connector**.
 
 The runtime authority execution path supports these secret types:
 
