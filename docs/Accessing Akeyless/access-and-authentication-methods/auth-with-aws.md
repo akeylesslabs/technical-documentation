@@ -98,6 +98,25 @@ akeyless auth \
   AWS IAM authentication does not require privileged AWS permissions. Attach a minimally privileged IAM role to the resource that authenticates to Akeyless (for example, an EC2 instance, ECS task, or EKS pod).
 </Callout>
 
+## Offline Authentication
+
+If your Akeyless Gateway cannot reach the Akeyless SaaS, workloads can still log in through the Gateway with AWS IAM. The token stops working when the connection returns or when it expires (60 minutes by default), and the workload needs to log in again.
+
+Requirements:
+
+* [Cluster Cache](https://docs.akeyless.io/docs/cluster-cache-ha) is enabled on the Gateway.
+* The Gateway's own Authentication Method has `list` permission on the AWS IAM Authentication Method.
+* The Gateway can reach AWS STS.
+* The Authentication Method was used to log in through the Gateway at least once while the SaaS was reachable.
+
+To read secrets during this time, [Proactive Caching](https://docs.akeyless.io/docs/proactive-caching) must be enabled, including `NEW_PROACTIVE_CACHE_ENABLE=true`. The secrets cached by runtime caching alone are not enough for a new offline login.
+
+Limitations:
+
+* Allowed client IP ranges (CIDR) are not checked.
+* Later changes to the Authentication Method, such as new bound ARNs, may not apply to offline logins.
+* Access granted through Akeyless groups does not work.
+
 ## Associate with Access Roles
 
 After creating the authentication method, associate it with one or more Access Roles so authenticated identities can perform actions in Akeyless.
