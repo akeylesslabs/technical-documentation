@@ -150,6 +150,115 @@ Follow-up MCP tool call (after consent redirect):
 }
 ```
 
+## Act On Behalf Of A User
+
+An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on the remote MCP server with a user's sign-in. The user signs in to the provider once and approves the access that the AI Connector requests. The Gateway exchanges that approval for tokens, keeps them, and renews them automatically. The agent never sees the user's password or tokens.
+
+There are two ways to complete the sign-in. The **Redirect URI** you set on the AI Connector decides which one applies.
+
+### Choose A Sign-In Flow
+
+|                              | Gateway Callback Flow                                                     | Manual Code Flow                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Use when**                 | The Gateway is version 5.8.0 or later and the user's browser can reach it | The Gateway is older than 5.8.0, the user's browser cannot reach the Gateway, or the provider's Redirect URI cannot point to the Gateway |
+| **Redirect URI**             | `https://<your-gateway-address>/config/ara_oauth_callback`                | Any URI registered in the provider's OAuth app                                                                                           |
+| **What the user does**       | Opens the link and approves                                               | Opens the link, approves, and copies the `code` and `state` values from the browser address bar                                          |
+| **What the agent does next** | Sends the same action again                                               | Sends the same action again with `auth-code` and `state`                                                                                 |
+
+Use the Gateway Callback Flow whenever you can. It needs no copying, and the authorization code never passes through the agent.
+
+### Gateway Callback Flow
+
+The provider sends the user's browser back to the Gateway, and the Gateway completes the sign-in by itself.
+
+**Prerequisites**
+
+* A self-hosted Gateway, version 5.8.0 or later.
+* The user's browser can reach the Gateway address.
+* The Redirect URI `https://<your-gateway-address>/config/ara_oauth_callback` is registered in the provider's OAuth app and set on the AI Connector. The two values must match exactly.
+* For a Gateway that runs more than one pod, the cluster cache is enabled.
+
+**Steps**
+
+1. The agent sends an action through the AI Connector. The Gateway has no sign-in for the provider yet, so it does not run the action. It returns a sign-in link instead, and the agent shows the link to the user.
+2. The user opens the link within 10 minutes, signs in to the provider, and approves the requested access. The browser shows **Authorization complete**.
+3. The agent sends the same action again. The Gateway now holds the sign-in, so it runs the action on the remote MCP server and returns the result.
+
+If the browser shows **Authorization failed**, the link expired, was already used, or the user cancelled. The agent sends the action again to get a new link.
+
+**Example**
+
+First call and the call after the sign-in are identical:
+
+```json
+{
+  "tool": "service-execute",
+  "arguments": {
+    "secret-name": "/demo/services/github/oauth-app",
+    "payload": "{\"action\":\"list-repositories\"}",
+    "agent-id": "ai-assistant-01"
+  }
+}
+```
+
+### Manual Code Flow
+
+The provider sends the user's browser to a Redirect URI that is not the Gateway. The user copies the authorization code from the browser, and the agent passes it to the Gateway.
+
+**Prerequisites**
+
+* The Redirect URI on the AI Connector is registered in the provider's OAuth app. The two values must match exactly.
+* The page behind the Redirect URI does not need to load. The Gateway never receives this redirect, and the user only needs the address that the browser lands on.
+* Set the Redirect URI explicitly. When it is empty, the Gateway uses `http://localhost:0/oauth/callback`, which works only if the provider accepts that value.
+
+**Steps**
+
+1. The agent sends an action through the AI Connector. The Gateway returns a sign-in link and a `state` value, and the agent shows the link to the user.
+
+2. The user opens the link within 10 minutes, signs in to the provider, and approves the requested access. The provider sends the browser to the Redirect URI, with the values in the address bar:
+
+   ```text
+   https://example.com/callback?code=<oauth-authorization-code>&state=<oauth-state>
+   ```
+
+3. The user copies the `code` and `state` values, or the full address, and gives them to the agent.
+
+4. The agent sends the same action again with `auth-code` and `state`. The Gateway exchanges the code for tokens, runs the action on the remote MCP server, and returns the result.
+
+Later actions need no `auth-code` or `state`. The Gateway keeps the sign-in and renews it automatically.
+
+The code works once, and the `state` value must be passed exactly as returned. The code alone cannot be exchanged for tokens, because the Gateway holds the PKCE verifier for the sign-in.
+
+**Example**
+
+Initial call:
+
+```json
+{
+  "tool": "service-execute",
+  "arguments": {
+    "secret-name": "/demo/services/github/oauth-app",
+    "payload": "{\"action\":\"list-repositories\"}",
+    "agent-id": "ai-assistant-01"
+  }
+}
+```
+
+Follow-up call, after the user approves:
+
+```json
+{
+  "tool": "service-execute",
+  "arguments": {
+    "secret-name": "/demo/services/github/oauth-app",
+    "payload": "{\"action\":\"list-repositories\"}",
+    "agent-id": "ai-assistant-01",
+    "auth-code": "<oauth-authorization-code>",
+    "state": "<oauth-state-from-initial-response>"
+  }
+}
+```
+
 ## Related AI Guides
 
 * [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority)
