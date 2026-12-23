@@ -27,51 +27,65 @@ The certificates are treated as their own type of item inside the Akeyless Platf
 To create a new certificate, use the following command:
 
 ```shell create certificate
-akeyless create-certificate \
+akeyless clm import certificate \
 --name <certificate-name> \
---certificate <path-to-certificate>
+--cert-file-path <path-to-certificate>
 ```
 
 The main parameters for the command are as follows:
 
 * `name`: A unique name for the Certificate. The name can include the path to the virtual folder in which you want to create it, using slash `/` separators. If the folder does not exist, it will be created together with the Certificate.
 
-* `certificate`: Path to a file that contains the certificate in one of the following formats: `pem,cer,crt,pfx,p12`.
+* `cert-file-path`: Path to a file that contains the certificate in one of the following formats: `pem,cer,crt,pfx,p12`.
 
-* `certificate-data`: The content of the certificate in Base64 format. When this parameter is provided, the `certificate` path parameter is not required.
+* `cert-data-base64`: The content of the certificate in Base64 format. When this parameter is provided, the `cert-file-path` parameter is not required.
 
-* `private-key`: Optional, path to the file with the certificate's private key.
+* `key-file-path`: Optional, path to the file with the certificate's private key.
 
-* `key-data`: The content of the certificate’s private key in Base64 format. When this parameter is provided, the `private-key` path parameter is not required.
+* `key-data-base64`: The content of the certificate’s private key in Base64 format. When this parameter is provided, the `key-file-path` parameter is not required.
 
 * `expiration-event-in`: How many days before the expiration of the certificate would you like to be notified, this parameter can be added multiple times for multiple notifications.
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#create-certificate) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-import-certificate) section.
+
+> ℹ️ **Note:**
+>
+> A certificate with an ML-DSA key, a post-quantum cryptography (PQC) algorithm, can be stored the same way in PEM format, together with its ML-DSA private key. The PFX and JKS formats are not available for a certificate with an ML-DSA private key. For more information, see [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography).
 
 ### Getting a Certificate
 
 To view a certificate's value, use the following command:
 
 ```shell get certificates
-akeyless get-certificate-value \
+akeyless clm get certificate \
 --name <certificate-name>
 ```
 
 This command will return the certificates with the chain if it exists, as well as the private key if it exists.
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#get-certificate-value) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-get-certificate) section.
 
 ### Updating a Certificate
 
-This command is similar to the creation command and uses the same parameters, but instead of creating a new item it will update the data in the existing item and overwrite the expiration notifications. The command is as follows:
+This command is similar to the creation command, but instead of creating a new item it will update the data in the existing item and overwrite the expiration notifications. The command is as follows:
 
 ```shell update-certificate
-akeyless update-certificate-value \
+akeyless clm update certificate \
 --name <certificate-name> \
 --certificate <path-to-certificate>
 ```
 
-All of the parameters from the creation command will also apply here.
+The parameters work the same way as in the creation command, but some of them have different names:
+
+* `certificate`: Path to a file that contains the certificate (`cert-file-path` in the creation command).
+
+* `value`: The content of the certificate in Base64 format (`cert-data-base64` in the creation command).
+
+* `private-key`: Optional, path to the file with the certificate's private key (`key-file-path` in the creation command).
+
+* `key-data`: The content of the certificate's private key in Base64 format (`key-data-base64` in the creation command).
+
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-update-certificate) section.
 
 ## Managing a Certificate in the Console
 
@@ -114,7 +128,7 @@ You can download a stored certificate in the format required by your target envi
 ### Supported Formats
 
 | Format        | Extension | Common Use                                |
-| ------------- | --------- | ----------------------------------------- |
+| --- | --- | --- |
 | PEM (default) | `.pem`    | Linux, NGINX, Apache, most cloud services |
 | PFX (PKCS#12) | `.pfx`    | Windows, IIS, Azure                       |
 | JKS           | `.jks`    | Java applications, Tomcat, Kafka          |
@@ -125,28 +139,28 @@ By default, the full certificate chain is downloaded. For certificates issued wi
 
 ### Download a Certificate with the CLI
 
-Use the `get-certificate-value` command with the `--format` flag:
+Use the `clm get certificate` command with the `--output-format` flag:
 
 ```shell PEM
-akeyless get-certificate-value \
+akeyless clm get certificate \
 --name <certificate-name> \
 --certificate-file-output cert.pem \
 --private-key-file-output key.pem
 ```
 
 ```shell PFX
-akeyless get-certificate-value \
+akeyless clm get certificate \
 --name <certificate-name> \
---format pfx \
+--output-format pfx \
 --password <file-password> \
 --include-private-key \
 --certificate-file-output cert.pfx
 ```
 
 ```shell JKS
-akeyless get-certificate-value \
+akeyless clm get certificate \
 --name <certificate-name> \
---format jks \
+--output-format jks \
 --password <file-password> \
 --include-private-key \
 --certificate-file-output cert.jks
@@ -156,11 +170,11 @@ Where:
 
 * `name`: The certificate name.
 
-* `format`: The download format: `pem` (default), `pfx`, or `jks`.
+* `output-format`: The download format: `pem` (default), `pfx`, or `jks`.
 
-* `password`: Password to protect the PFX or JKS file. Required when `format` is `pfx` or `jks`.
+* `password`: Password to protect the PFX or JKS file. Required when `output-format` is `pfx` or `jks`.
 
-* `include-private-key`: Includes the private key in the PFX or JKS file. Relevant only when `format` is `pfx` or `jks`.
+* `include-private-key`: Includes the private key in the PFX or JKS file. Relevant only when `output-format` is `pfx` or `jks`.
 
 * `leaf-only`: Downloads only the leaf certificate instead of the full chain. Available only for certificates issued with split certificate chain enabled.
 
@@ -168,7 +182,7 @@ Where:
 
 * `private-key-file-output`: File to write the private key to (PEM format).
 
-You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#get-certificate-value) section.
+You can find the complete list of parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-get-certificate) section.
 
 ### Download a Certificate in the Console
 

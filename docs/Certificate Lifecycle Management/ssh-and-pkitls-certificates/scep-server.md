@@ -27,14 +27,18 @@ Before proceeding, ensure you have permission to manage certificate issuers on y
 
 ## Enable SCEP Server
 
-The SCEP Server signs certificates using a **Signer Key** on the PKI Cert Issuer. If you do not already have one, follow [PKI Certificate Issuer](https://docs.akeyless.io/docs/ssh-and-pkitls-certificates) to upload an existing CA key or generate a new RSA key with a self-signed certificate.
+The SCEP Server signs certificates using a **Signer Key** on the PKI Cert Issuer. The Signer Key must be a DFC RSA 2048 or RSA 4096 key that holds an intermediate CA certificate and its parent chain. The certificate must have a path length of `0` and the Digital Signature, Key Encipherment, Certificate Sign, and CRL Sign key usages. A self-signed root certificate is not accepted. If you do not already have such a key, run [clm create intermediate-ca-issuer](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-intermediate-ca-issuer) with `--parent-ca-issuer` and the SCEP flags shown below instead of `--signer-key-name`. That command generates the Signer Key under an existing parent CA issuer and creates the PKI Cert Issuer in one step.
+
+> ℹ️ **Note:**
+>
+> The SCEP Server works with RSA keys only. The Signer Key, the registration authority (RA) key of a dynamic challenge issuer, and the keys in the enrollment requests must be RSA 2048 or RSA 4096. ML-DSA is not available for SCEP. For post-quantum certificates, see [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography).
 
 ### Create a PKI Cert Issuer with a Static Challenge
 
 Run the following command to create a **PKI Cert Issuer** with a **SCEP Server** using a static challenge password:
 
 ```shell
-akeyless create-pki-cert-issuer \
+akeyless clm create root-ca-issuer \
 --name /SCEP/Server/SCEPIssuer \
 --signer-key-name /SCEP/Server/SignerKey \
 --gw-cluster-url 'https://<Your-Akeyless-GW-URL>:8000' \
@@ -75,7 +79,7 @@ To validate challenges, the Gateway calls the Microsoft Graph API on behalf of a
 Run the following command to create a **PKI Cert Issuer** with a **SCEP Server** using a dynamic challenge:
 
 ```shell
-akeyless create-pki-cert-issuer \
+akeyless clm create root-ca-issuer \
 --name /SCEP/Server/SCEPIssuer \
 --signer-key-name /SCEP/Server/SignerKey \
 --gw-cluster-url 'https://<Your-Akeyless-GW-URL>:8000' \
@@ -102,7 +106,7 @@ Upon successful creation, the generated **SCEP Server** URL will use the followi
 To extract the `issuer-display-id` with the CLI, run the following command:
 
 ```shell
-akeyless describe-item \
+akeyless clm get issuer \
 --name /SCEP/Server/SCEPIssuer | jq -r '.display_id'
 ```
 

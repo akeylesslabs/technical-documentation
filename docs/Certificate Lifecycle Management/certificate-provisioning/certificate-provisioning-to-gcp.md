@@ -13,14 +13,14 @@ Every certificate provisioned by Akeyless is labeled `provisioned-by: akeyless` 
 
 ## Prerequisites
 
-- An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
-- A certificate item stored in Akeyless that includes its private key. For more information, see [Certificate Storage](https://docs.akeyless.io/docs/certificate-storage).
-- A GCP Target whose service account has the **Certificate Manager Editor** (`roles/certificatemanager.editor`) role on the project, or at least the `certificatemanager.certs.create`, `certificatemanager.certs.get`, and `certificatemanager.certs.update` permissions.
+* An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
+* A certificate item stored in Akeyless that includes its private key. For more information, see [Certificate Storage](https://docs.akeyless.io/docs/certificate-storage).
+* A GCP Target whose service account has the **Certificate Manager Editor** (`roles/certificatemanager.editor`) role on the project, or at least the `certificatemanager.certs.create`, `certificatemanager.certs.get`, and `certificatemanager.certs.update` permissions.
 
 ## Provider-Specific Fields
 
 | Field                | Description                                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Certificate Name** | The certificate name in GCP Certificate Manager.                                                                            |
 | **Location Scope**   | Mandatory. Whether the certificate is deployed to the `global` namespace or to a specific region, for example `us-central1`. |
 
@@ -35,23 +35,23 @@ Every certificate provisioned by Akeyless is labeled `provisioned-by: akeyless` 
 Run the following CLI command to provision a certificate to GCP Certificate Manager:
 
 ```shell
-akeyless assoc-target-item \
+akeyless clm provision target \
 --name <Certificate name> \
 --target-name <GCP Target name> \
 --gateway-url 'https://<Your-Akeyless-GW-URL>:8000' \
---certificate-name <Certificate name in GCP> \
+--cloud-certificate-name <Certificate name in GCP> \
 --location-scope <global|region>
 ```
 
 Where:
 
-- `name`: The Certificate item name.
-- `target-name`: The GCP Target item name to provision the certificate with.
-- `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
-- `certificate-name`: The name of the certificate in GCP Certificate Manager.
-- `location-scope`: `global`, or a specific region such as `us-central1`.
+* `name`: The Certificate item name.
+* `target-name`: The GCP Target item name to provision the certificate with.
+* `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
+* `cloud-certificate-name`: The name of the certificate in GCP Certificate Manager. In this command, `certificate-name` is the Akeyless Certificate item (the same as `name`), so the name in the cloud provider is set with `cloud-certificate-name`.
+* `location-scope`: `global`, or a specific region such as `us-central1`.
 
-You can find the complete list of additional parameters for this command in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference) section.
+You can find the complete list of additional parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-provision-target) section.
 
 ## Provisioning a Certificate Using the Akeyless Console
 
@@ -59,8 +59,8 @@ You can find the complete list of additional parameters for this command in the 
 2. Click on the Certificate item, click on the **Provisioning** tab, and then **Attach**.
 3. Select a GCP **Target**.
 4. Enter the fields:
-   - **Certificate Name:** The certificate name in GCP.
-   - **Location Scope:** `global`, or a specific region (for example, `us-central1`).
+   * **Certificate Name:** The certificate name in GCP.
+   * **Location Scope:** `global`, or a specific region (for example, `us-central1`).
 5. Select the **Gateway** through which the certificate will be provisioned. Choose a Gateway that has network access to the GCP Certificate Manager API, so provisioning goes through the right Gateway.
 6. Click **Save**.
 

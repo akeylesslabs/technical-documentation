@@ -1,2 +1,4 @@
-- ca-chain-of-trust-manually
-- build-your-chain-of-trust
+- public-ca
+- public-ca-compatibility-matrix
+- acme-server
+- scep-server

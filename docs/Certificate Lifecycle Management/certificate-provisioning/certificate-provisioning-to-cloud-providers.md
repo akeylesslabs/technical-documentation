@@ -20,9 +20,9 @@ Every certificate provisioned by Akeyless is tagged with `provisioned-by: akeyle
 
 ## Prerequisites
 
-- An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
-- A certificate item stored in Akeyless that includes its private key. For more information, see [Certificate Storage](https://docs.akeyless.io/docs/certificate-storage).
-- An AWS Target whose identity has the following permissions in the destination account:
+* An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview).
+* A certificate item stored in Akeyless that includes its private key. For more information, see [Certificate Storage](https://docs.akeyless.io/docs/certificate-storage).
+* An AWS Target whose identity has the following permissions in the destination account:
 
 ```json
 {
@@ -45,7 +45,7 @@ Every certificate provisioned by Akeyless is tagged with `provisioned-by: akeyle
 ## Provider-Specific Fields
 
 | Field                | Description                                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | --- |
 | **Certificate Name** | The certificate name in ACM.                                                                                                            |
 | **Certificate ARN**  | Optional. Relevant only when renewing or overwriting an existing certificate. If left blank, ACM provisions a new certificate resource. |
 
@@ -66,23 +66,23 @@ Every certificate provisioned by Akeyless is tagged with `provisioned-by: akeyle
 Run the following CLI command to provision a certificate to AWS Certificate Manager:
 
 ```shell
-akeyless assoc-target-item \
+akeyless clm provision target \
 --name <Certificate name> \
 --target-name <AWS Target name> \
 --gateway-url 'https://<Your-Akeyless-GW-URL>:8000' \
---certificate-name <Certificate name in ACM> \
+--cloud-certificate-name <Certificate name in ACM> \
 --certificate-arn <Existing certificate ARN>
 ```
 
 Where:
 
-- `name`: The Certificate item name.
-- `target-name`: The AWS Target item name to provision the certificate with.
-- `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
-- `certificate-name`: The name of the certificate in ACM.
-- `certificate-arn`: Optional, the ARN of an existing ACM certificate to overwrite. If left empty, a new certificate resource is created.
+* `name`: The Certificate item name.
+* `target-name`: The AWS Target item name to provision the certificate with.
+* `gateway-url`: Akeyless Gateway Configuration Manager URL (port `8000`).
+* `cloud-certificate-name`: The name of the certificate in ACM. In this command, `certificate-name` is the Akeyless Certificate item (the same as `name`), so the name in the cloud provider is set with `cloud-certificate-name`.
+* `certificate-arn`: Optional, the ARN of an existing ACM certificate to overwrite. If left empty, a new certificate resource is created.
 
-You can find the complete list of additional parameters for this command in the [CLI Reference](https://docs.akeyless.io/docs/cli-reference) section.
+You can find the complete list of additional parameters for this command in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-provision-target) section.
 
 ## Provisioning a Certificate Using the Akeyless Console
 
@@ -90,8 +90,8 @@ You can find the complete list of additional parameters for this command in the 
 2. Click on the Certificate item, click on the **Provisioning** tab, and then **Attach**.
 3. Select an AWS **Target**.
 4. Enter the fields:
-   - **Certificate Name:** The certificate name in ACM.
-   - **Certificate ARN:** Optional. Relevant only when renewing or overwriting an existing certificate. If left blank, ACM provisions a new certificate resource.
+   * **Certificate Name:** The certificate name in ACM.
+   * **Certificate ARN:** Optional. Relevant only when renewing or overwriting an existing certificate. If left blank, ACM provisions a new certificate resource.
 5. Select the **Gateway** through which the certificate will be provisioned. Choose a Gateway that has network access to the AWS Certificate Manager API, so provisioning goes through the right Gateway.
 6. Click **Save**.
 

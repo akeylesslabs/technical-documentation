@@ -50,10 +50,10 @@ Where:
 Run the following command to create the **Signer Key**:
 
 ```shell
-akeyless create-dfc-key \
+akeyless clm create signer-key \
 --name /ACME/Server/SignerKey \
 --alg RSA2048 \
---generate-self-signed-certificate true \
+--self-signed true \
 --certificate-ttl 365 \
 --certificate-format pem \
 --conf-file-path csr.conf
@@ -65,9 +65,9 @@ Where:
 
 * `alg`: DFC Key type, options: [`AES128GCM`, `AES256GCM`, `AES128SIV`, `AES256SIV`, `AES128CBC`, `AES256CBC`, `RSA1024`, `RSA2048`, `RSA3072`, `RSA4096`].
 
-* `generate-self-signed-certificate`: Whether to generate a self signed certificate with the key. If set, `--certificate-ttl` must be provided.
+* `self-signed`: Whether to generate a self signed certificate with the key. If set, `--certificate-ttl` must be provided.
 
-* `certificate-ttl`: TTL in days for the generated certificate. Required only for generate-self-signed-certificate.
+* `certificate-ttl`: TTL in days for the generated certificate. Required only for `--self-signed`.
 
 * `certificate-format`: The format of the returned certificate can be `pem` or `der`.
 
@@ -75,12 +75,16 @@ Where:
 
 Upon successful creation, we will have a Private Key with a Self-Signed Certificate valid for a year, that we will use as a **Signer Key** for our [PKI Cert Issuer](https://docs.akeyless.io/docs/ssh-and-pkitls-certificates).
 
+> ℹ️ **Note:**
+>
+> The issuer behind the **ACME Server** can also use a post-quantum cryptography (PQC) Signer Key. To sign the issued certificates with ML-DSA, create the Signer Key as a Classic Key: add `--key-type classic-key`, set `--alg MLDSA65`, and add `--gateway-url 'https://<Your-Akeyless-GW-URL>:8000'`. An ML-DSA Signer Key needs Gateway version `5.9.0` or later. ACME account keys stay RSA or ECDSA. See [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography).
+
 ### Create a PKI Cert Issuer
 
 Run the following command to create a **PKI Cert Issuer** with **ACME Server**:
 
 ```shell
-akeyless create-pki-cert-issuer \
+akeyless clm create root-ca-issuer \
 --name /ACME/Server/ACMEIssuer \
 --signer-key-name /ACME/Server/SignerKey \
 --gw-cluster-url 'https://<Your-Akeyless-GW-URL>:8000' \
@@ -113,9 +117,11 @@ Upon successful creation, the generated **ACME Server** URL will use the followi
 To extract the `issuer-display-id` with the CLI, run the following command:
 
 ```shell
-akeyless describe-item \
+akeyless clm get issuer \
 --name /ACME/Server/ACMEIssuer | jq -r '.display_id'
 ```
+
+To print the full **ACME Server** URL instead, run `akeyless clm get issuer` with the `--show-endpoints` flag.
 
 Alternatively, you can extract the full **ACME Server** URL from the console.
 
@@ -126,8 +132,8 @@ Alternatively, you can extract the full **ACME Server** URL from the console.
 Run the following command to generate an external account binding token which will be restricted for one-time use and valid only for **1 Hour** for the registration of a new client:
 
 ```shell
-akeyless generate-acme-eab \
---cert-issuer-name /ACME/Server/ACMEIssuer
+akeyless clm acme eab generate \
+--issuer-name /ACME/Server/ACMEIssuer
 ```
 
 Upon successful generation of an external account binding token, the following will be presented:
@@ -182,8 +188,8 @@ The following endpoints show how to list and deactivate external accounts when n
 To list the external accounts, both in the status of `valid` or `deactivated` run the following command:
 
 ```shell
-akeyless list-acme-accounts \
---cert-issuer-name /ACME/Server/ACMEIssuer
+akeyless clm acme account list \
+--issuer-name /ACME/Server/ACMEIssuer
 ```
 
 The output of this command:
@@ -205,18 +211,17 @@ The output of this command:
 To deactivate an external Account, run the following command:
 
 ```shell
-akeyless deactivate-acme-account \
---cert-issuer-name /ACME/Server/ACMEIssuer \
---acme-account-id <account-id> \
---delete-account true / false
+akeyless clm acme account deactivate \
+--issuer-name /ACME/Server/ACMEIssuer \
+--account-id <account-id>
 ```
 
 Where:
 
-* `cert-issuer-name`: The full path of the **PKI Cert Issuer** of the **ACME Server**.
+* `issuer-name`: The full path of the **PKI Cert Issuer** of the **ACME Server**.
 
-* `acme-account-id`: The **Account ID** of the external account.
+* `account-id`: The **Account ID** of the external account.
 
-* `delete-account`: Set to `true` to delete the account.
+* `delete`: Optional. Add the `--delete` flag to delete the account instead of deactivating it.
 
-You can find the complete list of parameters for these commands in the [CLI Reference - ACME](https://docs.akeyless.io/docs/cli-reference-certificates#acme) section.
+You can find the complete list of parameters for these commands under [clm acme eab generate](https://docs.akeyless.io/docs/cli-reference-certificates#clm-acme-eab-generate), [clm acme account list](https://docs.akeyless.io/docs/cli-reference-certificates#clm-acme-account-list), and [clm acme account deactivate](https://docs.akeyless.io/docs/cli-reference-certificates#clm-acme-account-deactivate) on the CLI Reference - Certificates page.

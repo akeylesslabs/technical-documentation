@@ -10,6 +10,10 @@ Akeyless provides a centralized, secure platform for code signing across various
 
 The following sections summarize the integration methods for Java, Container Images, and Windows executables.
 
+> ℹ️ **Note:**
+>
+> The container image signing and Windows code signing guides use RSA or EC keys. For the post-quantum cryptography (PQC) options in Akeyless Certificate Lifecycle Management (CLM), see [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography).
+
 ## Java & Android Signing (JAR/APK)
 
 Integration Method: PKCS#11 Interface Tools Used: `jarsigner`, `apksigner`, `libakeyless.so`

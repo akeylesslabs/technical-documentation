@@ -1,8 +1,11 @@
 ---
 title: Public CA Compatibility Matrix
+excerpt: ''
 deprecated: false
 hidden: true
 metadata:
+  title: ''
+  description: ''
   robots: index
 ---
 This page lists the public Certificate Authorities (CAs) that work with an Akeyless [PKI Issuer](https://docs.akeyless.io/docs/ssh-and-pkitls-certificates), how each one connects, and how domain ownership is validated.

@@ -14,19 +14,19 @@ All commands assume you have the Akeyless CLI installed and authenticated. Repla
 ### Create Root Key for PKI Issuer
 
 ```shell
-akeyless create-dfc-key \
+akeyless clm create signer-key \
   --profile default \
   --name /YourCompany/code-signing/root-key \
   --alg RSA2048 \
   --split-level 2 \
   --certificate-ttl 30 \
-  --generate-self-signed-certificate true
+  --self-signed true
 ```
 
 ### Create 4096-bit Key and Generate CSR
 
 ```shell
-akeyless generate-csr \
+akeyless clm create csr \
   --profile default \
   --split-level 2 \
   --name /YourCompany/code-signing/signing-key \
@@ -39,7 +39,7 @@ akeyless generate-csr \
 ### Create PKI Certificate Issuer
 
 ```shell
-akeyless create-pki-cert-issuer \
+akeyless clm create root-ca-issuer \
   --profile default \
   --name /YourCompany/code-signing/pki-issuer \
   --allowed-domains code.sign.example.com \
@@ -52,9 +52,9 @@ akeyless create-pki-cert-issuer \
 ### Issue the 4096-bit Certificate
 
 ```shell
-akeyless get-pki-certificate \
+akeyless clm create certificate \
   --profile default \
-  --cert-issuer-name /YourCompany/code-signing/pki-issuer \
+  --issuer-name /YourCompany/code-signing/pki-issuer \
   --csr-file-path signing.csr \
   > signing.pem
 ```
@@ -85,7 +85,7 @@ access_key = "*****************************"
 > * Fill in your actual `access_id` and `access_key`.
 > * The certificate is automatically stored in Akeyless at the path specified in `signing_cert_item`.
 
-## Part 2: Akeyless KSP – Full Uninstall and Install
+## Part 2: Akeyless KSP - Full Uninstall and Install
 
 This procedure ensures a clean removal and reinstallation of the Akeyless KSP. It clears registry entries, files, and cached provider information.
 
@@ -136,7 +136,7 @@ Reboot the machine now. Do not skip this step.
 
 #### Verify Uninstall (after reboot)
 
-Run these checks – all should show the provider is gone:
+Run these checks - all should show the provider is gone:
 
 ```shell
 certutil -csplist | findstr /i "Akeyless"   # No output
