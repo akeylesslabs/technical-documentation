@@ -107,9 +107,13 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
    | **Redirect URI**  | Yes      | `https://<your-gateway-address>/config/ara_oauth_callback`                               |
    | **Refresh Token** | No       | Leave empty. The Gateway fills it in after the first sign-in.                            |
 
-   Register the same **Redirect URI** in the provider's OAuth app. The two values must match exactly.
+   Register the same **Redirect URI** in the provider's OAuth app. The two values must match exactly.<br />
 
-   > **Note:** The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](https://docs.akeyless.io/docs/act-on-behalf-of-a-user) for the value to enter and how to complete the sign-in.
+   <Callout icon="ℹ️" theme="info">
+     ### Note
+
+     The Gateway callback address is available from Gateway version 5.8.0. For Gateway versions below 5.8.0, see [Manual Code Flow](https://docs.akeyless.io/docs/act-on-behalf-of-a-user) for the value to enter and how to complete the sign-in.
+   </Callout>
 
 4. In **Tools**, select a Gateway to scan the tools of the MCP server. When the Console asks you to sign in to the MCP server, open the sign-in link, approve the access, and select **Retry**. Then set the permission for each tool.
 
