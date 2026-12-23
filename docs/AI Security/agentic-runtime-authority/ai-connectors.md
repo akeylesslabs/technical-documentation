@@ -225,17 +225,13 @@ An AI Connector of type **OAuth 2.1 - Authorization Code** lets the agent act on
 To create the same AI Connector from the CLI:
 
 ```shell
-akeyless create-mcp-secret oauth-authorization-code \
+akeyless ai-connector add custom oauth-authorization-code \
   --name /demo/services/github/oauth-app \
   --url <mcp-server-url> \
   --oauth-client-id <client-id> \
   --oauth-client-secret <client-secret> \
   --oauth-scopes <scopes> \
   --oauth-redirect-uri https://<your-gateway-address>/config/ara_oauth_callback
-
-akeyless ai-connector add \
-  --name /demo/services/github/oauth-app \
-  --enable-agentic-runtime-authority true
 ```
 
 ### Sign In
