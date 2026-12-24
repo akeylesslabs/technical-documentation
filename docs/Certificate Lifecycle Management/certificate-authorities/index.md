@@ -52,8 +52,8 @@ See [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-qu
 | --- | --- | --- | --- |
 | A post-quantum root CA and a first certificate | [CLM Quick Start](https://docs.akeyless.io/docs/clm-quick-start) | `clm create signer-key`, `clm create root-ca-issuer` | ML-DSA |
 | A post-quantum root and intermediate CA, step by step | [Build Your Chain of Trust - Manual Guide](https://docs.akeyless.io/docs/ca-chain-of-trust-manually) | `clm create signer-key`, `clm create root-ca-issuer`, `clm create csr`, `clm create certificate`, `clm update certificate`, `clm link issuer` | ML-DSA, RSA, EC |
-| A root and intermediate CA in one command | [Build Your Chain of Trust](https://docs.akeyless.io/docs/build-your-chain-of-trust) | `clm create chain-of-trust` | RSA, EC |
-| A root CA or an intermediate CA in one command each | [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-root-ca-issuer) | `clm create root-ca-issuer`, `clm create intermediate-ca-issuer` | RSA, EC for a root CA. RSA for an intermediate CA. |
+| A root and intermediate CA in one command | [Build Your Chain of Trust](https://docs.akeyless.io/docs/build-your-chain-of-trust) | `clm create chain-of-trust` | ML-DSA, RSA, EC |
+| A root CA or an intermediate CA in one command each | [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-root-ca-issuer) | `clm create root-ca-issuer`, `clm create intermediate-ca-issuer` | ML-DSA, RSA, EC for a root CA. RSA for an intermediate CA. |
 | An issuer that uses a public CA | [Public CA](https://docs.akeyless.io/docs/public-ca) | `clm create external-ca-issuer` | RSA, EC |
 
 ## Design Guidelines

@@ -33,7 +33,7 @@ The certificate chain includes the following components:
 >
 > This guide uses the environment variable `MY_GW` to store the Gateway address (`https://<Your-Akeyless-GW-URL>:8000`). The Gateway address can also be used directly.
 
-To build the same chain with RSA keys, replace `MLDSA65` with `RSA4096` in every command. For an RSA chain in one command, see [Build Your Chain of Trust](https://docs.akeyless.io/docs/build-your-chain-of-trust).
+To build the same chain with RSA keys, replace `MLDSA65` with `RSA4096` in every command. To create a root and one intermediate CA in one command, see [Build Your Chain of Trust](https://docs.akeyless.io/docs/build-your-chain-of-trust).
 
 ## Creating a Root CA
 
@@ -134,7 +134,7 @@ Certificates from this issuer are CA certificates (`CA:true`) with a path length
 
 > ℹ️ **Note:**
 >
-> With `--signer-key-name`, the `--basic-constraints` flag sets the Basic Constraints of the certificates that the issuer signs. Without `--signer-key-name`, the command generates the key itself, and the flag describes the root CA certificate. The generated key is RSA or EC, so an ML-DSA root uses a key that is created first, as in this guide.
+> With `--signer-key-name`, the `--basic-constraints` flag sets the Basic Constraints of the certificates that the issuer signs. Without `--signer-key-name`, the command generates the key itself, and the flag describes the root CA certificate. The command can also generate an ML-DSA key, with `--key-type classic-key` and `--alg MLDSA65`. This guide creates the key first, so that the key and its self-signed certificate are set up on their own.
 
 The complete list of parameters for this command is in the [CLI Reference - Certificates](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-root-ca-issuer) section.
 
@@ -146,7 +146,7 @@ Intermediate certificates sit between the root certificate and the leaf certific
 
 ### If You Started with `clm create chain-of-trust`
 
-`clm create chain-of-trust` creates a single Root → Intermediate chain in one step, with RSA or EC keys, and it does not expose all PKI issuer options. Continue with this manual flow to add more intermediate layers to such a chain.
+`clm create chain-of-trust` creates a single Root → Intermediate chain in one step, with ML-DSA, RSA, or EC keys, and it does not expose all PKI issuer options. Continue with this manual flow to add more intermediate layers to such a chain.
 
 For full details, see [Build Your Chain of Trust](https://docs.akeyless.io/docs/build-your-chain-of-trust#multi-intermediate-pki-chains).
 
