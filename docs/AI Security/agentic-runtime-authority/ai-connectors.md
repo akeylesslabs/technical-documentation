@@ -77,6 +77,8 @@ Some tools take a list of names instead of fixed sub-commands. The `run` tool of
 
 A sub-command that can run other statements, such as `EXECUTE` on a database, runs only when every sub-command of its tool is allowed.
 
+For a database, `query-db` lists one sub-command per SQL statement class: `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `DDL`, `DCL`, and `EXECUTE`. A tool without sub-commands, such as `call_aws` on an AWS AI Connector, appears as a single entry.
+
 **Defaults**
 
 * On the first scan, every tool is allowed.
@@ -90,6 +92,10 @@ A sub-command that can run other statements, such as `EXECUTE` on a database, ru
 
   Tool permissions are enforced from Gateway version 5.10.0. On an older Gateway every tool can run.
 </Callout>
+
+**Enforcement**
+
+The Gateway rejects a call to a denied tool or sub-command whatever form the agent sends it in: structured arguments, CLI-style text, natural language, or, for a database, the SQL statement itself. `list-sub-tools`, the MCP tool an agent calls to discover a tool's sub-commands, still returns denied tools and sub-commands, marked `denied`. A denied call is recorded the same way as a call to an item the agent has no RBAC permission for. See [Session Statuses](https://docs.akeyless.io/docs/ara-sessions-and-reporting#session-statuses).
 
 ### Step 4: Agentic Runtime Authority
 
@@ -156,6 +162,8 @@ akeyless ai-connector get-tools \
   --name /demo/services/github/oauth-app \
   --gateway-url https://<your-gateway-address>:8000
 ```
+
+`akeyless describe-item` and `akeyless list-items` include `tools_allowed` and `tools_total`, the number of allowed top-level tools and the total number of top-level tools, for an AI Connector that has tool permissions.
 
 To set tool permissions, use `ai-connector update-tools`. The Gateway scans the AI Connector first, and the names you pass are checked against the scan.
 
