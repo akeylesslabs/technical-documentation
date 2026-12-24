@@ -2,7 +2,7 @@
 title: Docker Hub Rotated Secret
 excerpt: ''
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   title: ''
   description: ''
@@ -10,6 +10,26 @@ metadata:
 next:
   description: ''
 ---
+# Docker Hub Rotated Secret
+
+<Callout icon="⚠️" theme="warn">
+  ### **Warning: No longer supported**
+
+  Docker Hub Rotated Secrets are no longer supported. Docker Hub removed the option to change a user password through its API, so Akeyless can no longer rotate Docker Hub credentials. Use a [Docker Hub Dynamic Secret](https://docs.akeyless.io/docs/docker-hub-dynamic-secrets) instead.
+</Callout>
+
+## What This Means for Existing Rotated Secrets
+
+* You cannot create new Docker Hub Rotated Secrets.
+
+* Automatic and manual rotation of existing Docker Hub Rotated Secrets fail with an error. The password in Docker Hub does not change.
+
+* You cannot edit existing Docker Hub Rotated Secrets. You can only turn off **Delete Protection** and delete them.
+
+* [Docker Hub Targets](https://docs.akeyless.io/docs/docker-hub-target) and [Docker Hub Dynamic Secrets](https://docs.akeyless.io/docs/docker-hub-dynamic-secrets) are still supported.
+
+##
+
 You can create a Rotated Secret for Docker Hub that will rotate privileged user credentials. Before you get started, make sure you have created a [Docker Hub Target](https://docs.akeyless.io/docs/docker-hub-target).
 
 ## Create a Rotated Docker Hub Secret with the CLI
