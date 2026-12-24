@@ -49,3 +49,4 @@ Each finding includes remediation steps for the key's provider, and an Akeyless 
 - [Secret Policies](https://docs.akeyless.io/docs/secret-policies)
 - [Identity Policies](https://docs.akeyless.io/docs/identity-policies)
 - [Certificate Policies](https://docs.akeyless.io/docs/certificate-policies)
+- [Post-Quantum Readiness Policies](https://docs.akeyless.io/docs/post-quantum-readiness-policies)
