@@ -34,6 +34,7 @@ Distributed Fragments Cryptography (DFC) signing keys are RSA keys. A DFC key ca
 
 ## Requirements
 
+* Akeyless CLI version 1.159.0 or later, for the `akeyless clm` commands.
 * An [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-overview). ML-DSA keys are Classic Keys, and Classic Keys are created and used through a Gateway.
 * Gateway version 5.9.0 or later on every Gateway that is connected to the account, to use an ML-DSA key as the signer key of a PKI issuer. Post-Quantum Classic Keys in general need version 5.8.0 or later.
 * **Classic** must be enabled as an allowed **Protection Key Type** in the account, under **Account Settings** > **Key Management** > **Protection Key type**. This is needed to use any Classic Key as the signer key of an issuer.
@@ -47,7 +48,9 @@ Distributed Fragments Cryptography (DFC) signing keys are RSA keys. A DFC key ca
 | Self-signed root CA certificate | Created together with the key, with `clm create signer-key --self-signed true`. |
 | Intermediate CA | The root issuer signs the certificate of an ML-DSA intermediate key. See [Build Your Chain of Trust - Manual Guide](https://docs.akeyless.io/docs/ca-chain-of-trust-manually). |
 | Leaf certificates | A certificate can be issued for an ML-DSA public key, an ML-DSA private key in PKCS#8 format, or a certificate signing request (CSR) that is signed with ML-DSA. |
-| CSR from a key in Akeyless | `clm create csr` creates a CSR from an existing ML-DSA Classic Key. |
+| One-command chain of trust | `clm create chain-of-trust` with `--key-type classic-key` and `--alg MLDSA65`. See [Build Your Chain of Trust](https://docs.akeyless.io/docs/build-your-chain-of-trust). |
+| Key generation inside a command | `clm create root-ca-issuer` (with `--key-type classic-key` and `--alg MLDSA65`) and `clm create csr` (with `--alg MLDSA65`) can generate the ML-DSA key. |
+| CSR from a key in Akeyless | `clm create csr` creates a CSR from an existing ML-DSA Classic Key, or from a new key that it generates. |
 | Renewal | `clm renew certificate` and automatic renewal work for ML-DSA certificates. |
 | Revocation | Revoked certificates are added to a CRL that is signed with ML-DSA. |
 | [ACME Server](https://docs.akeyless.io/docs/acme-server) | An issuer with an ML-DSA signer key can be used as an ACME server. The account key of the ACME client stays RSA or ECDSA. |
@@ -62,11 +65,8 @@ Some features are not available with ML-DSA today. Use RSA or EC keys for them.
 | Online Certificate Status Protocol (OCSP) | Not available on an issuer with an ML-DSA signer key | A CRL (`--create-public-crl` or `--create-private-crl`) |
 | [Public CA](https://docs.akeyless.io/docs/public-ca) issuance | Not available | An RSA or EC key for public certificates |
 | PFX and JKS formats | Not available for a certificate with an ML-DSA key | PEM format |
-| `clm create chain-of-trust` | Creates RSA or EC keys only | The [manual guide](https://docs.akeyless.io/docs/ca-chain-of-trust-manually) |
-| Key generation inside `clm create root-ca-issuer` | Creates RSA or EC keys only | Create the key first with `clm create signer-key`, then pass `--signer-key-name` |
 | `clm create intermediate-ca-issuer` | Needs a DFC RSA key | The [manual guide](https://docs.akeyless.io/docs/ca-chain-of-trust-manually) |
 | `clm link issuer --re-sign true` | Needs a DFC RSA key | `clm link issuer --re-sign false`, after the parent signed the child's certificate |
-| Key generation inside `clm create csr` | `--alg` accepts RSA and EC only | Create the ML-DSA key first, then pass its name without `--alg` |
 | Private key export with `clm create csr --export-private-key` | Not available | Keep the key in Akeyless |
 | [SCEP Server](https://docs.akeyless.io/docs/scep-server) | Needs DFC RSA keys | An RSA issuer for SCEP devices |
 | [ACME](https://docs.akeyless.io/docs/acme-server) account keys | The account key of an ACME client is RSA or ECDSA | An RSA or EC account key in the ACME client |

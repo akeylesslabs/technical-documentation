@@ -12,13 +12,13 @@ next:
 ---
 Akeyless offers the creation of a private certificate authority (CA), in which a root CA signs intermediate certificates, and the intermediate CA signs server and client certificates. This hierarchy is called a **Chain of Trust**.
 
-> ℹ️ **Post-quantum chains:**
+> ℹ️ **Post-quantum by default:**
 >
-> The one-command flow on this page creates RSA or elliptic-curve (EC) keys. To build a post-quantum chain with ML-DSA keys, follow [Build Your Chain of Trust - Manual Guide](https://docs.akeyless.io/docs/ca-chain-of-trust-manually). See [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography) for what is supported.
+> The examples on this page create the chain with `MLDSA65` keys. ML-DSA needs Akeyless CLI version 1.159.0 or later, and Gateway version 5.9.0 or later on every Gateway that is connected to the account. See [Post-Quantum Cryptography in CLM](https://docs.akeyless.io/docs/clm-post-quantum-cryptography) for what is supported.
 
 The certificate chain includes the following components:
 
-* **Root CA**: The Root CA is an authority responsible for signing Intermediate certificates. By default, its key is a [DFC Key](https://docs.akeyless.io/docs/encryption-keys), so the **Private** key never exists as a single piece.
+* **Root CA**: The Root CA is an authority responsible for signing Intermediate certificates. In the examples on this page, its key is an ML-DSA [Classic Key](https://docs.akeyless.io/docs/classic-keys). Without `--key-type` and `--alg`, the command creates RSA [DFC Keys](https://docs.akeyless.io/docs/encryption-keys), whose private key never exists as a single piece.
 
 * **Intermediate CA**: Signed by the **Root CA**, the Intermediate CA is tasked with signing Client certificates. These certificates are trusted by the Root CA, as it has authorized the Intermediate CA.
 
@@ -49,6 +49,8 @@ Example for generating a **Chain of Trust** where the `common-name` for the **Ro
 ```shell
 akeyless clm create chain-of-trust \
 --pki-chain-name My-First-Chain \
+--key-type classic-key \
+--alg MLDSA65 \
 --allowed-domains example.com \
 --extended-key-usage client-auth \
 --ttl-intermediate 10d \
@@ -58,6 +60,8 @@ akeyless clm create chain-of-trust \
 Where:
 
 * `pki-chain-name`: The name of the **Root** and **Intermediate** issuers and the main folder contain all of the related objects.
+
+* `key-type` and `alg`: The type and the algorithm of the signer keys. ML-DSA (`MLDSA44`, `MLDSA65`, `MLDSA87`) needs `classic-key`.
 
 * `allowed-domains`: Domains that will be allowed by the issuer.
 
@@ -71,7 +75,7 @@ Running the command above will create a **Certificate Chain** under **/My-First-
 
 > ✅ **Tip:**
 >
-> You can change the `pathlen` value by using the `--max-path-len` flag, and the common names by using the `--common-name-root` and `--common-name-intermediate` flags. The keys are DFC `RSA4096` keys by default. Use `--key-type` and `--alg` to change that.
+> You can change the `pathlen` value by using the `--max-path-len` flag, and the common names by using the `--common-name-root` and `--common-name-intermediate` flags. Without `--key-type` and `--alg`, the keys are DFC `RSA4096` keys. OCSP is not available with ML-DSA keys, so use a certificate revocation list (`--create-public-crl`) to publish revocation data.
 
 You can find the complete list of parameters for this command in the [CLI Reference - Certificates section.](https://docs.akeyless.io/docs/cli-reference-certificates#clm-create-chain-of-trust)
 
@@ -94,13 +98,15 @@ First, Create a [Certificate Signing Request](https://docs.akeyless.io/docs/cli-
 
 ```shell
 akeyless clm create csr \
---name <key name> \
---common-name example.com > example.csr
+--name /My-First-Chain/keys/example-com \
+--alg MLDSA65 \
+--common-name example.com \
+--gateway-url 'https://<Your-Akeyless-GW-URL>:8000' > example.csr
 ```
 
 Where:
 
-* `name`: **Required**, Full path to the key to sign the CSR.
+* `name`: **Required**, Full path to the key that signs the CSR. With `--alg`, the command creates the key. To use an existing key, leave out `--alg`.
 
 * `common-name`: **Required**, `common-name` to be included in the CSR certificate. In this case, we use `example.com` as this is the `common-name` that we set in the allowed domains of the issuer.
 
@@ -128,9 +134,11 @@ In some compliance environments you may need a deeper PKI hierarchy, for example
 Root CA → Intermediate CA 1 → Intermediate CA 2 → Leaf Certificate
 ```
 
-`clm create chain-of-trust` creates a single Root → Intermediate chain in one step. To build a deeper chain:
+`clm create chain-of-trust` creates a single Root → Intermediate chain in one step. The steps below use DFC RSA keys, because `clm create intermediate-ca-issuer` needs them. For a deeper chain with ML-DSA keys, follow the [manual guide](https://docs.akeyless.io/docs/ca-chain-of-trust-manually#creating-intermediate-ca).
 
-1. Run `clm create chain-of-trust` with `--max-path-len 2` to create the Root CA and the first Intermediate CA (Intermediate 1). A path length of `2` allows one more CA level below Intermediate 1.
+To build a deeper chain with RSA keys:
+
+1. Run `clm create chain-of-trust` with `--max-path-len 2`, and without `--key-type` and `--alg`, to create the Root CA and the first Intermediate CA (Intermediate 1). A path length of `2` allows one more CA level below Intermediate 1.
 2. Run `clm create intermediate-ca-issuer` with `--parent-ca-issuer` set to the Intermediate 1 issuer. The command creates the Intermediate 2 signer key, has Intermediate 1 sign its certificate, and creates the Intermediate 2 issuer.
 3. Issue leaf certificates from Intermediate 2.
 

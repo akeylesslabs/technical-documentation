@@ -21,3 +21,4 @@ blockquotes
 tolerations
 SCEP
 pathlen
+MLDSA
