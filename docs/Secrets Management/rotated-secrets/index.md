@@ -1,6 +1,5 @@
 ---
 title: Rotated Secrets
-slug: rotated-secrets
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +9,7 @@ metadata:
   robots: index
 next:
   description: ''
+slug: rotated-secrets
 ---
 Rotated Secrets enable you to protect the credentials for privileged-user accounts such as an _Administrator_ account on a Windows Server, a **root** account on a Linux server, or an **Admin** account on a network device, by resetting its password.
 
@@ -26,7 +26,6 @@ You can configure:
 * [AWS Rotated Secret](https://docs.akeyless.io/docs/create-an-aws-rotated-secret)
 * [Azure Rotated Secret](https://docs.akeyless.io/docs/create-an-azure-rotated-secret)
 * [Database Rotated Secret](https://docs.akeyless.io/docs/create-a-database-rotated-secret)
-* [Docker Hub Rotated Secret](https://docs.akeyless.io/docs/create-a-docker-hub-rotated-secret)
 * [GCP Rotated Secret](https://docs.akeyless.io/docs/gcp-rotated-secret)
 * [HashiCorp Vault Rotated Secret](https://docs.akeyless.io/docs/create-a-hashicorp-vault-rotated-secret)
 * [LDAP Rotated Secret](https://docs.akeyless.io/docs/create-an-ldap-rotated-secret)
