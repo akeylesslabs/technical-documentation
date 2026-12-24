@@ -10,7 +10,7 @@ metadata:
 next:
   description: ''
 ---
-You can define a Docker Hub target to be used with [Docker Hub Dynamic Secrets](https://docs.akeyless.io/docs/docker-hub-dynamic-secrets) or [Docker Hub Rotated Secrets](https://docs.akeyless.io/docs/create-a-docker-hub-rotated-secret).
+You can define a Docker Hub target to be used with [Docker Hub Dynamic Secrets.](https://docs.akeyless.io/docs/docker-hub-dynamic-secrets)
 
 ## Create a Docker Hub Target with the CLI
 
