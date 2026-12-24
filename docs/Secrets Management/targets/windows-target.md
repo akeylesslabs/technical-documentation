@@ -34,9 +34,18 @@ Where:
 
 * `password`: The password of the Windows user.
 
-> ℹ️ **WinRM TLS:**
->
-> By default, Windows targets are working with TLS. When using a self-signed certificate, you can either load the certificate to your Target, or mount the relevant certificate into your Gateway filesystem under `etc/ssl/certs`
+<Callout icon="ℹ️" theme="info">
+  ### **WinRM TLS:**
+
+  Windows targets use TLS by default. To have the Gateway verify the server certificate, for example a self-signed one, add the certificate or its CA certificate in one of these places:
+
+  * **The target:** use the TLS option in the Console, or `--certificate` (Base64) in the CLI.
+  * **The [Gateway Certificate Store](https://docs.akeyless.io/docs/gateway-certificate-store):** requires Gateway 4.48.0 or later.
+
+  A certificate on the target is used first. Once the Certificate Store has any certificate, all Windows targets without their own certificate are verified against it.
+
+  If no certificate is set in either place, the connection is encrypted but the server certificate is not verified. Certificates mounted under `/etc/ssl/certs` are not used for WinRM.
+</Callout>
 
 You can find the complete list of parameters for this command at the [CLI Reference - Akeyless Targets](https://docs.akeyless.io/docs/cli-ref-targets#create) page.
 
