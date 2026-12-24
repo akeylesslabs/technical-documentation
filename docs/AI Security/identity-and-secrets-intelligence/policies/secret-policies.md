@@ -30,8 +30,6 @@ Identity & Secrets Intelligence currently ships the following built-in Secret Po
 | **Unvalidated Secret Pattern in Code**       | Low      | A secret-like pattern found in code that hasn't been validated as a real credential     | GitHub and GitLab code secrets                |
 | **Revoked Secret Found in Git History**      | Info     | A revoked or rotated credential that still exists in git history                        | GitHub and GitLab code secrets                |
 
-**Live Secret Committed to Code** is Critical for a public repository, and High for a private one. Internal GitHub and GitLab repositories count as private. If the scanner can't determine a repository's visibility, the finding stays Critical. When findings are sorted by severity, **Critical Blast-Radius Code Secret** findings are ranked above **Live Secret Committed to Code** findings of the same severity.
-
 **Info** findings are shown on the secret, but don't raise its risk score.
 
 ### What's Next
