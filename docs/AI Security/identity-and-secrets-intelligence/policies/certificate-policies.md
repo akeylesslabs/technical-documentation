@@ -26,3 +26,4 @@ Identity & Secrets Intelligence currently ships the following built-in Certifica
 - [Secret Policies](doc:secret-policies)
 - [Identity Policies](doc:identity-policies)
 - [Key Policies](doc:key-policies)
+- [Post-Quantum Readiness Policies](doc:post-quantum-readiness-policies)
