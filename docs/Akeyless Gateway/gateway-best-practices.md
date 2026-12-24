@@ -50,7 +50,7 @@ Choose one deployment model based on your platform and operating model:
 ### Image and versioning guidance
 
 * If direct pulls from external repositories are restricted, use the Gateway image from Docker Hub: [akeyless/gateway](https://hub.docker.com/r/akeyless/gateway).
-* Use explicit image or package versions that match GA releases published in the [Akeyless changelog](https://changelog.akeyless.io/).
+* Use explicit image or package versions that match GA releases published in the [Akeyless changelog](https://artifacts.akeyless.io/).
 * The Gateway container image is compatible with non-root runtime policies, including OpenShift-style controls.
 * Validate effective runtime user and group settings in your deployment policy. In Kubernetes, explicitly set `runAsNonRoot`, `runAsUser`, `runAsGroup`, and `fsGroup` according to your platform requirements.
 
