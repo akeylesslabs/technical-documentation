@@ -1,6 +1,5 @@
 ---
 title: Password Policy for Dynamic and Rotated Secrets
-slug: secrets-password-policy
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +9,7 @@ metadata:
   robots: index
 next:
   description: ''
+slug: secrets-password-policy
 ---
 This page describes password policy options for supported Dynamic Secrets producers and Rotated Secret types.
 
@@ -96,7 +96,6 @@ For Rotated Secrets, configure password policy options in the create or update c
 The following Rotated Secret docs explicitly include password-length support:
 
 * [Database Rotated Secret](https://docs.akeyless.io/docs/create-a-database-rotated-secret)
-* [Docker Hub Rotated Secret](https://docs.akeyless.io/docs/create-a-docker-hub-rotated-secret)
 * [LDAP Rotated Secret](https://docs.akeyless.io/docs/create-an-ldap-rotated-secret)
 * [SSH Rotated Secret](https://docs.akeyless.io/docs/create-an-ssh-rotated-secret)
 * [Windows Rotated Secret](https://docs.akeyless.io/docs/windows-rotated-secret)
