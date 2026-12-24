@@ -63,6 +63,6 @@ To scan AI agents, also set the `Agentic Runtime Authority` [Administrative Rule
 2. Click the Akeyless scanner&#x20;
 3. Click **start scan&#x20;**
 
-Once the scan completes, results appear in **Inventory** for review.
+Once the scan completes, results appear in **Inventory** for review. Each finding includes a link that opens the discovered object directly in the Akeyless Console.
 
 <br />
