@@ -44,6 +44,8 @@ The Claude Scanner authenticates with the single **API Key** set on the Claude T
 
 An Admin API key, or an `org:admin` OAuth access token, is also accepted on the Target. Either reads every other listing, but not the Managed Agents endpoints.
 
+The Target can also carry an optional **Compliance Key**, next to the API key. A Compliance key is created in claude.ai under **Organization settings > API**, and lets the scanner additionally list the Compliance keys of the Anthropic organizations linked to the target's organization.
+
 <Callout icon="⚠️" theme="warning">
   ### Warning
 

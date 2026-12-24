@@ -14,6 +14,8 @@ A Claude target can authenticate to Anthropic in one of two ways:
 - **API Key** (default): A static Claude API key.
 - **Workload Identity Federation (WIF)**: The Gateway exchanges an OIDC JWT for a short-lived Claude access token bound to a Claude service account, so no static API key is stored, rotated, or at risk of leaking.
 
+Optionally, also set a **Compliance Key** on the target, alongside either authentication method. A Compliance key is created in claude.ai under **Organization settings > API**, and lets the Claude Scanner additionally list the Compliance keys of the Anthropic organizations linked to the target's organization.
+
 ## Create a Claude Target with the CLI
 
 To create a Claude target with an API key, run the following command:
@@ -23,6 +25,7 @@ akeyless target create claude \
   --name <target name> \
   --api-key <Claude API key> \
   --claude-url <Claude API base URL> \
+  --compliance-key <Anthropic Compliance key> \
   --key <protection key>
 ```
 
@@ -31,6 +34,7 @@ Where:
 - `name`: A unique name of the target. The name can include the path to the virtual folder where you want to create the new target, using slash `/` separators. If the folder does not exist, it will be created together with the target.
 - `api-key`: The Claude API key.
 - `claude-url`: The Claude API base URL. Default: `https://api.anthropic.com`
+- `compliance-key`: Optional. An Anthropic Compliance key (`sk-ant-api01-...`), created in claude.ai under **Organization settings > API**. Can be combined with `api-key` or `use-gw-cloud-identity`. Omitting it on a later update removes the Compliance key from the target.
 - `key`: The protection key used to encrypt the target secret value. If not specified, the account default protection key is used.
 
 To create a Claude target with Workload Identity Federation instead, run the following command:
@@ -43,6 +47,7 @@ akeyless target create claude \
   --wif-service-account-id <Claude service account ID (svac_...)> \
   --wif-federation-rule-id <Federation rule ID (fdrl_...)> \
   --wif-workspace-id <Workspace ID (wrkspc_...)> \
+  --compliance-key <Anthropic Compliance key> \
   --key <protection key>
 ```
 
@@ -53,6 +58,7 @@ Where:
 - `wif-service-account-id`: The Claude service account ID (`svac_...`).
 - `wif-federation-rule-id`: The federation rule ID (`fdrl_...`).
 - `wif-workspace-id`: Optional, the workspace ID (`wrkspc_...`), needed only when the federation rule covers more than one workspace.
+- `compliance-key`: Optional. An Anthropic Compliance key (`sk-ant-api01-...`), created in claude.ai under **Organization settings > API**. Can be combined with `use-gw-cloud-identity`. Omitting it on a later update removes the Compliance key from the target.
 
 On save, Akeyless validates the target by exchanging the Gateway's identity token for a Claude access token and calling the Anthropic API with it; the target creation fails with a clear error if validation does not succeed.
 
