@@ -14,9 +14,9 @@ Identity & Secrets Intelligence currently ships the following built-in Secret Po
 | Policy                                       | Severity | What It Flags                                                                           | Applies To                                    |
 | -------------------------------------------- | -------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
 | **Public Access via Resource Policy**        | Critical | A resource policy that allows public access to the secret                               | AWS, Akeyless, GCP                            |
-| **Critical Blast-Radius Code Secret**        | Critical | A live, hardcoded credential in code that reaches a credential store or control plane   | GitHub and GitLab code secrets                |
-| **Live Secret Committed to Code**            | Critical for a public repository, High for a private repository | A working credential found committed to source, in repo history or the current codebase | GitHub and GitLab code secrets                |
-| **Live Secret with Contained Reach**         | High     | A working credential committed to code whose impact analysis found its reach contained  | GitHub and GitLab code secrets                |
+| **Critical Blast-Radius Code Secret**        | Critical | A live, hardcoded credential in code that reaches a credential store or control plane   | GitHub, GitLab, and Atlassian code secrets    |
+| **Live Secret Committed to Code**            | Critical for a public repository, High for a private repository | A working credential found committed to source, in repo history or the current codebase | GitHub, GitLab, and Atlassian code secrets    |
+| **Live Secret with Contained Reach**         | High     | A working credential committed to code whose impact analysis found its reach contained  | GitHub, GitLab, and Atlassian code secrets    |
 | **Least Privilege Access Control**           | High     | A secret that's accessible by an unusually large number of entities (more than 10)      | AWS, Akeyless, GCP, Azure, GitHub             |
 | **Stale Privileged Secret**                  | High     | A high-privilege secret (more than 10 accessors) that hasn't been used in 90+ days      | AWS, Akeyless, GCP, GitHub                    |
 | **Stale Secret**                             | High     | A secret that hasn't been used in the last 90 days                                      | AWS, Akeyless, GCP, GitHub                    |
@@ -27,8 +27,8 @@ Identity & Secrets Intelligence currently ships the following built-in Secret Po
 | **Cross-Account Access via Resource Policy** | Medium   | A resource policy that allows access from an external account                           | AWS, Akeyless, GCP                            |
 | **Missing Metadata**                         | Low      | A secret that lacks tags, labels, or documentation                                      | AWS, Akeyless, GCP, Azure, GitHub, Kubernetes |
 | **Excessive Versions**                       | Low      | A secret with more than 10 retained versions                                            | AWS, Akeyless, GCP                            |
-| **Unvalidated Secret Pattern in Code**       | Low      | A secret-like pattern found in code that hasn't been validated as a real credential     | GitHub and GitLab code secrets                |
-| **Revoked Secret Found in Git History**      | Info     | A revoked or rotated credential that still exists in git history                        | GitHub and GitLab code secrets                |
+| **Unvalidated Secret Pattern in Code**       | Low      | A secret-like pattern found in code that hasn't been validated as a real credential     | GitHub, GitLab, and Atlassian code secrets    |
+| **Revoked Secret Found in Git History**      | Info     | A revoked or rotated credential that still exists in git history                        | GitHub, GitLab, and Atlassian code secrets    |
 
 **Info** findings are shown on the secret, but don't raise its risk score.
 

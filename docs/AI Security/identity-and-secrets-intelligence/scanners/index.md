@@ -21,6 +21,7 @@ From the Akeyless Console, under **Products > Identity & Secrets Intelligence > 
 ## Scanner Types
 
 - [Akeyless Scanner​](doc:akeyless-scanner)
+- [Atlassian Scanner](doc:atlassian-scanner)
 - [AWS Scanner](doc:aws-scanner)
 - [Azure Scanner](doc:azure-scanner)
 - [Claude Scanner](doc:claude-scanner)
