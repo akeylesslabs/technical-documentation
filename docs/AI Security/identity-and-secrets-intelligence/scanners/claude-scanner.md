@@ -24,7 +24,7 @@ The scanner covers the whole Anthropic organization behind the [Claude Target](d
 ## Prerequisites
 
 - An Akeyless account with the Identity & Secrets Intelligence license.
-- A deployed and connected [Akeyless Gateway](doc:gateway-overview). A Compliance Key requires version `5.9.0` and later, and organization posture requires version `5.10.0` and later.
+- A deployed and connected [Akeyless Gateway](doc:gateway-overview).
 - A Gateway with [Akeyless AI Insights](doc:akeyless-ai-insight) configured.
 - A [Claude Target](doc:claude-target) representing the Anthropic organization to scan.
 - The Claude Target configured with the credentials described under [Required Anthropic Credentials](doc:claude-scanner#required-anthropic-credentials) below.
