@@ -21,6 +21,15 @@ Every distinct MCP server URL found across the agents of the organization is als
 
 The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read.
 
+With an optional **Compliance Key** on the Claude Target, the scanner adds the following to the findings:
+
+| Object Type    | Added by a Compliance Key                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identities** | The [organization posture](doc:claude-scanner#organization-posture) of the linked organizations, shown on the members of the scanned Anthropic organization who own them  |
+| **Secrets**    | The Compliance keys of the linked organizations, with their scopes, status, creator, the organizations that list them, and whether they can read or delete user content    |
+
+The linked organizations are the Claude Enterprise organization, its Team organizations, and the scanned Anthropic organization itself, or a single organization when the key was created for that organization only. The members, chats, and plugins of the Enterprise and Team organizations are not added to the findings.
+
 ## Prerequisites
 
 - An Akeyless account with the Identity & Secrets Intelligence license.
@@ -52,9 +61,43 @@ An Admin API key, or an `org:admin` OAuth access token, is also accepted on the 
 
 Credential values are never returned by Anthropic. The scanner only reads credential metadata: its type, the MCP server URL or environment variable name it is bound to, and its allowed hosts.
 
+### Compliance Key
+
+The **Compliance Key** is optional. It is set on the Claude Target in addition to the Target's own authentication, never instead of it. Without it, the scan is unchanged. With it, the scan adds the Compliance keys of the linked organizations to the **Secrets** findings, and the organization posture of the linked organizations to the **Identities** findings, and nothing else.
+
+A Compliance key is created in claude.ai under **Organization settings > API**, by the primary owner to cover all linked organizations, or by an organization owner to cover that organization only.
+
+Grant the key the scopes of the object types selected on the scanner:
+
+| Object Type                      | Scope                       | Used for                                                                                                                                  |
+| -------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Secrets**<br />**Identities**  | `read:compliance_org_data`  | The linked organizations and their settings, which list the Compliance keys, the security posture, and whether an organization has plugins |
+| **Identities**                   | `read:compliance_user_data` | The owners of each linked organization, on whom its posture is shown                                                                       |
+
+The `read:compliance_user_data` scope also allows reading chats, files, and session transcripts. The scanner uses it only to list the users of an organization and their roles.
+
+A read the Compliance key is refused is skipped and reported as a gap in the scan details, once per scan, that names the missing scope or the reason the key was refused: **Anthropic linked organizations**, **Anthropic organization settings**, **Anthropic organization users**, **Anthropic security posture**, or **Anthropic plugins**. Posture that could not be read raises no finding.
+
 ## Per-Workspace Scanning
 
 An organization-scoped API key reads every workspace the organization has, one at a time, using the workspace's ID. A workspace-scoped API key reads only its own workspace. A workspace the key cannot read is reported as a gap in the scan details, and the scan continues with the remaining workspaces. A failed or truncated listing for a workspace skips pruning of its earlier findings, so a temporary access or API error does not remove existing findings from Inventory.
+
+## Organization Posture
+
+Organization posture is what a Compliance Key adds to the **Identities** findings. The scanner reads the settings of every linked organization, and the security posture check Anthropic runs on the Claude Enterprise organization. The posture is not a separate finding. It is shown on the finding of each member who owns the organization and can change its settings: the primary owner and the owners of a claude.ai organization, and the admins of the scanned Anthropic organization.
+
+The finding of an owner lists:
+
+- The organizations the member owns, with the role in each.
+- The security posture controls Anthropic rates as failed or not attested, each with its section, current value, and wanted value.
+- The organizations where one of the settings covered by a [posture policy](doc:claude-scanner#claude-findings-and-policies) is in an unsafe state.
+- The settings whose value differs between the organizations the member owns.
+
+<Callout icon="ℹ️" theme="info">
+  ### **Note:**
+
+  Posture is shown only on owners who are also members of the scanned Anthropic organization. A linked organization none of whose owners is a member of it has no posture findings.
+</Callout>
 
 ## Create a Claude Scanner
 
@@ -84,3 +127,19 @@ Claude findings are evaluated against the following Identity & Secrets Intellige
 For more information, see [AI Agent Policies](doc:ai-agents-policies).
 
 Vault credentials are also evaluated against the regular [Secret Policies](doc:secret-policies), once the scanner knows how a credential is used by an agent.
+
+With a Compliance Key on the Target, findings are also evaluated against the following policies:
+
+| Finding                         | Policy                                              | Severity | What it flags                                                                               |
+| ------------------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| Compliance key                  | **Compliance Key Rotation Overdue**                 | Medium   | An active key created more than 180 days ago. A Compliance key does not expire on its own   |
+| Owner of a linked organization  | **Anthropic Security Posture Control Failed**       | Medium   | Anthropic rates at least one control of an owned Claude Enterprise organization as failed   |
+| Owner of a linked organization  | **Anthropic Security Posture Control Not Attested** | Low      | At least one control of an owned Claude Enterprise organization is waiting for attestation  |
+| Owner of a linked organization  | **Connector Tools Allowed Without Approval**        | Medium   | Connector tools are set to always allow by default                                          |
+| Owner of a linked organization  | **Public Projects Allowed**                         | Medium   | Members can make projects public                                                            |
+| Owner of a linked organization  | **External Chat Sharing Allowed**                   | Medium   | Members can share chats outside the organization                                            |
+| Owner of a linked organization  | **Plugin Scanning Off**                             | Medium   | The organization has plugins, and plugin scanning is off or not available                   |
+| Owner of a linked organization  | **No IP Allowlist**                                 | Low      | The IP allowlist is off                                                                     |
+| Owner of a linked organization  | **No Session Time Limit**                           | Low      | No session duration is set                                                                  |
+
+A posture policy raises one finding per owner, which lists every organization or control it applies to.
