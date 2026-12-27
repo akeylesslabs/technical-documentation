@@ -17,8 +17,6 @@ Each scanner covers one or more object types, selected when the scanner is creat
 | **Identities** | The vault users of Managed Agents, and the [organization posture](doc:claude-scanner#organization-posture) of the linked organizations |
 | **Secrets**    | The vault credentials used by Managed Agents, and the Compliance keys of the linked organizations |
 
-Every distinct MCP server URL found across the agents of the organization is also shown once, with its host, the names agents gave it, and how many agents and credentials connect to it.
-
 The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read. The linked organizations are the Claude Enterprise organization, its Team organizations, and the scanned Anthropic organization itself.
 
 ## Prerequisites
