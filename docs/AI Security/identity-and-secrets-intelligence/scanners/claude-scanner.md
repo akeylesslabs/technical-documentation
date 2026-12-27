@@ -5,23 +5,21 @@ hidden: false
 metadata:
   robots: index
 ---
-The Claude Scanner is a native scanner type that inspects a connected Anthropic organization, discovering its Managed Agents: the agents running in Claude, the MCP servers they connect to, the vault users that own their credentials, and the vault credentials themselves, along with the relationships between them, and, when the Target holds a Compliance Key, the Compliance keys and the organization posture of the Claude organizations linked to it. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
+The Claude Scanner is a native scanner type that inspects a connected Anthropic organization, discovering its Managed Agents: the agents running in Claude, the MCP servers they connect to, the vault users that own their credentials, and the vault credentials themselves, along with the relationships between them, as well as the Compliance keys and the organization posture of the Claude organizations linked to it. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
 
 ## What the Claude Scanner Discovers
 
-Each scanner covers one or more object types, selected when the scanner is created. The last column lists what an optional **Compliance Key** on the Claude Target adds to each object type:
+Each scanner covers one or more object types, selected when the scanner is created:
 
-| Object Type    | What is discovered | Added by a Compliance Key |
-| -------------- | ------------------ | ------------------------- |
-| **AI Agents**  | Managed Agents, one per agent per workspace, with the model, the MCP servers they connect to, their toolsets, skills, sub-agents, session count, last session, the networking mode of the environments their sessions ran in, and whether the agent is archived | Nothing |
-| **Identities** | The vault users that own the credentials Managed Agents use, one per vault external user ID | No new identities. The findings of the organization members who own a linked organization also show its [organization posture](doc:claude-scanner#organization-posture): the organization settings that are in an unsafe state or differ between the organizations they own, and the controls that Anthropic's security posture check rates as failed or not attested |
-| **Secrets**    | The vault credentials used by Managed Agents, with their type, the MCP server URL or environment variable they target, allowed hosts, and expiry | A finding for each Compliance key of the linked organizations, with its scopes, status, creator, the organizations that list it, and whether it can read or delete user content |
+| Object Type    | What is discovered |
+| -------------- | ------------------ |
+| **AI Agents**  | Managed Agents, one per agent per workspace, with the model, the MCP servers they connect to, their toolsets, skills, sub-agents, session count, last session, the networking mode of the environments their sessions ran in, and whether the agent is archived |
+| **Identities** | The vault users that own the credentials Managed Agents use, one per vault external user ID. Also the [organization posture](doc:claude-scanner#organization-posture) of the linked organizations, shown on the organization members who own them: the organization settings that are in an unsafe state or differ between the organizations they own, and the controls that Anthropic's security posture check rates as failed or not attested |
+| **Secrets**    | The vault credentials used by Managed Agents, with their type, the MCP server URL or environment variable they target, allowed hosts, and expiry. Also the Compliance keys of the linked organizations, with their scopes, status, creator, the organizations that list them, and whether they can read or delete user content |
 
 Every distinct MCP server URL found across the agents of the organization is also shown once, with its host, the names agents gave it, and how many agents and credentials connect to it.
 
-The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read.
-
-A Compliance Key extends the scan to the linked organizations: the Claude Enterprise organization, its Team organizations, and the scanned Anthropic organization itself, or a single organization when the key was created for that organization only. For these organizations the scanner adds only what the last column lists. Their users, groups, plugins, chats, and activity are not added to the findings.
+The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read. The linked organizations are the Claude Enterprise organization, its Team organizations, and the scanned Anthropic organization itself.
 
 ## Prerequisites
 
@@ -56,9 +54,14 @@ Credential values are never returned by Anthropic. The scanner only reads creden
 
 ### Compliance Key
 
-The **Compliance Key** is optional. It is set on the Claude Target in addition to the Target's own authentication, never instead of it. Without it, the scan is unchanged. With it, the scan adds the Compliance keys of the linked organizations to the **Secrets** findings, and the organization posture of the linked organizations to the **Identities** findings, and nothing else.
+The **Compliance Key** is optional. It is set on the Claude Target in addition to the Target's own authentication, never instead of it, and adds the following to the scan:
 
-A Compliance key is created in claude.ai under **Organization settings > API**, by the primary owner to cover all linked organizations, or by an organization owner to cover that organization only.
+- **Secrets**: The Compliance keys of the linked organizations.
+- **Identities**: The [organization posture](doc:claude-scanner#organization-posture) of the linked organizations, shown on the organization members who own them.
+
+It adds nothing to **AI Agents**. Without a Compliance Key, neither is discovered, and the rest of the scan is unchanged. The users, groups, plugins, chats, and activity of the linked organizations are not added to the findings.
+
+A Compliance key is created in claude.ai under **Organization settings > API**, by the primary owner to cover all linked organizations, or by an organization owner to cover that organization only. A key created for one organization adds the findings of that organization only.
 
 Grant the key the scopes of the object types selected on the scanner:
 
