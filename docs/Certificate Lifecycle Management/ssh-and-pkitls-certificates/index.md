@@ -83,37 +83,25 @@ You can replace the certificate on an existing signer key, or read it back. To c
 
 The same command attaches a first certificate or replaces the current one.
 
-For a DFC or Classic key:
-
 ```shell
-akeyless update-item \
---name /pki/keys/my-key \
---cert-file-path ./my-cert.crt \
---certificate-format pem
+# DFC or Classic key
+akeyless update-item --name /pki/keys/my-key --cert-file-path ./my-cert.crt
+
+# Classic key, CLM command
+akeyless clm update certificate --signer-key-name /pki/keys/my-key --cert-file-path ./my-cert.crt
 ```
 
-For a Classic key, you can also use the CLM command:
-
-```shell
-akeyless clm update certificate \
---signer-key-name /pki/keys/my-key \
---cert-file-path ./my-cert.crt \
---gateway-url 'https://<Your-Akeyless-GW-URL>:8000'
-```
+<Callout icon="⚠️" theme="warn">
+  If the key holds more than one CA certificate (after a CA rotation), these commands cannot change them. Use `akeyless clm create ca-certificate`.
+</Callout>
 
 #### Get the Certificate
 
-This works for both DFC and Classic keys:
-
 ```shell
-akeyless describe-item --name /pki/keys/my-key | jq -r '.certificates'
+akeyless describe-item --name /pki/keys/my-key
 ```
 
-The output is normally PEM and starts with `-----BEGIN CERTIFICATE-----`. If you get one long base64 string instead, decode it:
-
-```shell
-akeyless describe-item --name /pki/keys/my-key | jq -r '.certificates' | base64 -d > my-cert.crt
-```
+The certificate is in the `certificates` field of the output.
 
 ### Creating a Certificate Issuer
 
