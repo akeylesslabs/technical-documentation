@@ -69,22 +69,13 @@ The `read:compliance_user_data` scope also allows reading chats, files, and sess
 
 ## Organization Posture
 
-Organization posture is what a Compliance Key adds to the **Identities** findings. With the key, the scanner reads the following from the linked organizations:
+With a Compliance Key, the scanner reads the settings of every linked organization, and the security posture check Anthropic runs on the Claude Enterprise organization. The findings show only what needs attention:
 
-| Read with the Compliance Key                                   | From                                | Shown in the findings                                                                                                                                            |
-| -------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The organization settings, as configured by its administrators | Every linked organization           | The settings in an unsafe state, for the six settings covered by a [posture policy](doc:claude-scanner#claude-findings-and-policies), and the settings whose value differs between the organizations a member owns |
-| The security posture check Anthropic runs on the organization  | The Claude Enterprise organization  | The controls rated as failed or not attested, each with its section, current value, and wanted value                                                              |
+- Settings in an unsafe state, for the six settings covered by a [posture policy](doc:claude-scanner#claude-findings-and-policies).
+- Settings whose value differs between the organizations a member owns.
+- Security posture controls rated as failed or not attested, with their current and wanted value.
 
-The full configuration of an organization is not listed in the findings. Settings in a safe state, settings that are the same in every owned organization, and controls that passed are not shown.
-
-The posture is not a separate finding. It is shown on the finding of each member who owns the organization and can change its settings, together with the organizations the member owns and the role in each: the primary owner and the owners of a claude.ai organization, and the admins of the scanned Anthropic organization.
-
-<Callout icon="ℹ️" theme="info">
-  ### **Note:**
-
-  Posture is shown only on owners who are also members of the scanned Anthropic organization. A linked organization none of whose owners is a member of it has no posture findings.
-</Callout>
+The posture is not a separate finding. It is shown on the finding of each owner of the organization who is also a member of the scanned Anthropic organization.
 
 ## Create a Claude Scanner
 
