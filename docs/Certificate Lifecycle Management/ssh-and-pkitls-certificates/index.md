@@ -75,6 +75,46 @@ akeyless clm create signer-key \
 --cert-file-path </path/to/CACert>
 ```
 
+### Managing the Signer Key Certificate
+
+You can replace the certificate on an existing signer key, or read it back. To create a signer key with a certificate, or to import one, see the steps above.
+
+#### Attach or Replace a Certificate
+
+The same command attaches a first certificate or replaces the current one.
+
+For a DFC or Classic key:
+
+```shell
+akeyless update-item \
+--name /pki/keys/my-key \
+--cert-file-path ./my-cert.crt \
+--certificate-format pem
+```
+
+For a Classic key, you can also use the CLM command:
+
+```shell
+akeyless clm update certificate \
+--signer-key-name /pki/keys/my-key \
+--cert-file-path ./my-cert.crt \
+--gateway-url 'https://<Your-Akeyless-GW-URL>:8000'
+```
+
+#### Get the Certificate
+
+This works for both DFC and Classic keys:
+
+```shell
+akeyless describe-item --name /pki/keys/my-key | jq -r '.certificates'
+```
+
+The output is normally PEM and starts with `-----BEGIN CERTIFICATE-----`. If you get one long base64 string instead, decode it:
+
+```shell
+akeyless describe-item --name /pki/keys/my-key | jq -r '.certificates' | base64 -d > my-cert.crt
+```
+
 ### Creating a Certificate Issuer
 
 A PKI Issuer enables you to issue certificates while the certificate templates are well-defined at the issuer level.
