@@ -404,7 +404,8 @@ akeyless target create claude \
 --wif-organization-id <Anthropic organization ID> \
 --wif-service-account-id <Claude service account ID (svac_...)> \
 --wif-federation-rule-id <Federation rule ID (fdrl_...)> \
---wif-workspace-id <Workspace ID (wrkspc_...)>
+--wif-workspace-id <Workspace ID (wrkspc_...)> \
+--compliance-key <Anthropic Compliance key>
 ```
 
 ##### Flags
@@ -428,6 +429,8 @@ akeyless target create claude \
 `--wif-identity-token-source`: Optional, the source from which the Gateway reads its identity token, options:\[file, gcp, aws, azure]. Default: `file`
 
 `--wif-azure-audience`: The identifier URI (`api://<app-id>`) of the Entra app registration used as the Claude API audience. Required when `--wif-identity-token-source` is `azure`
+
+`--compliance-key`: Optional Anthropic Compliance key (`sk-ant-api01-...`), created in claude.ai under Organization settings > API. Lets the ISI scanner also list the Compliance keys of the organizations linked to the target. Does not replace `--api-key` or `--use-gw-cloud-identity`, and can be combined with either
 
 ### `cloudflare`
 
@@ -2148,7 +2151,8 @@ akeyless target update claude \
 --wif-organization-id <Anthropic organization ID> \
 --wif-service-account-id <Claude service account ID (svac_...)> \
 --wif-federation-rule-id <Federation rule ID (fdrl_...)> \
---wif-workspace-id <Workspace ID (wrkspc_...)>
+--wif-workspace-id <Workspace ID (wrkspc_...)> \
+--compliance-key <Anthropic Compliance key>
 ```
 
 ##### Flags
@@ -2174,6 +2178,8 @@ akeyless target update claude \
 `--wif-identity-token-source`: Optional, the source from which the Gateway reads its identity token, options:\[file, gcp, aws, azure]. Default: `file`
 
 `--wif-azure-audience`: The identifier URI (`api://<app-id>`) of the Entra app registration used as the Claude API audience. Required when `wif-identity-token-source` is `azure`
+
+`--compliance-key`: Optional Anthropic Compliance key (`sk-ant-api01-...`), created in claude.ai under Organization settings > API. Does not replace `api-key` or `use-gw-cloud-identity`, and can be combined with either. Omitting it on update removes the Compliance key from the target
 
 #### `cloudflare`
 

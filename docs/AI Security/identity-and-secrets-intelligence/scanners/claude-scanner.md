@@ -5,21 +5,19 @@ hidden: false
 metadata:
   robots: index
 ---
-The Claude Scanner is a native scanner type that inspects a connected Anthropic organization, discovering its Managed Agents: the agents running in Claude, the MCP servers they connect to, the vault users that own their credentials, and the vault credentials themselves, along with the relationships between them. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
+The Claude Scanner is a native scanner type that inspects a connected Anthropic organization, discovering its Managed Agents: the agents running in Claude, the MCP servers they connect to, the vault users that own their credentials, and the vault credentials themselves, along with the relationships between them, as well as the Compliance keys and the organization posture of the Claude organizations linked to it. Each discovered object is evaluated against Identity & Secrets Intelligence security policies, which assess its risk posture and surface the resulting findings for review.
 
 ## What the Claude Scanner Discovers
 
 Each scanner covers one or more object types, selected when the scanner is created:
 
-| Object Type    | What is discovered                                                                                                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Object Type    | What is discovered |
+| -------------- | ------------------ |
 | **AI Agents**  | Managed Agents, one per agent per workspace, with the model, the MCP servers they connect to, their toolsets, skills, sub-agents, session count, last session, the networking mode of the environments their sessions ran in, and whether the agent is archived |
-| **Identities** | The vault users that own the credentials Managed Agents use, one per vault external user ID                                                                                                                             |
-| **Secrets**    | The vault credentials used by Managed Agents, with their type, the MCP server URL or environment variable they target, allowed hosts, and expiry                                                                       |
+| **Identities** | The vault users of Managed Agents, and the [organization posture](doc:claude-scanner#organization-posture) of the linked organizations |
+| **Secrets**    | The vault credentials used by Managed Agents, and the Compliance keys of the linked organizations |
 
-Every distinct MCP server URL found across the agents of the organization is also shown once, with its host, the names agents gave it, and how many agents and credentials connect to it.
-
-The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read.
+The scanner covers the whole Anthropic organization behind the [Claude Target](doc:claude-target), fanning out across every workspace the target's API key can read. The linked organizations are the Claude Enterprise organization, its Team organizations, and the scanned Anthropic organization itself.
 
 ## Prerequisites
 
@@ -27,7 +25,7 @@ The scanner covers the whole Anthropic organization behind the [Claude Target](d
 - A deployed and connected [Akeyless Gateway](doc:gateway-overview).
 - A Gateway with [Akeyless AI Insights](doc:akeyless-ai-insight) configured.
 - A [Claude Target](doc:claude-target) representing the Anthropic organization to scan.
-- The Claude Target configured with the API key described under [Required Anthropic Credentials](doc:claude-scanner#required-anthropic-credentials) below.
+- The Claude Target configured with the API key, and optionally the Compliance Key, described under [Required Anthropic Credentials](doc:claude-scanner#required-anthropic-credentials) below.
 - Access to configure and run the scanner, granted via:
   - `Manage ISI Scanners` or `Admin` [Gateway Permission](doc:gateway-access-permissions-reference).
   - `Identity & Secrets Intelligence` [Administrative Rule](doc:rbac#administrative-rules) set to `Scoped` or `All`.
@@ -35,26 +33,49 @@ The scanner covers the whole Anthropic organization behind the [Claude Target](d
 
 ## Required Anthropic Credentials
 
-The Claude Scanner authenticates with the single **API Key** set on the Claude Target. Use an organization-scoped API key of a service account:
+The Claude Scanner authenticates with the **API Key** set on the Claude Target, and with the optional [Compliance Key](doc:claude-scanner#compliance-key) set next to it.
 
-| Role          | Enables                                                                                                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Admin**     | Full coverage: members, invites, workspaces, API keys, usage, the compliance settings, workspace member roles, and Managed Agents             |
-| **Developer** | The same Managed Agents coverage, with least privilege, but not the compliance settings or the workspace member roles                         |
+### API Key
 
-An Admin API key, or an `org:admin` OAuth access token, is also accepted on the Target. Either reads every other listing, but not the Managed Agents endpoints.
+The Target accepts two different kinds of key: the API key of a service account, which has a role, and an Admin API key, which is a separate key type. For the widest coverage, use an organization-scoped API key of a service account with the **Admin** role:
 
-<Callout icon="⚠️" theme="warning">
-  ### Warning
+| Credential on the Target                                                        | Coverage                                                                                                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **API key of a service account** with the **Admin** role                        | Recommended. Members, invites, workspaces, API keys, usage, the compliance settings, workspace member roles, and Managed Agents                               |
+| **API key of a service account** with the **Developer** role                    | Least privilege. The same as the Admin role, without the compliance settings and the workspace member roles                                                   |
+| **Admin API key** (`sk-ant-admin01-...`), or an `org:admin` OAuth access token  | The same as the Admin role, without Managed Agents: the **AI Agents** object type is not covered, and the scan reports the gap **Anthropic managed agents**   |
 
-  A scan whose Target holds an Admin API key or an `org:admin` token reports the permission gap **Anthropic managed agents**, and the AI Agents object type is not covered. Earlier AI Agents findings from a previous scan with a service-account key are kept, not pruned, while the gap is open.
-</Callout>
+An organization-scoped key reads every workspace of the organization, and a workspace-scoped key reads only its own workspace. A workspace the key cannot read is reported as a gap in the scan details. Earlier findings of a workspace, or of Managed Agents, that can no longer be read are kept, not removed.
 
 Credential values are never returned by Anthropic. The scanner only reads credential metadata: its type, the MCP server URL or environment variable name it is bound to, and its allowed hosts.
 
-## Per-Workspace Scanning
+### Compliance Key
 
-An organization-scoped API key reads every workspace the organization has, one at a time, using the workspace's ID. A workspace-scoped API key reads only its own workspace. A workspace the key cannot read is reported as a gap in the scan details, and the scan continues with the remaining workspaces. A failed or truncated listing for a workspace skips pruning of its earlier findings, so a temporary access or API error does not remove existing findings from Inventory.
+The **Compliance Key** is optional. It is set on the Claude Target in addition to the Target's own authentication, never instead of it, and adds the following to the scan:
+
+- **Secrets**: The Compliance keys of the linked organizations.
+- **Identities**: The [organization posture](doc:claude-scanner#organization-posture) of the linked organizations, shown on the organization members who own them.
+
+A Compliance key is created in claude.ai under **Organization settings > API**, by the primary owner to cover all linked organizations, or by an organization owner to cover that organization only. A key created for one organization adds the findings of that organization only.
+
+Grant the key the scopes of the object types selected on the scanner:
+
+| Object Type                      | Scope                       | Used for                                                                                                                                  |
+| -------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Secrets**<br />**Identities**  | `read:compliance_org_data`  | The linked organizations and their settings, which list the Compliance keys, the security posture, and whether an organization has plugins |
+| **Identities**                   | `read:compliance_user_data` | The owners of each linked organization, on whom its posture is shown                                                                       |
+
+The `read:compliance_user_data` scope also allows reading chats, files, and session transcripts. The scanner uses it only to list the users of an organization and their roles.
+
+## Organization Posture
+
+With a Compliance Key, the scanner reads the settings of every linked organization, and the security posture check Anthropic runs on the Claude Enterprise organization. The findings show only what needs attention:
+
+- Settings in an unsafe state, for the six settings covered by a [posture policy](doc:claude-scanner#claude-findings-and-policies).
+- Settings whose value differs between the organizations a member owns.
+- Security posture controls rated as failed or not attested, with their current and wanted value.
+
+The posture is not a separate finding. It is shown on the finding of each owner of the organization who is also a member of the scanned Anthropic organization.
 
 ## Create a Claude Scanner
 
@@ -70,7 +91,7 @@ An organization-scoped API key reads every workspace the organization has, one a
 2. Click the Claude scanner.
 3. Click **Start Scan**.
 
-Once the scan completes, results appear in **Inventory** for review. The permission gap, and any workspace the Target's key could not read, appear in the scan details.
+Once the scan completes, results appear in **Inventory** for review. Permission gaps, including the ones of a Compliance Key, and any workspace the Target's key could not read, appear in the scan details.
 
 ## Claude Findings and Policies
 
@@ -84,3 +105,19 @@ Claude findings are evaluated against the following Identity & Secrets Intellige
 For more information, see [AI Agent Policies](doc:ai-agents-policies).
 
 Vault credentials are also evaluated against the regular [Secret Policies](doc:secret-policies), once the scanner knows how a credential is used by an agent.
+
+With a Compliance Key on the Target, the Compliance keys and the owners of the linked organizations are also evaluated against the following policies:
+
+| Object Type                     | Policy                                              | Severity | What it flags                                                                               |
+| ------------------------------- | --------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| **Secrets**                     | **Compliance Key Rotation Overdue**                 | Medium   | An active key created more than 180 days ago. A Compliance key does not expire on its own   |
+| **Identities**                  | **Anthropic Security Posture Control Failed**       | Medium   | Anthropic rates at least one control of an owned Claude Enterprise organization as failed   |
+| **Identities**                  | **Anthropic Security Posture Control Not Attested** | Low      | At least one control of an owned Claude Enterprise organization is waiting for attestation  |
+| **Identities**                  | **Connector Tools Allowed Without Approval**        | Medium   | Connector tools are set to always allow by default                                          |
+| **Identities**                  | **Public Projects Allowed**                         | Medium   | Members can make projects public                                                            |
+| **Identities**                  | **External Chat Sharing Allowed**                   | Medium   | Members can share chats outside the organization                                            |
+| **Identities**                  | **Plugin Scanning Off**                             | Medium   | The organization has plugins, and plugin scanning is off or not available                   |
+| **Identities**                  | **No IP Allowlist**                                 | Low      | The IP allowlist is off                                                                     |
+| **Identities**                  | **No Session Time Limit**                           | Low      | No session duration is set                                                                  |
+
+A posture policy raises one finding per owner, which lists every organization or control it applies to.
