@@ -58,8 +58,6 @@ The **Compliance Key** is optional. It is set on the Claude Target in addition t
 - **Secrets**: The Compliance keys of the linked organizations.
 - **Identities**: The [organization posture](doc:claude-scanner#organization-posture) of the linked organizations, shown on the organization members who own them.
 
-It adds nothing to **AI Agents**. Without a Compliance Key, neither is discovered, and the rest of the scan is unchanged. The users, groups, plugins, chats, and activity of the linked organizations are not added to the findings.
-
 A Compliance key is created in claude.ai under **Organization settings > API**, by the primary owner to cover all linked organizations, or by an organization owner to cover that organization only. A key created for one organization adds the findings of that organization only.
 
 Grant the key the scopes of the object types selected on the scanner:
@@ -70,8 +68,6 @@ Grant the key the scopes of the object types selected on the scanner:
 | **Identities**                   | `read:compliance_user_data` | The owners of each linked organization, on whom its posture is shown                                                                       |
 
 The `read:compliance_user_data` scope also allows reading chats, files, and session transcripts. The scanner uses it only to list the users of an organization and their roles.
-
-A read the Compliance key is refused is skipped and reported as a gap in the scan details, once per scan, that names the missing scope or the reason the key was refused: **Anthropic linked organizations**, **Anthropic organization settings**, **Anthropic organization users**, **Anthropic security posture**, or **Anthropic plugins**. Posture that could not be read raises no finding.
 
 ## Organization Posture
 
