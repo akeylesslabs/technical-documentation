@@ -14,8 +14,8 @@ Each scanner covers one or more object types, selected when the scanner is creat
 | Object Type    | What is discovered |
 | -------------- | ------------------ |
 | **AI Agents**  | Managed Agents, one per agent per workspace, with the model, the MCP servers they connect to, their toolsets, skills, sub-agents, session count, last session, the networking mode of the environments their sessions ran in, and whether the agent is archived |
-| **Identities** | The vault users that own the credentials Managed Agents use, one per vault external user ID. Also the [organization posture](doc:claude-scanner#organization-posture) of the linked organizations, shown on the organization members who own them: the organization settings that are in an unsafe state or differ between the organizations they own, and the controls that Anthropic's security posture check rates as failed or not attested |
-| **Secrets**    | The vault credentials used by Managed Agents, with their type, the MCP server URL or environment variable they target, allowed hosts, and expiry. Also the Compliance keys of the linked organizations, with their scopes, status, creator, the organizations that list them, and whether they can read or delete user content |
+| **Identities** | The vault users of Managed Agents, and the [organization posture](doc:claude-scanner#organization-posture) of the linked organizations |
+| **Secrets**    | The vault credentials used by Managed Agents, and the Compliance keys of the linked organizations |
 
 Every distinct MCP server URL found across the agents of the organization is also shown once, with its host, the names agents gave it, and how many agents and credentials connect to it.
 
