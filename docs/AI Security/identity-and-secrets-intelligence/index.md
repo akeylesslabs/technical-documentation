@@ -23,6 +23,12 @@ Akeyless Identity & Secrets Intelligence provides centralized discovery, risk as
 * AI-powered remediation assistance on individual findings
 * Dashboard with security posture, trends, and status indicators to prioritize investigation and remediation
 
+## Post-Quantum Certificate Discovery
+
+Identity & Secrets Intelligence discovers certificates whose signature algorithm isn't resistant to quantum computing. Any named algorithm is flagged unless it's a post-quantum algorithm (such as ML-DSA, SLH-DSA, XMSS, LMS/HSS, or a hybrid classical+post-quantum), so RSA, ECDSA, ECC, Ed25519, DSA, and other classical algorithms all surface as findings; certificates with no signature algorithm, or an algorithm the scanner can't identify, aren't flagged. To remediate, move the certificate to a post-quantum algorithm — see [Post-Quantum Cryptography in CLM](doc:clm-post-quantum-cryptography) to build a certificate authority and issue certificates with ML-DSA keys.
+
+This discovery is enforced by the **Not Quantum Ready** policy; see [Certificate Policies](doc:certificate-policies) and [Post-Quantum Readiness Policies](doc:post-quantum-readiness-policies) for details.
+
 ## Supported Environments
 
 AWS, Azure, GCP, GitHub, GitLab, Atlassian, Kubernetes, Anthropic (Claude), and Akeyless itself.
