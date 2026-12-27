@@ -33,7 +33,7 @@ Repository: [akeyless-dotnet-integration](https://github.com/akeyless-community/
 ### Requirements
 
 - An Akeyless Gateway that the IIS machine can reach.
-- An API key auth method (Access ID and Access Key) with read permission on the secrets you want to use.
+- An Akeyless auth method (Api Key/UID/Cert/Cloud IAM) with read permission on the secrets you want to use.
 - Windows Server with IIS.
 - .NET 8 SDK, to build and publish the agent.
 - An app on .NET Framework 4.7.2 or later, or on .NET 8.
