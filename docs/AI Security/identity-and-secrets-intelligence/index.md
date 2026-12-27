@@ -23,6 +23,21 @@ Akeyless Identity & Secrets Intelligence provides centralized discovery, risk as
 * AI-powered remediation assistance on individual findings
 * Dashboard with security posture, trends, and status indicators to prioritize investigation and remediation
 
+## Featured Use Cases
+
+Some of the use cases Identity & Secrets Intelligence covers:
+
+| Use Case                    | What It Finds                                                                           | Details                                                                                          |
+| --------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Post-quantum readiness      | Certificates and keys that still use RSA, elliptic-curve, or other classical algorithms | [Post-Quantum Readiness Policies](https://docs.akeyless.io/docs/post-quantum-readiness-policies) |
+| AI agent posture            | Agents that are unowned, over-privileged, or running on shared or static credentials    | [AI Agents Policies](https://docs.akeyless.io/docs/ai-agents-policies)                           |
+| Secret exposure and hygiene | Exposed, unused, stale, or unrotated secrets                                            | [Secret Policies](https://docs.akeyless.io/docs/secret-policies)                                 |
+| Identity privilege          | Over-privileged identities and risky identity configurations                            | [Identity Policies](https://docs.akeyless.io/docs/identity-policies)                             |
+| Certificate lifecycle       | Expired, expiring, wildcard, and weak certificates                                      | [Certificate Policies](https://docs.akeyless.io/docs/certificate-policies)                       |
+| Encryption key governance   | Public, orphaned, unrotated, and weak keys                                              | [Key Policies](https://docs.akeyless.io/docs/key-policies)                                       |
+
+This isn't a full list. See [Policies](https://docs.akeyless.io/docs/policies) for every built-in policy.
+
 ## Supported Environments
 
 AWS, Azure, GCP, GitHub, GitLab, Atlassian, Kubernetes, Anthropic (Claude), and Akeyless itself.
