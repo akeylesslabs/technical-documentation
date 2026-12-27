@@ -35,20 +35,19 @@ The scanner covers the whole Anthropic organization behind the [Claude Target](d
 
 ## Required Anthropic Credentials
 
-The Claude Scanner authenticates with the **API Key** set on the Claude Target, and with the optional [Compliance Key](doc:claude-scanner#compliance-key) set next to it. For the API key, use an organization-scoped API key of a service account:
+The Claude Scanner authenticates with the **API Key** set on the Claude Target, and with the optional [Compliance Key](doc:claude-scanner#compliance-key) set next to it.
 
-| Role          | Enables                                                                                                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Admin**     | Full coverage: members, invites, workspaces, API keys, usage, the compliance settings, workspace member roles, and Managed Agents             |
-| **Developer** | The same Managed Agents coverage, with least privilege, but not the compliance settings or the workspace member roles                         |
+### API Key
 
-An Admin API key, or an `org:admin` OAuth access token, is also accepted on the Target. Either reads every other listing, but not the Managed Agents endpoints.
+The Target accepts two different kinds of key: the API key of a service account, which has a role, and an Admin API key, which is a separate key type. For the widest coverage, use an organization-scoped API key of a service account with the **Admin** role:
 
-<Callout icon="⚠️" theme="warning">
-  ### Warning
+| Credential on the Target                                                        | Coverage                                                                                                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **API key of a service account** with the **Admin** role                        | Recommended. Members, invites, workspaces, API keys, usage, the compliance settings, workspace member roles, and Managed Agents                               |
+| **API key of a service account** with the **Developer** role                    | Least privilege. The same as the Admin role, without the compliance settings and the workspace member roles                                                   |
+| **Admin API key** (`sk-ant-admin01-...`), or an `org:admin` OAuth access token  | The same as the Admin role, without Managed Agents: the **AI Agents** object type is not covered, and the scan reports the gap **Anthropic managed agents**   |
 
-  A scan whose Target holds an Admin API key or an `org:admin` token reports the permission gap **Anthropic managed agents**, and the AI Agents object type is not covered. Earlier AI Agents findings from a previous scan with a service-account key are kept, not pruned, while the gap is open.
-</Callout>
+An organization-scoped key reads every workspace of the organization, and a workspace-scoped key reads only its own workspace. A workspace the key cannot read is reported as a gap in the scan details. Earlier findings of a workspace, or of Managed Agents, that can no longer be read are kept, not removed.
 
 Credential values are never returned by Anthropic. The scanner only reads credential metadata: its type, the MCP server URL or environment variable name it is bound to, and its allowed hosts.
 
@@ -73,10 +72,6 @@ Grant the key the scopes of the object types selected on the scanner:
 The `read:compliance_user_data` scope also allows reading chats, files, and session transcripts. The scanner uses it only to list the users of an organization and their roles.
 
 A read the Compliance key is refused is skipped and reported as a gap in the scan details, once per scan, that names the missing scope or the reason the key was refused: **Anthropic linked organizations**, **Anthropic organization settings**, **Anthropic organization users**, **Anthropic security posture**, or **Anthropic plugins**. Posture that could not be read raises no finding.
-
-## Per-Workspace Scanning
-
-An organization-scoped API key reads every workspace the organization has, one at a time, using the workspace's ID. A workspace-scoped API key reads only its own workspace. A workspace the key cannot read is reported as a gap in the scan details, and the scan continues with the remaining workspaces. A failed or truncated listing for a workspace skips pruning of its earlier findings, so a temporary access or API error does not remove existing findings from Inventory.
 
 ## Organization Posture
 
