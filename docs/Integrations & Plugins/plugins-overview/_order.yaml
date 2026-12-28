@@ -22,6 +22,7 @@
 - jenkins
 - keycloak-plugin
 - kubernetes-plugins
+- windows-iis-plugin
 - n8n-nodes-akeyless
 - openshift
 - puppet-plugin
@@ -31,4 +32,3 @@
 - teamcity-akeyless-plugin
 - terraform-provider
 - venafi-integration
-- windows-iis-plugin
