@@ -47,9 +47,9 @@ Choose by where the certificates are. You can use more than one way.
 | AWS, Azure, GCP, and Kubernetes | ISI scanners: [AWS](https://docs.akeyless.io/docs/aws-scanner), [Azure](https://docs.akeyless.io/docs/azure-scanner), [GCP](https://docs.akeyless.io/docs/gcp-scanner), [Kubernetes](https://docs.akeyless.io/docs/kubernetes-scanner) | ISI findings. The certificates are not copied into Akeyless items |
 | Already stored in Akeyless      | [ISI Akeyless scanner](https://docs.akeyless.io/docs/akeyless-scanner)                                                                                                                                                                 | ISI findings                                                      |
 
-To fix what ISI finds, see [Step 3](#step-3-replace-what-is-not-ready).
+Follow the recommended remediation path as described in here.&#x20;
 
-**If you do not know where your certificates are**, find them first:
+I&#x66;**&#x20;you do not know where your certificates are**, find them first:
 
 | Where to Search                                            | What to Use                                                                                                                    | Where the Results Appear      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
@@ -174,6 +174,18 @@ You can export findings from the **Findings** page as CSV or JSON.
 ## Step 3: Replace What Is Not Ready
 
 Start with CA certificates, certificates with a long life, and data that must stay secret for many years. RSA and EC keep working next to ML-DSA, so each system can move when it is ready.
+
+For each ISI finding:
+
+1. In the Akeyless Console, open the finding on the **Findings** page.
+2. Open the **Remediate** tab. It shows remediation steps, and you can ask AI questions about the finding.
+3. Replace the certificate where it is used. ISI does not replace it for you. Some cloud services do not accept post-quantum certificates yet.
+4. At the end of the remediation steps, select **Mark as Resolved**. The finding changes to **Pending Close**.
+5. Run the scanner again. If the problem is gone, the finding closes. If the scan still finds it, the finding opens again.
+
+If you cannot replace the certificate yet, select **Accept Risk** or **Ignore** on the finding.
+
+Use these guides to replace certificates:
 
 | Goal | Read More |
 | --- | --- |
