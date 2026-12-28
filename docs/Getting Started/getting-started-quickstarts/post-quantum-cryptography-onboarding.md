@@ -29,12 +29,12 @@ This page is the starting point for PQC in Akeyless. It shows how to find what y
 
 ## Before You Start
 
-| To Do This | You Need |
-| --- | --- |
-| Create ML-DSA or ML-KEM keys | [Gateway](https://docs.akeyless.io/docs/gateway-overview) version 5.8.0 or later on every Gateway connected to the account |
-| Sign certificates with ML-DSA | Gateway version 5.9.0 or later on every connected Gateway, and **Classic** allowed as a **Protection Key Type** |
-| Run `akeyless clm` commands | Akeyless CLI version 1.159.0 or later |
-| Scan with Identity & Secrets Intelligence (ISI) | An ISI license, a Gateway with [AI Insights](https://docs.akeyless.io/docs/akeyless-ai-insight), and ISI permissions. See [Identity & Secrets Intelligence](https://docs.akeyless.io/docs/identity-and-secrets-intelligence) and the page of each scanner |
+| To Do This                                      | You Need                                                                                                                                                                |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create ML-DSA or ML-KEM keys                    | [Gateway](https://docs.akeyless.io/docs/gateway-overview) version 5.8.0 or later on the Gateway that creates or uses the key                                            |
+| Sign certificates with ML-DSA                   | Gateway version 5.9.0 or later on the Gateways that sign certificates and CRLs, and **Classic** allowed as a **Protection Key Type**                                    |
+| Run `akeyless clm` commands                     | Akeyless CLI version 1.159.0 or later                                                                                                                                   |
+| Scan with Identity & Secrets Intelligence (ISI) | An ISI license and ISI permissions. See [Identity & Secrets Intelligence](https://docs.akeyless.io/docs/identity-and-secrets-intelligence) and the page of each scanner |
 
 ## Step 1: Find Your Certificates
 
@@ -52,7 +52,7 @@ Certificate Discovery and Active Directory migration build the list of certifica
 
 ### Certificate Discovery
 
-[Certificate Discovery](https://docs.akeyless.io/docs/certificate-discovery) scans IP addresses, CIDR ranges, and DNS names. It saves each certificate that it finds, with its chain and where it was found.
+[Certificate Discovery](https://docs.akeyless.io/docs/certificate-discovery) scans IP addresses, CIDR ranges, and DNS names. It saves the certificates that have a common name, with their chain and where they were found. Certificates with the same common name and issuer are saved as versions of one item, and only the latest version is checked.
 
 ```shell
 akeyless clm discover run \
@@ -75,8 +75,10 @@ What you can do with the results:
   --jq-expression '.item_general_info.certificate_chain_info.certificate_chain[] | {subject, public_key_algorithm_name, signature_algorithm_name}'
   ```
 
-* Get notified before certificates expire.
+* Get notified before certificates expire. Add `--expiration-event-in <days>` to the discovery command.
+
 * Check them for quantum readiness with the ISI Akeyless scanner.
+
 * Issue new certificates from an ML-DSA issuer to replace them.
 
 ### Active Directory Migration
@@ -89,14 +91,16 @@ Where it looks:
 * **Linux:** certificate files under `/etc/ssl`, `/etc/pki`, `/opt`, and `/usr/local`.
 * **AI Certificate Discovery (optional):** more folders, suggested by AI Insights from the services that run on each computer. Add `--ai-certificate-discovery true`.
 
-What it leaves out: certificate authority (CA) certificates, expired certificates, and files in test and demo folders. To see CA certificates that a server presents, use Certificate Discovery.
+What it leaves out: certificate authority (CA) certificates, expired certificates, and files in test and demo folders. Certificates with the same common name on the same computer are saved only once. To see CA certificates that a server presents, use Certificate Discovery.
 
-You need an [LDAP Target](https://docs.akeyless.io/docs/ldap-target) for Active Directory, and SSH or WinRM access from the Gateway to the computers. Linux computers need `sudo` without a password.
+You need an [LDAP Target](https://docs.akeyless.io/docs/ldap-target) for Active Directory, and SSH or WinRM access from the Gateway to the computers. On Linux computers, the account needs `sudo` without a password, and read access to the certificate and key files.
 
-> ⚠️ **Before you run it:**
->
-> * The `certificates` discovery type works only together with `computers`. The migration also creates Targets for the computers that it finds.
-> * On Linux, if a private key is found with a certificate, the key is imported into Akeyless too.
+<Callout icon="⚠️" theme="warn">
+  ### **Before you run it:**
+
+  * The `certificates` discovery type works only together with `computers`. With the default target type (`windows`), the migration also creates Targets for Windows computers, and a linked Target for each certificate.
+  * On Linux, if a private key is found with a certificate, the key is imported into Akeyless too.
+</Callout>
 
 ```shell
 akeyless gateway-create-migration \
@@ -109,7 +113,7 @@ akeyless gateway-create-migration \
 --ad-discovery-types certificates \
 --ad-computer-base-dn 'CN=Computers,DC=example,DC=com' \
 --ad-targets-path-template '/pqc-inventory/ad/servers/{{COMPUTER_NAME}}' \
---ad-certificates-path-template '/pqc-inventory/ad/certificates/{{COMMON_NAME}}' \
+--ad-certificates-path-template '/pqc-inventory/ad/certificates/{{COMPUTER_NAME}}/{{COMMON_NAME}}' \
 --gateway-url 'https://<Your-Akeyless-GW-URL>:8000'
 ```
 
@@ -125,37 +129,38 @@ All parameters are in [CLI Reference - Automatic Migration](https://docs.akeyles
 
 [ISI scanners](https://docs.akeyless.io/docs/scanners) connect to an environment and list its certificates, without changing them.
 
-| Scanner | Certificates It Finds | Checked for Quantum Readiness |
-| --- | --- | --- |
-| [Akeyless](https://docs.akeyless.io/docs/akeyless-scanner) | Certificates stored in Akeyless, including discovered ones | Yes |
-| [AWS](https://docs.akeyless.io/docs/aws-scanner) | AWS Certificate Manager | Yes |
-| [Azure](https://docs.akeyless.io/docs/azure-scanner) | Key Vault and Application Gateway | Yes |
-| [Azure](https://docs.akeyless.io/docs/azure-scanner) | App Service, and Entra ID app registration client certificates | No. Check these by hand |
-| [GCP](https://docs.akeyless.io/docs/gcp-scanner) | Private CA, Certificate Manager, and Compute Engine SSL certificates | Yes |
-| [Kubernetes](https://docs.akeyless.io/docs/kubernetes-scanner) | Secrets of type `kubernetes.io/tls` | Yes |
+| Scanner                                                        | Certificates It Finds                                                                                            | Checked for Quantum Readiness |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| [Akeyless](https://docs.akeyless.io/docs/akeyless-scanner)     | Certificate items stored in Akeyless, including discovered ones                                                  | Yes                           |
+| [AWS](https://docs.akeyless.io/docs/aws-scanner)               | AWS Certificate Manager, one region for each scanner. Some key types, such as EC and RSA 4096, may not be listed | Yes                           |
+| [Azure](https://docs.akeyless.io/docs/azure-scanner)           | Key Vault and Application Gateway                                                                                | Yes                           |
+| [Azure](https://docs.akeyless.io/docs/azure-scanner)           | App Service, and Entra ID app registration client certificates                                                   | No. Check these by hand       |
+| [GCP](https://docs.akeyless.io/docs/gcp-scanner)               | Private CA, Certificate Manager, and Compute Engine SSL certificates                                             | Yes                           |
+| [Kubernetes](https://docs.akeyless.io/docs/kubernetes-scanner) | Secrets of type `kubernetes.io/tls`                                                                              | Yes                           |
 
 The GitHub, GitLab, Atlassian, and Claude scanners do not discover certificates.
 
-In the Akeyless Console, go to **Products** > **Identity & Secrets Intelligence** > **Scanners** > **New**.
+In the Akeyless Console, go to **Products** > **Identity & Secrets Intelligence** > **Scanners** > **New**. For the Akeyless scanner, include certificates and keys under **Object Type**.
 
-The Akeyless scanner sees only the objects that the Gateway's Admin Access ID can list. It skips the others without a warning.
+The Akeyless scanner sees only the objects that the Gateway's Admin Access ID can list. It skips the others without a warning. It does not check CA certificates that are attached to signing keys, so check your own CA certificates by hand.
 
 ## Step 2: Check What Is Not Quantum Ready
 
 ISI has two [Post-Quantum Readiness Policies](https://docs.akeyless.io/docs/post-quantum-readiness-policies):
 
-| Finding | What It Flags | Severity |
-| --- | --- | --- |
-| [Not Quantum Ready](https://docs.akeyless.io/docs/certificate-policies) | A certificate that is signed with a classical algorithm, such as RSA, ECDSA, or Ed25519 | Low |
-| [Key Not Quantum Ready](https://docs.akeyless.io/docs/key-policies) | An RSA, EC, or AES-128 key in AWS KMS, Azure Key Vault, Google Cloud KMS, or Akeyless | Low |
+| Finding                                                                 | What It Flags                                                                                                  | Severity |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------- |
+| [Not Quantum Ready](https://docs.akeyless.io/docs/certificate-policies) | A certificate that is signed with a classical algorithm, such as RSA, ECDSA, or Ed25519                        | Low      |
+| [Key Not Quantum Ready](https://docs.akeyless.io/docs/key-policies)     | An RSA, EC (including Ed25519), SM2, or AES-128 key in AWS KMS, Azure Key Vault, Google Cloud KMS, or Akeyless | Low      |
 
 Keep in mind:
 
 * Both findings have Low severity, so look for them by name. They do not show up at the top of the list.
 * The certificate check reads the signature algorithm only. A certificate with an RSA key that is signed by an ML-DSA CA is not flagged. Check the public key algorithm too.
 * A certificate with an unknown algorithm is not flagged. No finding does not prove that a certificate is quantum ready.
+* Keys that the cloud provider manages are not checked.
 
-You can export findings from **Inventory** as CSV or JSON.
+You can export findings from the **Findings** page as CSV or JSON.
 
 ## Step 3: Replace What Is Not Ready
 
@@ -195,11 +200,11 @@ akeyless create-classic-key \
 
 * [Public CA](https://docs.akeyless.io/docs/public-ca) certificates
 * Online Certificate Status Protocol (OCSP)
-* [SCEP Server](https://docs.akeyless.io/docs/scep-server)
+* [SCEP Server](https://docs.akeyless.io/docs/scep-server) (RSA only)
 * [Certificate authentication](https://docs.akeyless.io/docs/certificate-authentication-pki) to Akeyless
 * [SSH certificates](https://docs.akeyless.io/docs/sra-ssh-certificates)
-* [kubectl Access](https://docs.akeyless.io/docs/kubectl-access) with `kube-exec-creds`
-* PFX and JKS certificate formats
+* [kubectl Access](https://docs.akeyless.io/docs/kubectl-access) with `kube-exec-creds` (RSA only)
+* PFX and JKS formats, when the private key is ML-DSA
 
 See the [full list](https://docs.akeyless.io/docs/clm-post-quantum-cryptography#features-that-need-rsa-or-ec-keys).
 
@@ -208,12 +213,12 @@ See the [full list](https://docs.akeyless.io/docs/clm-post-quantum-cryptography#
 <Callout icon="far fa-circle-info" theme="info">
   ### Note
 
-  Protecting your connections does not depend on step 1 to 3.
+  Protecting your connections does not depend on steps 1 to 3.
 </Callout>
 
 Someone can record encrypted traffic today and decrypt it later, when a large enough quantum computer exists. This is called "harvest now, decrypt later". A secret that stays valid for a long time is at risk from the day it is sent.
 
-Akeyless protects connections with hybrid post-quantum TLS, called `X25519MLKEM768`. It combines a classical key exchange `X25519`) with a post-quantum one `ML-KEM 768`). It is used when both sides support TLS 1.3 and `X25519MLKEM768`.
+Akeyless protects connections with hybrid post-quantum TLS, called `X25519MLKEM768`. It combines a classical key exchange (X25519) with a post-quantum one (ML-KEM 768). It is used when both sides support TLS 1.3 and `X25519MLKEM768`.
 
 ### What You Need to Do
 
@@ -228,7 +233,12 @@ If a proxy inspects TLS traffic between the Gateway and Akeyless SaaS, the proxy
 
 ### Turn It On for Your Gateway
 
-**1. Add a TLS certificate.** In the [Gateway Configuration Manager](https://docs.akeyless.io/docs/configure-gateway), under the **General** tab, add the **TLS Certificate** and the **TLS Private Key**. See [TLS Settings](https://docs.akeyless.io/docs/gateway-tls-settings). On Kubernetes, you can use a Kubernetes Secret instead.
+**1. Turn on TLS.** In the [Gateway Configuration Manager](https://docs.akeyless.io/docs/configure-gateway), under the **General** tab:
+
+* In **Enable TLS for**, select the services that your clients use.
+* Add the **TLS Certificate** and the **TLS Private Key**, and save.
+
+On the unified Gateway (the `akeyless-gateway` chart), TLS covers ports `8000` and `8200`. The `akeyless gateway-update-tls-cert` command replaces the certificate, but it does not turn TLS on. On Kubernetes, you can also turn on TLS in `values.yaml`, as shown below. See [TLS Settings](https://docs.akeyless.io/docs/gateway-tls-settings).
 
 <Callout icon="⚠️" theme="warn">
   ### Note
@@ -273,21 +283,21 @@ The minimum TLS version setting does not change the KMIP Server (port `5696`).
 2. Open Developer Tools and go to the security details of the page.
 3. Look for `X25519MLKEM768` in the connection details.
 
-If you see only `X25519`, the browser does not support `X25519MLKEM768`, or something in front of the Gateway ends the TLS connection.
+If your clients use another port, such as `8200`, check it the same way. If you see only `X25519`, the browser does not support `X25519MLKEM768`, or something in front of the Gateway ends the TLS connection.
 
 ### Check Your Clients
 
 A client that does not support `X25519MLKEM768` still connects, with a classical key exchange and no error. Keep your clients up to date. These support it:
 
 * Current major browsers
-* Current versions of the Akeyless CLI and Go SDK
-* Programs built with Go 1.24 or later
+* Current versions of the Akeyless CLI
+* Go programs, including programs that use the Akeyless Go SDK, when they are built with Go 1.24 or later and their `go.mod` file says Go 1.24 or later
 
 For other SDKs and programs, check the TLS library that they use.
 
 For more details, see [PQC Support Reference](https://docs.akeyless.io/docs/gateway-pqc-support-reference).
 
-## &#x20;All PQC Documentation
+## All PQC Documentation
 
 | Topic | Pages |
 | --- | --- |
