@@ -36,28 +36,66 @@ You can filter your logs based on any of these rubrics or tags inside the Akeyle
 ## Reading the Raw Logs
 
 Another way to view your logs is to forward them in their raw form to tools such as Splunk, Logz.io, and so on.
-The logs will show up as a line of text, from which you can read the following information:
+
+With [Gateway Log Forwarding](https://docs.akeyless.io/docs/gateway-log-forwarding), you can choose the `Text` or `JSON` format.
+
+In `Text` format, each log is a line of text, from which you can read the following information:
 
 | Log Line | Description |
 | --- | --- |
 | `Timestamp` | The log starts with a timestamp string in Date `T` Time Timezone format. |
-| `seq_num` | Per-account sequence number used to preserve event ordering in audit logs. |
 | `account_id` | Account ID. |
 | `access_id` | Access ID. |
-| `component` | Service component that emitted the audit event (for example, `microservices/uam`). |
+| `component` | Service that created the log (for example, `akeyless-uam`). Not included in `JSON` format. |
 | `action` | Type of action performed, such as list items, create item, or get item. For common actions, see [Log Actions](https://docs.akeyless.io/docs/log-actions). |
 | `item_type` | If the action is item-specific (for example, create item), the item type is listed. |
 | `status` | Standard HTTP status code: informational (`100`-`199`), success (`200`-`299`), redirection (`300`-`399`), client error (`400`-`499`), or server error (`500`-`599`). |
 | `remote_addr` | IP address from which the action was performed. |
 | `duration` | Duration of the action in milliseconds. |
-| `request_parameters` | Additional action details, such as dynamic secret details when a value is fetched. |
-| `scope_params` | Optional scoped-access suffix appended to some logs for exact scope matching (for example, item, role, auth method, target, event forwarder, and client auth scopes). |
+| `request_parameters` | Additional details about the action. |
+
+### Request Parameters
+
+The values inside `request_parameters` depend on the action. They can include:
+
+| Parameter | Description |
+| --- | --- |
 | `unique_id` | Identifier for the specific user under the account (mostly relevant for human-to-machine auth methods). |
-| `client_sub_claims` | Sub-claims captured for the authenticated client when configured on the authentication method (for example, `email`, `username`, and `uid_comment` for UID token flows). |
 | `access_type` | [Authentication Method](https://docs.akeyless.io/docs/access-and-authentication-methods) type used for the action. |
 | `product` | Akeyless product associated with the log, such as **Secrets Management**, **Secure Remote Access**, or **Password Management**. |
+| Sub-claim names (for example, `email`, `username`, `uid_comment`) | Each sub-claim set in **Audit Log Sub-Claims** on the authentication method appears under its own name. |
+| `sub_claims` | On requests rejected with status `401`, may list the client's sub-claims as `name - value`. |
 
 To enrich Audit Logs with additional token parameters, configure **Audit Log Sub-Claims** on the relevant authentication method. For UID tokens, `uid_comment` is available as a sub-claim key.
+
+### JSON Format
+
+In `JSON` format, the log is sent as a JSON object, with these differences from `Text` format:
+
+* `component` is not included.
+* `duration` is named `duration_in_ms`.
+* `request_parameters` is a nested object.
+* `remote_addr` does not include the port.
+* The timestamp is in the `timestamp` field.
+
+```json
+{
+  "timestamp": "2026-09-16T14:55:46.570863+00:00",
+  "account_id": "acc-x",
+  "access_id": "p-x",
+  "action": "list_shared_items",
+  "item_type": "",
+  "status": 200,
+  "remote_addr": "13.58.197.237",
+  "duration_in_ms": 11,
+  "request_parameters": {
+    "access_type": "saml2",
+    "email": "user@example.com",
+    "product": "Secrets Management",
+    "unique_id": "user@example.com"
+  }
+}
+```
 
 ## Tutorial
 
