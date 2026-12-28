@@ -47,7 +47,7 @@ Choose by where the certificates are. You can use more than one way.
 | AWS, Azure, GCP, and Kubernetes | ISI scanners: [AWS](https://docs.akeyless.io/docs/aws-scanner), [Azure](https://docs.akeyless.io/docs/azure-scanner), [GCP](https://docs.akeyless.io/docs/gcp-scanner), [Kubernetes](https://docs.akeyless.io/docs/kubernetes-scanner) | ISI findings. The certificates are not copied into Akeyless items |
 | Already stored in Akeyless      | [ISI Akeyless scanner](https://docs.akeyless.io/docs/akeyless-scanner)                                                                                                                                                                 | ISI findings                                                      |
 
-Follow the recommended remediation path as described in here.&#x20;
+Follow the recommended remediation path as described in [here](https://docs.akeyless.io/docs/post-quantum-cryptography-onboarding#step-3-replace-what-is-not-ready).&#x20;
 
 I&#x66;**&#x20;you do not know where your certificates are**, find them first:
 
