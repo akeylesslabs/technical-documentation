@@ -3,6 +3,7 @@
 - apache-airflow-provider
 - aws-databricks-plugin
 - azure-plugins
+- databricks-plugin
 - butbucket-plugin
 - chef-plugin
 - chef-infra-plugin
