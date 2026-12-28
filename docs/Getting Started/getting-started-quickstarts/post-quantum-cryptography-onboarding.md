@@ -5,7 +5,7 @@ excerpt: >-
   find what is not quantum ready, issue ML-DSA certificates, create ML-DSA and
   ML-KEM keys, and use hybrid post-quantum TLS.
 deprecated: false
-hidden: true
+hidden: false
 metadata:
   robots: index
 ---
