@@ -40,15 +40,22 @@ This page is the starting point for PQC in Akeyless. It shows how to find what y
 
 Choose by where the certificates are. You can use more than one way.
 
-| Where the Certificates Are | What to Use | Where the Results Appear |
-| --- | --- | --- |
-| Servers and devices that answer TLS on your network | Certificate Discovery | Certificate items in Akeyless |
-| Public domains | Certificate Discovery | Certificate items in Akeyless |
-| Certificate stores and files on Active Directory computers | Active Directory migration | Certificate items in Akeyless |
-| AWS, Azure, GCP, and Kubernetes | ISI scanners | ISI findings. The certificates are not copied into Akeyless items |
-| Already stored in Akeyless | ISI Akeyless scanner | ISI findings |
+**If you know where your certificates are**, and they are managed in a cloud provider, Kubernetes, or Akeyless, run [Identity & Secrets Intelligence (ISI)](https://docs.akeyless.io/docs/identity-and-secrets-intelligence) to see which ones are not quantum ready. Some certificates are not checked, see [ISI Scanners](#isi-scanners).
 
-Certificate Discovery and Active Directory migration build the list of certificates. ISI checks them. After a discovery, run the Akeyless scanner to get the quantum readiness findings.
+| Where the Certificates Are      | What to Use                                                                                                                                                                                                                            | Where the Results Appear                                          |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| AWS, Azure, GCP, and Kubernetes | ISI scanners: [AWS](https://docs.akeyless.io/docs/aws-scanner), [Azure](https://docs.akeyless.io/docs/azure-scanner), [GCP](https://docs.akeyless.io/docs/gcp-scanner), [Kubernetes](https://docs.akeyless.io/docs/kubernetes-scanner) | ISI findings. The certificates are not copied into Akeyless items |
+| Already stored in Akeyless      | [ISI Akeyless scanner](https://docs.akeyless.io/docs/akeyless-scanner)                                                                                                                                                                 | ISI findings                                                      |
+
+**If you do not know where your certificates are**, find them first:
+
+| Where to Search                                            | What to Use                                                                                                                    | Where the Results Appear      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| Servers and devices that answer TLS on your network        | [Certificate Discovery](https://docs.akeyless.io/docs/certificate-discovery)                                                   | Certificate items in Akeyless |
+| Public domains                                             | [Certificate Discovery](https://docs.akeyless.io/docs/certificate-discovery)                                                   | Certificate items in Akeyless |
+| Certificate stores and files on Active Directory computers | [Active Directory migration](https://docs.akeyless.io/docs/resource-discovery#set-up-automatic-migration-for-active-directory) | Certificate items in Akeyless |
+
+Then run the [ISI Akeyless scanner](https://docs.akeyless.io/docs/akeyless-scanner) to see which of the found certificates are not quantum ready.
 
 ### Certificate Discovery
 
