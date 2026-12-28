@@ -205,21 +205,89 @@ See the [full list](https://docs.akeyless.io/docs/clm-post-quantum-cryptography#
 
 ## Step 4: Protect Your Connections
 
-| Connection | Hybrid Post-Quantum TLS |
-| --- | --- |
-| Client to Akeyless SaaS | On by default |
-| Gateway to Akeyless SaaS | On by default |
-| Client to your Gateway | Set `MIN_TLS_VERSION=TLSv1.3` on the Gateway |
+<Callout icon="far fa-circle-info" theme="info">
+  ### Note
 
-To check a Gateway endpoint (OpenSSL 3.5 or later):
+  Protecting your connections does not depend on step 1 to 3.
+</Callout>
+
+Someone can record encrypted traffic today and decrypt it later, when a large enough quantum computer exists. This is called "harvest now, decrypt later". A secret that stays valid for a long time is at risk from the day it is sent.
+
+Akeyless protects connections with hybrid post-quantum TLS, called `X25519MLKEM768`. It combines a classical key exchange `X25519`) with a post-quantum one `ML-KEM 768`). It is used when both sides support TLS 1.3 and `X25519MLKEM768`.
+
+### What You Need to Do
+
+| Connection                                                                 | What to Do                                                                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Client to Akeyless SaaS                                                    | Nothing. It is on by default                                                                                  |
+| Gateway to Akeyless SaaS                                                   | Nothing. It is on by default                                                                                  |
+| Client to Akeyless Gateway                                                 | Turn on TLS on the Gateway and require TLS 1.3                                                                |
+| Client to a load balancer or ingress that ends TLS in front of the Gateway | Turn on `X25519MLKEM768` on the load balancer or ingress. The Gateway settings do not control this connection |
+
+If a proxy inspects TLS traffic between the Gateway and Akeyless SaaS, the proxy decides the key exchange. Check that it supports `X25519MLKEM768`.
+
+### Turn It On for Your Gateway
+
+**1. Add a TLS certificate.** In the [Gateway Configuration Manager](https://docs.akeyless.io/docs/configure-gateway), under the **General** tab, add the **TLS Certificate** and the **TLS Private Key**. See [TLS Settings](https://docs.akeyless.io/docs/gateway-tls-settings). On Kubernetes, you can use a Kubernetes Secret instead.
+
+<Callout icon="⚠️" theme="warn">
+  ### Note
+
+  If the Gateway cannot load the certificate or the key, it starts without TLS and writes an error to its log. Make sure that the Gateway address opens with `https://`.
+</Callout>
+
+**2. Require TLS 1.3.** This stops clients from connecting with TLS 1.2, which has no post-quantum protection.
+
+For Docker, add this to your `docker run` command:
 
 ```shell
-openssl s_client -connect <gateway-host>:<port> -tls1_3 2>&1 | grep "Server Temp Key"
+-e MIN_TLS_VERSION=TLSv1.3
 ```
 
-`X25519MLKEM768` in the output means that hybrid post-quantum TLS is in use.
+For Kubernetes, set this in the `values.yaml` file of the `akeyless-gateway` chart:
 
-## All PQC Documentation
+```yaml
+globalConfig:
+  TLSConf:
+    enabled: true
+    minimumTlsVersion: TLSv1.3
+    # The Kubernetes Secret with the certificate and key, if you use one
+    tlsExistingSecret: <secret-name>
+```
+
+To create the Secret, see [Gateway Kubernetes Helm Values Reference](https://docs.akeyless.io/docs/gateway-kubernetes-helm-values-reference).
+
+**3. Restart or redeploy** all Gateway instances in the cluster.
+
+<Callout icon="⚠️" theme="warn">
+  ### **Note**
+
+  **Before you require TLS 1.3:** clients that support only TLS 1.2 can no longer connect. Check your clients first.
+</Callout>
+
+The minimum TLS version setting does not change the KMIP Server (port `5696`).
+
+### Check That It Works
+
+1. Open your Gateway in a current browser, for example `https://<Your-Akeyless-GW-URL>:8000/console`.
+2. Open Developer Tools and go to the security details of the page.
+3. Look for `X25519MLKEM768` in the connection details.
+
+If you see only `X25519`, the browser does not support `X25519MLKEM768`, or something in front of the Gateway ends the TLS connection.
+
+### Check Your Clients
+
+A client that does not support `X25519MLKEM768` still connects, with a classical key exchange and no error. Keep your clients up to date. These support it:
+
+* Current major browsers
+* Current versions of the Akeyless CLI and Go SDK
+* Programs built with Go 1.24 or later
+
+For other SDKs and programs, check the TLS library that they use.
+
+For more details, see [PQC Support Reference](https://docs.akeyless.io/docs/gateway-pqc-support-reference).
+
+## &#x20;All PQC Documentation
 
 | Topic | Pages |
 | --- | --- |
