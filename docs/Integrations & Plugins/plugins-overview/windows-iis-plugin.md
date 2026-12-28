@@ -61,7 +61,7 @@ sc.exe create AkeylessIISAgent binPath= "\"C:\Program Files\Akeyless\IIS-Agent\A
 sc.exe start AkeylessIISAgent
 ```
 
-3. Create `appsettings.json` next to the agent executable:
+3. Create `appsettings.json` next to the agent executable (in this example we will use API Key):
 
 ```json
 {
