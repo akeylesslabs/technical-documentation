@@ -116,6 +116,8 @@ akeyless set-role-rule --role-name /K8s/K8s_Role --path /K8s/'*' --capability re
        When `restartRollout` is enabled, the injector pod must be able to call `list-items` on the Akeyless API to detect secret changes. Ensure the Auth Method configured by `AKEYLESS_ACCESS_ID` grants the injector service account, which runs in the injector namespace, both `list` and `read` permissions on the monitored secret paths. For namespace claim considerations, see [Restart Rollout](https://docs.akeyless.io/docs/akeyless-kubernetes-secrets-injector#restart-rollout).
      </Callout>
 
+   - Optional `logFormat`: set to `json` to write the injector webhook logs as JSON. See [Log Format](https://docs.akeyless.io/docs/akeyless-kubernetes-secrets-injector#log-format).
+
    - `AKEYLESS_REGISTRY_CREDS`: a reference to an existing secret that holds your container registry credentials. Relevant when working with Environment variables and a **private** container registry, to [override automatically](https://docs.akeyless.io/docs/akeyless-kubernetes-secrets-injector#override-entrypoint-automatically) the Docker entrypoint, can be used at the deployment level using a dedicated [annotation](https://docs.akeyless.io/docs/akeyless-kubernetes-secrets-injector#annotations-list). not required for **public** registry.
 
    - Optional `AKEYLESS_IGNORE_CACHE`: to allow bypassing the Gateway cache when fetching secrets, ensuring access to the latest data, which is `disabled` by default. can be used at the deployment level using a dedicated [annotation](https://docs.akeyless.io/docs/akeyless-kubernetes-secrets-injector#annotations-list)
@@ -821,6 +823,25 @@ The following table lists the available annotations:
 | `akeyless/agent_requests_cpu`                                                                           | `Int` followed by `m` units                      | CPU request (for example, `250m`, where `m` stands for milliCPU).                                                                                                                                                 |
 | `akeyless/agent_limits_mem`                                                                             | `Int` followed by `Mi` units                     | Limit of memory usage (for example, `64Mi`).                                                                                                                                                                      |
 | `akeyless/agent_requests_mem`                                                                           | `Int` followed by `Mi` units                     | Memory request (for example, `64Mi`).                                                                                                                                                                             |
+
+## Log Format
+
+By default, the injector webhook writes its logs as plain text. To write them as JSON, so your logging platform can read each field, set `logFormat` in your `values.yaml` file:
+
+```yaml values.yaml
+logFormat: json
+```
+
+The supported values are `text` (default) and `json`. `logFormat` is a top-level value, so do not place it under `env`.
+
+This setting requires injector version `0.43.0` or later and Helm chart version `2.10.0` or later. It changes the logs of the injector webhook only.
+
+Apply the change:
+
+```shell
+helm repo update
+helm upgrade injector akeyless/akeyless-secrets-injection --namespace akeyless -f values.yaml
+```
 
 ## Metrics
 
