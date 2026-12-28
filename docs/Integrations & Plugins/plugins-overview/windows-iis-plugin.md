@@ -33,7 +33,7 @@ Repository: [akeyless-dotnet-integration](https://github.com/akeyless-community/
 ### Requirements
 
 - An Akeyless Gateway that the IIS machine can reach.
-- An API key, Certificate, Cloud IAM or a Universal Identity [Auth Method](/docs/auth-overview) method with read permission on the secrets you want to use.
+- An [API Key](/docs/auth-with-api-key) , [Certificates](/docs/auth-with-certificate) , [AWS IAM](/docs/auth-with-aws), [Azure AD](/docs/auth-with-azure) , [GCP](/docs/auth-with-gcp)  or a [Universal Identity](/docs/auth-with-universal-identity) [Auth Method](/docs/auth-overview) with read permission on the secrets you want to use.
 - Windows Server with IIS.
 - .NET 8 SDK, to build and publish the agent.
 - An app on .NET Framework 4.7.2 or later, or on .NET 8.
