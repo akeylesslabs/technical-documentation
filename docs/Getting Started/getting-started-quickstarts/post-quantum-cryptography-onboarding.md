@@ -40,7 +40,7 @@ This page is the starting point for PQC in Akeyless. It shows how to find what y
 
 Choose by where the certificates are. You can use more than one way.
 
-**If you know where your certificates are**, and they are managed in a cloud provider, Kubernetes, or Akeyless, run [Identity & Secrets Intelligence (ISI)](https://docs.akeyless.io/docs/identity-and-secrets-intelligence) to see which ones are not quantum ready. ISI does not check every certificate, so a certificate with no finding can still be at risk. See [ISI Scanners](#isi-scanners) for what to check by hand.
+**If you know where your certificates are**, and they are managed in a cloud provider, Kubernetes, or Akeyless, run [Identity & Secrets Intelligence (ISI)](https://docs.akeyless.io/docs/identity-and-secrets-intelligence) to see which ones are not quantum ready.&#x20;
 
 | Where the Certificates Are      | What to Use                                                                                                                                                                                                                            | Where the Results Appear                                          |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
