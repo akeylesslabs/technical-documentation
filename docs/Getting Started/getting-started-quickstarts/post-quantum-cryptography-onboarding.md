@@ -47,6 +47,8 @@ Choose by where the certificates are. You can use more than one way.
 | AWS, Azure, GCP, and Kubernetes | ISI scanners: [AWS](https://docs.akeyless.io/docs/aws-scanner), [Azure](https://docs.akeyless.io/docs/azure-scanner), [GCP](https://docs.akeyless.io/docs/gcp-scanner), [Kubernetes](https://docs.akeyless.io/docs/kubernetes-scanner) | ISI findings. The certificates are not copied into Akeyless items |
 | Already stored in Akeyless      | [ISI Akeyless scanner](https://docs.akeyless.io/docs/akeyless-scanner)                                                                                                                                                                 | ISI findings                                                      |
 
+To fix what ISI finds, see [Step 3](#step-3-replace-what-is-not-ready).
+
 **If you do not know where your certificates are**, find them first:
 
 | Where to Search                                            | What to Use                                                                                                                    | Where the Results Appear      |
