@@ -57,13 +57,14 @@ The connect drawer shows a **Connection options** section between the profile's 
 
 ## Justification and access requests
 
-Secure Remote Access rules add up across all of a user's roles. The app reads them the same way as the Modern PAM portal and the Akeyless CLI:
+Secure Remote Access rules add up across all of a user's roles. The app applies them the same way as the Modern PAM portal and the Akeyless CLI:
 
-| The user's Secure Remote Access rules on the item           | What **Connect** does                                                                                                         |
-| :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| **Allow access** (from any role)                            | Connects with no prompt, unless the only other rule is **Justify access only** without **Request access**                    |
-| **Justify access only**, without **Request access**         | Asks for a reason, then connects                                                                                              |
-| **Request access**, without **Allow access**                | Shows **Approval needed**: asks for a reason and a duration (15 minutes to 24 hours), sends a request, and opens nothing yet |
+| The user's Secure Remote Access rules on the item (all roles combined) | What **Connect** does                                                                                                         |
+| :--------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| **Allow access** only                                                  | Connects with no prompt                                                                                                       |
+| **Justify access only**, with or without **Allow access**, and no **Request access** | Asks for a reason, then connects                                                                               |
+| **Request access** without **Allow access**                            | Shows **Approval needed**: asks for a reason and a duration (15 minutes to 24 hours), sends a request, and opens nothing yet |
+| **Request access** and **Allow access** (with or without **Justify access only**) | Connects with no prompt                                                                                            |
 
 **Justification.** The reason is saved with the session's audit record. Each Connect opens a new session with its own reason, so the app asks every time; it does not save the reason between connects. Opening another client into a database session that is already open does not ask again.
 
