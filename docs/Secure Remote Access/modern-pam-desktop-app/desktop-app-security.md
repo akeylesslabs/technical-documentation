@@ -16,8 +16,8 @@ metadata:
 
 Two routes need the item's own credentials, and both require **Read** on the item, which already lets the user see the secret in the Console:
 
-* **RDP in a remote desktop app.** The password is handed to the RDP app for the session: on the clipboard (cleared after 90 seconds unless something else was copied) or typed in through Accessibility on macOS, or in Credential Manager on Windows (deleted after 90 seconds and when the session ends). The `.rdp` file never holds it.
-* **Azure CLI.** The service principal's secret is passed to `az login` in a terminal folder of its own, which is deleted with `az logout` when the shell exits.
+* **RDP in a remote desktop app.** The password is handed to the RDP app for the session. For Windows App it goes on the clipboard, cleared after 90 seconds unless something else was copied (on macOS, the app can type it in through Accessibility instead). For Remote Desktop Connection it goes into Credential Manager, deleted after 90 seconds and when the session ends. The `.rdp` file never holds it.
+* **Azure CLI.** The app signs in `az` with the service principal's secret, using a configuration folder of its own. When the shell exits, the app runs `az logout` and deletes that folder.
 
 ## Certificates and host keys
 
