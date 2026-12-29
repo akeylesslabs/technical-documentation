@@ -25,7 +25,7 @@ The examples use these placeholders. Replace them with your own values:
 | 3  | A web bastion for browsers (served by a unified Gateway at `/sra/web-client`)                   | Browser and Secure Window sessions                                                                                                          |
 | 4  | An SSH certificate issuer whose CA the bastion (and certificate-based SSH targets) trust        | Signs the short-lived certificates installed apps use                                                                                       |
 | 5  | Gateway **Allowed SSH URL** = the bastion's public `host:port`, no scheme                       | How the app finds the bastion                                                                                                               |
-| 6  | Gateway **Allowed URLs** = the Gateway's own URL, **not** the web bastion                       | The CLI posts its session setup to `<allowed URL>/sra/ssh-config`                                                                          |
+| 6  | Gateway **Allowed URLs** = the Gateway's own URL, **not** the web bastion                       | Session setup goes to the Gateway                                                                                                          |
 | 7  | Gateway **Desktop App** settings: Secure Web Access URL and default SSH certificate issuer      | Browser sessions; items without an issuer of their own use the default                                                                      |
 | 8  | Items with Secure Remote Access enabled, the Gateway, a host, and a certificate issuer          | Gives the app the Gateway, target, and issuer                                                                                              |
 | 9  | A role with a Secure Remote Access rule on the items (and Read on an issuer for installed apps) | Access                                                                                                                                      |
@@ -50,10 +50,9 @@ Without `CLUSTER_URL`, creating an item with that Gateway fails with `invalid ga
 ## 2. SSH bastion
 
 * Image `akeyless/zero-trust-bastion`, `REMOTE_ACCESS_TYPE=ssh-proxy`.
-* Run it as **root** and **privileged**: SSH mode writes `/etc/ssh/ca.pub`, edits `/etc/passwd` for session users, and mounts `/dev/pts`.
+* Run it as **root** and **privileged**.
 * Mount the CA public key of **every issuer users sign in to the bastion with** at `/var/akeyless/creds/ca.pub`, one key per line. The bastion reads it when it starts, so restart it after a change.
 * Publish its SSH port to users (for example `22` on a load balancer, or `2222`), and set **`EXTERNAL_SSH_PORT`** to that same published port.
-* Its SSH banner is `SSH-2.0-Go`, which tells it apart from a host's OpenSSH.
 
 Example environment:
 
@@ -71,8 +70,8 @@ REDIS_ADDR="akeyless-cache:6379"
 A unified Gateway serves the web bastion at `/sra/web-client`. If you deploy it separately:
 
 * Same image, `REMOTE_ACCESS_TYPE=web`, with its port published.
-* Run it as the **image's own user** (UID 1001), not root. As root, its embedded Postgres fails with `peer authentication failed for user "akeyless"`.
-* Do not run one container with no `REMOTE_ACCESS_TYPE`: that combined mode needs root for SSH and non-root for web, so it fails either way.
+* Run it as the **image's own user**, not root.
+* Run the SSH and web bastions as two separate containers.
 
 ## 4. SSH certificate issuer
 
@@ -90,7 +89,7 @@ akeyless create-ssh-cert-issuer --name /team/ssh-issuer --signer-key-name /team/
   --secure-access-gateway https://gw.example.com
 ```
 
-The issuer must allow the bastion's per-session users (`session_*`) and port forwarding, which database, Kubernetes, and RDP tunnels use.
+The issuer must allow the `session_*` users and port forwarding.
 
 ## 5. Gateway remote access settings
 
@@ -107,12 +106,12 @@ akeyless gateway get remote-access -u $GW --json
 ```
 
 * **Allowed SSH URL:** the SSH bastion's public `host:port`, exactly as users reach it, with **no scheme**. On Gateway 5.6.0 and later, every user allowed to connect to an item can read it.
-* **Allowed URLs:** the **Gateway's own URL**. Akeyless turns it into `<url>/sra/ssh-config` (where the CLI posts session setup) and `<url>/sra/web-client`. If you set the web bastion here, every installed-app connect fails with `invalid character 'p' after top-level value`.
+* **Allowed URLs:** the **Gateway's own URL**, not the web bastion.
 * **Desktop App:** the Secure Web Access URL (for browsers) and the default SSH certificate issuer.
 
 ## 6. Items
 
-Create items with Secure Remote Access enabled, the Gateway, the target host, and the certificate issuer. Leave out a per-item bastion so Connect uses the Gateway's Allowed SSH URL. The Gateway's own identity must be able to read the items and the issuer (a standard Gateway setup already does this).
+Create items with Secure Remote Access enabled, the Gateway, the target host, and the certificate issuer. Leave out a per-item bastion so Connect uses the Gateway's Allowed SSH URL.
 
 ### Databases
 
@@ -179,11 +178,6 @@ akeyless create-secret --name /team/rdp-desktop --value '<desktop password>' \
 
 To open RDP items in remote desktop apps, users also need Read on the item. See [RDP in the Desktop App](doc:rdp-in-the-desktop-app).
 
-### Rules for creating items
-
-* `gateway_details` appears only with `describe-item --gateway-details`. A plain `describe-item` returns it empty; that is not a fault.
-* `dynamic-secret update` resets any setting left out. In particular, `--gateway-url` falls back to `http://localhost:8000`, so pass every setting again on update.
-
 ## 7. Roles and access
 
 ```shell
@@ -211,7 +205,7 @@ The items keep the first issuer. The app signs users in to the bastion with the 
 
 ### Optional: issuers protected by a customer fragment
 
-If the issuer's key is protected by a customer fragment (zero knowledge), only a Gateway holding the fragment can sign with it. The app detects this and asks the issuer's Gateway (or the item's Gateway) to sign the certificate. Make sure that Gateway holds the fragment.
+Make sure the issuer's Gateway holds the fragment.
 
 ## 8. Network
 
@@ -226,7 +220,7 @@ If the issuer's key is protected by a customer fragment (zero knowledge), only a
 | Bastions                | Targets                                            | 22, 3306, 5432, 27017, 1433, 1521, 3389, 6443, … | The sessions themselves           |
 | Gateway                 | Windows hosts (RDP dynamic secrets)                | 5985 (WinRM)                 | Creating temporary Windows users                       |
 
-Database, Kubernetes, and server ports stay internal: only the bastions connect to them. The SSH bastion's control port (9900) does not need to be reachable from users' computers.
+Database, Kubernetes, and server ports stay internal: only the bastions connect to them.
 
 ## 9. Optional: preconfigured sign-in
 
