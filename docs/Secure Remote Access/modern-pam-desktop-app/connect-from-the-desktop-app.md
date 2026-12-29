@@ -17,54 +17,86 @@ If your access rule requires a justification, the app asks for one first. If you
 
 ## Apps you can open
 
-| Route                     | Apps                                                                                                                                                                                                                                                           | How it works                                                                                                                                                  | What the user needs                                                                                                               |
-| :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- |
-| **Akeyless Secure Window** | An in-app, incognito window                                                                                                                                                                                                                                   | Opens the web session inside the app. For databases it offers **Web console** and **SQL terminal**; a Kubernetes cluster opens its `kubectl` console             | **Allow access** on the item                                                                                                      |
-| **Browser**               | Chrome, Edge, Firefox, Brave, Safari, Arc, Vivaldi, Opera, Opera GX, Zen, LibreWolf                                                                                                                                                                            | Opens the session as in the Modern PAM portal                                                                                                                  | **Allow access** on the item                                                                                                      |
-| **Terminals**             | macOS: Terminal, iTerm, Warp, Ghostty, kitty, WezTerm, Alacritty. Windows: Windows Terminal, Command Prompt, WezTerm, Alacritty                                                                                                                                 | Opens an SSH session through the SSH bastion                                                                                                                   | **Allow access**, plus **Read** on an SSH certificate issuer the bastion trusts                                                   |
-| **Database apps**         | DBeaver, TablePlus, Sequel Ace, Postico, MongoDB Compass, HeidiSQL, SQL Server Management Studio, and your own `mysql`, `psql`, `pgcli`, `mongosh`, and `sqlcmd` in a terminal                                                                                    | The client opens already connected, through the SSH bastion                                                                                                   | Same as terminals                                                                                                                 |
-| **Kubernetes apps**       | Lens, OpenLens, Freelens, Headlamp, and your own `k9s` and `kubectl` in a terminal                                                                                                                                                                             | The app opens already connected to the cluster, through the SSH bastion                                                                                       | Same as terminals                                                                                                                 |
-| **Code editors**          | Visual Studio Code, Cursor, Windsurf, VSCodium                                                                                                                                                                                                                  | Remote - SSH to the host, through the SSH bastion                                                                                                             | Same as terminals, on the item's own issuer                                                                                       |
-| **Remote desktop apps**   | Windows App (macOS and Windows), Remote Desktop Connection (Windows)                                                                                                                                                                                            | The app signs in to the remote desktop for the user                                                                                                           | **Allow access**, plus **Read** on the RDP item                                                                                   |
+Under **Open with**, the app offers the apps that fit the item.
+
+<Cards columns={2}>
+  <Card title="Akeyless Secure Window" icon="fa-window-maximize">
+    An in-app, incognito window. Databases also offer **Web console** and **SQL terminal**; Kubernetes clusters open a `kubectl` console.
+
+    **Needs:** access to the item
+  </Card>
+
+  <Card title="Browser" icon="fa-globe" href="/docs/web-apps-and-cloud-consoles-in-the-desktop-app">
+    Chrome, Edge, Firefox, Brave, Safari, Arc, Vivaldi, Opera, Opera GX, Zen, LibreWolf
+
+    **Needs:** access to the item
+  </Card>
+
+  <Card title="Terminals" icon="fa-terminal" href="/docs/ssh-and-vs-code-in-the-desktop-app">
+    macOS: Terminal, iTerm, Warp, Ghostty, kitty, WezTerm, Alacritty. Windows: Windows Terminal, Command Prompt, WezTerm, Alacritty
+
+    **Needs:** access, plus **Read** on an SSH certificate issuer
+  </Card>
+
+  <Card title="Database apps" icon="fa-database" href="/docs/databases-in-the-desktop-app">
+    DBeaver, TablePlus, Sequel Ace, Postico, MongoDB Compass, HeidiSQL, SQL Server Management Studio, and `mysql`, `psql`, `pgcli`, `mongosh`, `sqlcmd`
+
+    **Needs:** access, plus **Read** on an SSH certificate issuer
+  </Card>
+
+  <Card title="Kubernetes apps" icon="fa-dharmachakra" href="/docs/kubernetes-in-the-desktop-app">
+    Lens, OpenLens, Freelens, Headlamp, and `k9s` and `kubectl` in a terminal
+
+    **Needs:** access, plus **Read** on an SSH certificate issuer
+  </Card>
+
+  <Card title="Code editors" icon="fa-code" href="/docs/ssh-and-vs-code-in-the-desktop-app">
+    Visual Studio Code, Cursor, Windsurf, VSCodium, with Remote - SSH to the host
+
+    **Needs:** access, plus **Read** on the item's SSH certificate issuer
+  </Card>
+
+  <Card title="Remote desktop apps" icon="fa-desktop" href="/docs/rdp-in-the-desktop-app">
+    Windows App (macOS and Windows), Remote Desktop Connection (Windows)
+
+    **Needs:** access, plus **Read** on the RDP item
+  </Card>
+</Cards>
+
+Browsers and the Secure Window open through the web bastion. Every other app opens already connected, through the SSH bastion. Click a card for details on that item type.
 
 An app shown greyed out says why under its name:
 
 * **Needs read on the certificate issuer**: ask your admin for Read on the SSH certificate issuer. The browser still works.
 * **Needs read on the item**: remote desktop apps and the Azure CLI need Read on the item. The browser still works.
 
-Details per item type:
-
-* [Databases in the Desktop App](doc:databases-in-the-desktop-app)
-* [SSH and VS Code in the Desktop App](doc:ssh-and-vs-code-in-the-desktop-app)
-* [Kubernetes in the Desktop App](doc:kubernetes-in-the-desktop-app)
-* [RDP in the Desktop App](doc:rdp-in-the-desktop-app)
-* [Web Apps and Cloud Consoles in the Desktop App](doc:web-apps-and-cloud-consoles-in-the-desktop-app)
-
 ## Connection options
 
 The connect drawer shows **Connection options** only when an option applies to the chosen profile. The options match the Modern PAM portal.
 
-| Option                                  | Applies to                                                                 | Description                                                                                                                                                                      |
-| :-------------------------------------- | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Host** and **Add custom target**      | SSH and RDP profiles                                                       | Choose one of the profile's hosts, or add a custom target: a host of your own, with an optional user. Custom targets are kept on this computer per account and profile. Profiles that enforce a host restriction offer only their allowed hosts. |
-| **SSH user**                            | SSH profiles, unless the issuer takes the user from the login              | Pre-filled from the profile, then its issuer, then a custom target's user. Required.                                                                                             |
-| **Extra SSH arguments**                 | SSH profiles                                                               | Optional arguments for the SSH connection to the target.                                                                                                                         |
-| **Namespace**                           | Kubernetes profiles in dynamic mode with allowed namespaces                | Choose from the list, or type one when any namespace (`*`) is allowed. A single namespace is used without asking.                                                               |
-| **Open as: AWS console / AWS CLI**      | AWS profiles that allow both web and CLI and name a bastion issuer         | The AWS console in a browser, or the bastion's AWS CLI terminal with the item's region.                                                                                         |
-| **Certificate issuer for apps and terminals** | Users who can read more than one SSH certificate issuer              | Shows the issuer the app signs in to the bastion with, and a **Change** button to pick another.                                                                                  |
+| Option | What it does |
+| :----- | :----------- |
+| **Host** and **Add custom target** | *SSH and RDP.* Choose one of the profile's hosts, or add a host of your own with an optional user. Custom targets are kept on this computer. Profiles with a host restriction offer only their allowed hosts. |
+| **SSH user** | *SSH.* Pre-filled from the profile or its issuer. Required, unless the issuer takes the user from your sign-in. |
+| **Extra SSH arguments** | *SSH.* Optional arguments for the connection to the target. |
+| **Namespace** | *Kubernetes.* Choose an allowed namespace, or type one when any namespace is allowed. |
+| **Open as** | *AWS.* **AWS console** in a browser, or **AWS CLI** in a terminal with the item's region. |
+| **Certificate issuer for apps and terminals** | *When you can read more than one issuer.* Shows the issuer in use, with **Change** to pick another. |
 
 **Connect** is disabled, with the reason under the profile's details, when the profile is **locked by another user**, its producer or rotator is in a **failed or warning** state, or it is an **Azure profile that blocks concurrent connections** while it is in use.
 
 ## Justification and access requests
 
-Secure Remote Access rules add up across all of a user's roles, the same way as in the Modern PAM portal:
+What **Connect** does depends on your Secure Remote Access rules on the item, the same as in the Modern PAM portal:
 
-| The user's Secure Remote Access rules on the item (all roles combined) | What **Connect** does                                                                                                         |
-| :--------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| **Allow access** only                                                  | Connects with no prompt                                                                                                       |
-| **Justify access only**, with or without **Allow access**, and no **Request access** | Asks for a reason, then connects                                                                               |
-| **Request access** without **Allow access**                            | Shows **Approval needed**: asks for a reason and a duration (15 minutes to 24 hours), sends a request, and opens nothing yet |
-| **Request access** and **Allow access** (with or without **Justify access only**) | Connects with no prompt                                                                                            |
+| Your rules on the item | What **Connect** does |
+| :--------------------- | :-------------------- |
+| **Allow access** | Connects |
+| **Justify access only** | Asks for a reason, then connects |
+| **Request access** | Sends an access request (see below) |
+| **Request access** and **Allow access** | Connects |
+
+Rules from all your roles add up. **Justify access only** asks for a reason even when another role allows access.
 
 **Justification.** The reason is saved with the session's audit record. The app asks on every Connect.
 
