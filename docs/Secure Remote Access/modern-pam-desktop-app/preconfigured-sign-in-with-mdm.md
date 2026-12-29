@@ -7,7 +7,7 @@ metadata:
 ---
 Your organization can preconfigure the sign-in for every user through **MDM** (mobile device management), for example **Jamf**, **Kandji**, **Microsoft Intune**, or **Group Policy**. MDM writes a policy on the computer, and the app reads it every time the sign-in screen opens.
 
-This is the only supported way to preconfigure sign-in. Every customer downloads the same signed app, so the settings cannot be built into the download. They live on the computer:
+The settings live on the computer:
 
 * **macOS**: a configuration profile for the preference domain `com.akeyless.sra.desktop`
 * **Windows**: string values under `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Akeyless\ModernPAM`
@@ -16,7 +16,7 @@ The order does not matter. You can deploy the policy before or after the app is 
 
 > 📘 Version
 >
-> Preconfigured sign-in requires app version **0.1.50** or later. On Windows, the `Akeyless\ModernPAM` registry key is read from version **0.1.54**; earlier versions read `Akeyless\SRA`, which newer versions still read as a fallback when `ModernPAM` is absent.
+> Preconfigured sign-in requires app version **0.1.54** or later.
 
 ## What the user sees
 
@@ -56,14 +56,6 @@ The key names are the same on macOS and Windows.
 
 Method names are trimmed and case-insensitive (`SAML` and `saml` are the same).
 
-The app checks the values before showing anything:
-
-| Field              | Rule                                                                                                                                            |
-| :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Access ID or alias | Required, trimmed, at most 512 characters, no control characters. An invalid identifier keeps the normal sign-in form.                         |
-| Title              | Control characters removed, at most 120 characters. Empty uses the default `Ready to Sign In`.                                                  |
-| Message            | At most 2000 characters. Newlines and tabs are kept; other control characters, including carriage returns, are removed. Empty uses the default. |
-
 Default title: `Ready to Sign In`
 
 Default message:
@@ -87,8 +79,6 @@ The screen locks only for a single SAML, OIDC, or alias sign-in. In every other 
 | Method is `email`, `accessId`, `ldap`, `cert`, or any other value                      | Normal form |
 | `saml` or `oidc` with an empty `prefillAccessId`                                       | Normal form |
 | `alias` with both `prefillAccessId` and `prefillAlias` empty                           | Normal form |
-| Identifier longer than 512 characters or containing a control character                | Normal form |
-| Linux                                                                                  | Normal form |
 
 On macOS, `allowedAuthMethods` must be an **array**. A single string is ignored and `preferredAuthMethod` is used instead. On Windows it is one string, such as `saml`; a comma means more than one method (`saml,oidc`), which keeps the normal form.
 
@@ -260,7 +250,7 @@ To remove it, select the profile in **System Settings** and remove it, then quit
 
 ## Windows: registry policy
 
-The app reads only this key, with read access:
+The app reads this key:
 
 ```text
 HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Akeyless\ModernPAM
@@ -334,7 +324,7 @@ Set-ItemProperty -Path $key -Name preconfiguredSignInMessage -Value "Use your co
 defaults read "/Library/Managed Preferences/com.akeyless.sra.desktop"
 ```
 
-The output lists `preferredAuthMethod`, `allowedAuthMethods`, and `prefillAccessId`. The app is stricter than `defaults read`: it uses a value only when macOS reports it as forced by a profile.
+The output lists `preferredAuthMethod`, `allowedAuthMethods`, and `prefillAccessId`.
 
 **Windows**
 
@@ -353,11 +343,10 @@ To remove the policy, remove the profile or delete the registry values, then qui
 | Symptom                                                   | Cause                                                                                   | Fix                                                                                                                  |
 | :-------------------------------------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
 | The normal method list is shown                           | The app did not accept a single SAML, OIDC, or alias policy                             | Check [When the normal sign-in form is shown](#when-the-normal-sign-in-form-is-shown). On macOS the keys must be forced by a profile; on Windows they must be `REG_SZ` under `HKLM`. |
-| **Sign In** stays disabled                                | The app is still reading the local policy                                               | Quit from the menu bar or tray and reopen. A failed read shows the normal form.                                     |
 | The default title and message are shown                   | The title or message key is missing or empty                                            | Set `preconfiguredSignInTitle` and `preconfiguredSignInMessage`.                                                     |
 | The message is one block                                  | No blank line between paragraphs                                                        | Separate paragraphs with a blank line. A single line break stays in the same paragraph.                              |
 | The identity provider reports an authentication failure   | The access ID does not exist, or its type does not match the method                     | Use the SAML access ID with `saml`, the OIDC access ID with `oidc`, and the alias with `alias`.                      |
 | The old access ID is still shown after changing the profile | The profile was not replaced, or macOS still serves the previous forced value          | Update the profile in your MDM and reinstall it, then quit and reopen the app.                                       |
-| A correct policy is ignored                               | The installed app is older than version 0.1.50                                          | Install the latest version from [artifacts.akeyless.io](https://artifacts.akeyless.io/#sra-desktop), then reopen it. |
+| A correct policy is ignored                               | The installed app is older than version 0.1.54                                          | Install the latest version from [artifacts.akeyless.io](https://artifacts.akeyless.io/#sra-desktop), then reopen it. |
 | The Windows values exist only under `HKCU`                | The app never reads `HKEY_CURRENT_USER`                                                 | Write the values under `HKLM\SOFTWARE\Policies\Akeyless\ModernPAM`.                                                  |
 
