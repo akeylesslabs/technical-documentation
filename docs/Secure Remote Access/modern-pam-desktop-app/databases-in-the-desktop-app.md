@@ -17,9 +17,7 @@ The desktop app opens database items in a desktop client or a command-line clien
 | Microsoft SQL Server         | ✓ (needs a helper procedure)     | ✓                                |
 | Oracle, Redshift, Snowflake  | —                                | ✓                                |
 
-Desktop and command-line clients work with **dynamic secret** items only. Rotated and static database secrets open in a browser, because setting a session password on their account would break them.
-
-Oracle opens in a browser only: the SSH bastion has no command-line support for Oracle (`unsupported producer type "oracle"`).
+Desktop and command-line clients work with **dynamic secret** items only. Rotated and static database secrets, and Oracle, open in a browser.
 
 ## Clients
 
@@ -38,40 +36,15 @@ Oracle opens in a browser only: the SSH bastion has no command-line support for 
 | `sqlcmd` in a terminal                    |       |            |         | ✓          |
 | Any browser, or the Akeyless Secure Window | ✓    | ✓          | ✓       | ✓          |
 
-## What happens on Connect
+## What the user sees
 
-1. The app reads the item and finds the Gateway, the SSH certificate issuer, and the SSH bastion ([How the Desktop App Finds the Gateway and Bastion](doc:how-the-desktop-app-finds-the-gateway-and-bastion)).
-2. It checks the bastion answers, so an unreachable bastion fails at once with a message.
-3. The bundled Akeyless CLI gets a short-lived certificate, asks the Gateway to set up the session, and opens an SSH tunnel to the bastion. The bastion checks the user's access, reads the dynamic secret, and logs in to the database as a temporary user.
-4. The app sets a **one-time password** for that temporary user from the bastion's database console, so the desktop client can sign in without ever seeing the dynamic secret.
-5. The app starts a local relay on `127.0.0.1` and opens the client with the host, port, temporary user, one-time password, and database.
+The client opens already connected and signed in. It shows the server as `127.0.0.1`, because it connects through a local tunnel on the user's computer. The session ends when the client disconnects, or on **Disconnect**.
 
-**Why the client shows `127.0.0.1`.** The client talks to the relay on the user's computer. The relay goes into the SSH tunnel, and the bastion connects to the database on your network. On the database, the session appears as a `tmp_…` user connecting from the bastion.
-
-### Timers
-
-| Timer                                    | Value | What happens                                         |
-| :--------------------------------------- | :---- | :--------------------------------------------------- |
-| Tunnel up                                | 60 s  | Connect fails if the tunnel does not come up         |
-| Database console ready                   | 30 s  | The password step fails                              |
-| First client connection                  | 180 s | A session nobody connects to is closed               |
-| Idle after the last client disconnects   | 30 s  | The session ends                                     |
-
-## Command-line clients
-
-The database's own command-line client (`mysql`, `psql`, `pgcli`, `mongosh`, `sqlcmd`) runs on the same kind of session, signed in as the same temporary user.
-
-* **Where they are found:** by file name in common install locations (Homebrew, including keg-only `mysql-client` and `libpq`, Postgres.app, EDB PostgreSQL, Oracle MySQL, `mssql-tools18` on macOS; the standard `%ProgramFiles%` folders on Windows), then `PATH`. The newest version wins.
-* **The password is never a command-line argument**, so it does not appear in the process list. It is passed through an option-file pipe (`mysql`), the environment (`psql`, `sqlcmd`), or a connect script readable only by the user that deletes itself first (`mongosh`).
-* **The window:** the terminal you last used for SSH (macOS), or a PowerShell console window (Windows). If the tool exits with an error, the window stays open until you press a key, so you can read the message.
-* **When it ends:** 30 seconds after the tool exits, or on **Disconnect**.
-* **Database names** from the item must contain only letters, digits, spaces, and `_ - . $`, and must not start with `-`.
+Command-line clients open in a terminal window, signed in the same way.
 
 ## SQL Server Management Studio
 
-SSMS 18 and later do not accept a password on the command line. The app opens SSMS's **Connect** window on the tunnel with the session user filled in, and puts the one-time password on the clipboard for 90 seconds. Paste the password, select **Trust server certificate** (SSMS 20 and later encrypt by default, and the certificate does not name `127.0.0.1`), and click **Connect**. **Copy password** on the open session puts the password back on the clipboard.
-
-For SQL Server in other clients, the app trusts the server certificate for the same reason. The connection itself travels inside the SSH tunnel.
+The app opens SSMS's **Connect** window with the user filled in, and puts the session password on the clipboard. Paste the password, select **Trust server certificate**, and click **Connect**. **Copy password** on the open session copies the password again.
 
 ## Database requirements
 
@@ -85,16 +58,13 @@ Set these up once per database. See [Desktop App Admin Setup](doc:desktop-app-ad
   ```
 
 * **SQL Server:** install a helper procedure once per server (below).
-* **The SSH certificate issuer** must allow the `session_*` users and port forwarding (`permit-port-forwarding`).
+* **The SSH certificate issuer** must allow port forwarding ([Desktop App Admin Setup](doc:desktop-app-admin-setup)).
 
 ### SQL Server helper procedure
 
-SQL Server lets a login change its own password only by giving the old one, which only the bastion knows. The helper `master.dbo.akeyless_set_session_password` lets an Akeyless session login set its own one-time password, and nothing else:
+SQL Server desktop and command-line clients need the helper procedure `master.dbo.akeyless_set_session_password`, installed once per server. It lets each Akeyless session login set its own session password, and nothing else.
 
-* It changes only the **caller's own** password, and only for an Akeyless session login (`tmp_…`, never a sysadmin).
-* It is signed with a certificate. Only that certificate's login holds `ALTER ANY LOGIN`; session logins only get permission to run the procedure.
-
-Run this as a sysadmin. The certificate password is random, used only to sign, and never stored:
+Run this as a sysadmin:
 
 ```sql
 USE master;
@@ -128,7 +98,7 @@ creation:   CREATE LOGIN [{{name}}] WITH PASSWORD = '{{password}}'; CREATE USER 
 revocation: DROP USER IF EXISTS [{{name}}]; DROP LOGIN [{{name}}];
 ```
 
-Without the helper or the `GRANT`, the app says so, and the browser still works.
+Without the helper, the app says so, and the browser still works.
 
 ## Oracle in a browser
 
