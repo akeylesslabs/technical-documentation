@@ -18,32 +18,35 @@ The examples use these placeholders. Replace them with your own values:
 
 ## Summary
 
-| #  | What                                                                                           | Why                                                                                                                                        |
-| :- | :--------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| 1  | Gateway **5.6.0** or later, unified, with `CLUSTER_URL` set to the address clients use          | Items name their Gateway by this URL. On 5.6.0 and later, every user allowed to connect can read the SSH bastion's address.                |
-| 2  | An SSH bastion published on a port clients reach, with `EXTERNAL_SSH_PORT` set to that port     | This is what `ssh` connects to                                                                                                              |
-| 3  | A web bastion for browsers (served by a unified Gateway at `/sra/web-client`)                   | Browser and Secure Window sessions                                                                                                          |
-| 4  | An SSH certificate issuer whose CA the bastion (and certificate-based SSH targets) trust        | Signs the short-lived certificates installed apps use                                                                                       |
-| 5  | Gateway **Allowed SSH URL** = the bastion's public `host:port`, no scheme                       | How the app finds the bastion                                                                                                               |
-| 6  | Gateway **Allowed URLs** = the Gateway's own URL, **not** the web bastion                       | Session setup goes to the Gateway                                                                                                          |
-| 7  | Gateway **Desktop App** settings: Secure Web Access URL and default SSH certificate issuer      | Browser sessions; items without an issuer of their own use the default                                                                      |
-| 8  | Items with Secure Remote Access enabled, the Gateway, a host, and a certificate issuer          | Gives the app the Gateway, target, and issuer                                                                                              |
-| 9  | A role with a Secure Remote Access rule on the items (and Read on an issuer for installed apps) | Access                                                                                                                                      |
-| 10 | Network: clients reach the Gateway, SSH bastion, and web bastion ports                         | Connectivity                                                                                                                                |
+1. **Gateway** 5.6.0 or later, unified, with `CLUSTER_URL` set to the address clients use. Items name their Gateway by this URL.
+2. **SSH bastion** published on a port clients reach, with `EXTERNAL_SSH_PORT` set to that port.
+3. **Web bastion** for browser and Secure Window sessions (a unified Gateway serves it at `/sra/web-client`).
+4. **SSH certificate issuer** whose CA the bastion trusts. It signs the short-lived certificates installed apps use.
+5. **Gateway remote access settings**: Allowed SSH URL (the bastion's `host:port`), Allowed URLs (the Gateway's own URL), and the Desktop App settings.
+6. **Items** with Secure Remote Access enabled, the Gateway, a host, and a certificate issuer.
+7. **A role** with a Secure Remote Access rule on the items, and Read on an issuer for installed apps.
+8. **Network**: clients reach the Gateway, SSH bastion, and web bastion ports.
 
 ## 1. Gateway
 
 Deploy Gateway **5.6.0 or later** as a unified Gateway with Secure Remote Access. Older Gateways show the SSH bastion's address only to Gateway admins, so other users get a prompt asking for it.
 
-| Variable                                   | Example                              | Required          | Meaning                                                                                       |
-| :----------------------------------------- | :----------------------------------- | :---------------: | :-------------------------------------------------------------------------------------------- |
-| `GATEWAY_ACCESS_ID`, `GATEWAY_ACCESS_TYPE` | `p-xxxxxxxx`, `access_key`           | ✓                 | How the Gateway authenticates to Akeyless                                                    |
-| `CLUSTER_NAME`                             | `pam-gateway`                        | ✓                 | Cluster name                                                                                 |
-| `CLUSTER_URL`                              | `https://gw.example.com`             | ✓                 | The URL clients and items use for this Gateway. **Must match the URL items are created with.** |
-| `UNIFIED_GATEWAY`                          | `true`                               | ✓                 | Unified Gateway and Secure Remote Access mode                                                |
-| `REMOTE_ACCESS_SSH_SERVICE_INTERNAL_URL`   | `http://akeyless-sra-ssh:9900`       | ✓ for SSH and databases | The SSH bastion's control API on the internal network                                  |
-| `REMOTE_ACCESS_WEB_SERVICE_INTERNAL_URL`   | `http://akeyless-sra-web:8888`       | For browsers      | Where the Gateway proxies `/sra/web-client`                                                  |
-| `ALLOWED_ACCESS_PERMISSIONS`               | your admin auth methods              | ✓                 | Who may manage the Gateway. Users who only connect do not need to be listed.                |
+Example environment:
+
+```text
+GATEWAY_ACCESS_ID="p-xxxxxxxx"
+GATEWAY_ACCESS_TYPE="access_key"
+CLUSTER_NAME="pam-gateway"
+CLUSTER_URL="https://gw.example.com"
+UNIFIED_GATEWAY="true"
+REMOTE_ACCESS_SSH_SERVICE_INTERNAL_URL="http://akeyless-sra-ssh:9900"
+REMOTE_ACCESS_WEB_SERVICE_INTERNAL_URL="http://akeyless-sra-web:8888"
+```
+
+* **`CLUSTER_URL`**: the URL clients and items use for this Gateway. It must match the URL items are created with.
+* **`REMOTE_ACCESS_SSH_SERVICE_INTERNAL_URL`**: the SSH bastion on the internal network. Needed for SSH, databases, and Kubernetes.
+* **`REMOTE_ACCESS_WEB_SERVICE_INTERNAL_URL`**: the web bastion on the internal network. Needed for browsers.
+* **`ALLOWED_ACCESS_PERMISSIONS`**: your admin auth methods. Users who only connect do not need to be listed.
 
 Without `CLUSTER_URL`, creating an item with that Gateway fails with `invalid gateway url`, and items carry no Gateway.
 
@@ -209,16 +212,16 @@ Make sure the issuer's Gateway holds the fragment.
 
 ## 8. Network
 
-| From                    | To                                                 | Port                         | Purpose                                                |
-| :---------------------- | :------------------------------------------------- | :--------------------------- | :----------------------------------------------------- |
-| Users' computers        | Akeyless SaaS (`*.akeyless.io`)                    | 443                          | Sign-in, item list, certificates                       |
-| Users' computers        | Gateway                                            | Gateway port (for example 443 or 8000) | Gateway settings, session setup, web client  |
-| Users' computers        | SSH bastion                                        | Published SSH port (for example 22 or 2222) | SSH sessions and tunnels               |
-| Users' computers        | Web bastion (if the Gateway does not serve it)     | Its published port           | Browser sessions                                       |
-| SSH bastion             | Gateway's public `CLUSTER_URL`                     | Gateway port                 | The bastion calls the Gateway at its public URL       |
-| Gateway                 | Akeyless SaaS                                      | 443 outbound                 | Registration, items, dynamic secrets                   |
-| Bastions                | Targets                                            | 22, 3306, 5432, 27017, 1433, 1521, 3389, 6443, … | The sessions themselves           |
-| Gateway                 | Windows hosts (RDP dynamic secrets)                | 5985 (WinRM)                 | Creating temporary Windows users                       |
+| Connection | Port | Used for |
+| :--------- | :--- | :------- |
+| Users → Akeyless SaaS (`*.akeyless.io`) | 443 | Sign-in, item list, certificates |
+| Users → Gateway | Gateway port (for example 443) | Gateway settings, session setup |
+| Users → SSH bastion | Published SSH port (for example 22) | Installed apps |
+| Users → web bastion, if the Gateway does not serve it | Its published port | Browser sessions |
+| SSH bastion → Gateway's `CLUSTER_URL` | Gateway port | Session setup |
+| Gateway → Akeyless SaaS | 443 outbound | Registration, items, dynamic secrets |
+| Bastions → targets | The targets' ports (22, 3306, 5432, 3389, 6443, …) | The sessions |
+| Gateway → Windows hosts | 5985 (WinRM) | RDP dynamic secrets |
 
 Database, Kubernetes, and server ports stay internal: only the bastions connect to them.
 
