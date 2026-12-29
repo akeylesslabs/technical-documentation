@@ -11,16 +11,7 @@ The app runs on **macOS (Apple Silicon)** and **Windows**, and is available from
 
 ## How it works
 
-```text
-  User's computer                                   Your network
- ┌──────────────────────────────┐                  ┌───────────────────────────────────────────┐
- │ Modern PAM Desktop App       │                  │                                           │
- │  • sign-in, item list ───────┼── 443 ──► Akeyless SaaS ◄── 443 ── Gateway (outbound only)    │
- │  • Gateway settings ─────────┼── Gateway port ──► Gateway                                    │
- │  • terminals and apps ───────┼── SSH port ─────► SSH bastion ──► SSH, databases, Kubernetes  │
- │  • browsers ─────────────────┼── Web port ─────► Web bastion ──► SSH, RDP, databases, web    │
- └──────────────────────────────┘                  └───────────────────────────────────────────┘
-```
+![How the Modern PAM Desktop App connects: sign-in to Akeyless SaaS over 443, Gateway settings from the Gateway, installed apps through the SSH bastion, browsers through the web bastion](https://files.readme.io/44da648d9beb55152f1e586cee1b2bd599c7881b0a8d142b66c9c3f9bf95d89e-desktop-app-how-it-works.png)
 
 1. The user signs in with their usual Akeyless auth method (or a sign-in preconfigured by MDM).
 2. The app lists the Modern PAM items the user's roles allow.
@@ -39,16 +30,48 @@ The Gateway must be version **5.6.0** or later.
 
 ## In this section
 
-| Page                                                                                         | What it covers                                                                                       |
-| :------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| [Install the Desktop App](doc:install-the-desktop-app)                                       | Download from the Akeyless Artifacts page, and updating                                             |
-| [Desktop App Sign-In](doc:desktop-app-sign-in)                                               | Email, access ID, alias, SAML, OIDC, LDAP, and certificate sign-in                                   |
-| [Preconfigured Sign-In with MDM](doc:preconfigured-sign-in-with-mdm)                         | Lock the sign-in screen to one SAML, OIDC, or alias sign-in with Jamf, Kandji, Intune, or Group Policy |
-| [Connect from the Desktop App](doc:connect-from-the-desktop-app)                             | Connect, apps per item type, connection options, justification, access requests, and live sessions   |
-| [Databases in the Desktop App](doc:databases-in-the-desktop-app)                             | MySQL, PostgreSQL, MongoDB, and SQL Server in desktop and command-line clients                       |
-| [SSH and VS Code in the Desktop App](doc:ssh-and-vs-code-in-the-desktop-app)                 | SSH in a terminal, and Visual Studio Code Remote - SSH                                               |
-| [Kubernetes in the Desktop App](doc:kubernetes-in-the-desktop-app)                           | The `kubectl` shell, Lens and Headlamp, and your own k9s and kubectl                                 |
-| [RDP in the Desktop App](doc:rdp-in-the-desktop-app)                                         | Windows App and Remote Desktop Connection                                                            |
-| [Web Apps and Cloud Consoles in the Desktop App](doc:web-apps-and-cloud-consoles-in-the-desktop-app) | Web applications, AWS, Azure, and Google Cloud consoles, and the Azure CLI                    |
-| [Desktop App Admin Setup](doc:desktop-app-admin-setup)                                       | Gateway, bastions, certificate issuer, items, roles, and network                                     |
-| [Desktop App Troubleshooting](doc:desktop-app-troubleshooting)                               | Symptoms, causes, and fixes                                                                          |
+<Cards columns={2}>
+  <Card title="Install the Desktop App" href="/docs/install-the-desktop-app" icon="fa-download">
+    Download from the Akeyless Artifacts page, and updating
+  </Card>
+
+  <Card title="Desktop App Sign-In" href="/docs/desktop-app-sign-in" icon="fa-right-to-bracket">
+    Email, access ID, alias, SAML, OIDC, LDAP, and certificate sign-in
+  </Card>
+
+  <Card title="Preconfigured Sign-In with MDM" href="/docs/preconfigured-sign-in-with-mdm" icon="fa-laptop-code">
+    Lock the sign-in screen to one SAML, OIDC, or alias sign-in with Jamf, Kandji, Intune, or Group Policy
+  </Card>
+
+  <Card title="Connect from the Desktop App" href="/docs/connect-from-the-desktop-app" icon="fa-plug">
+    Connect, apps per item type, connection options, justification, access requests, and live sessions
+  </Card>
+
+  <Card title="Databases in the Desktop App" href="/docs/databases-in-the-desktop-app" icon="fa-database">
+    MySQL, PostgreSQL, MongoDB, and SQL Server in desktop and command-line clients
+  </Card>
+
+  <Card title="SSH and VS Code in the Desktop App" href="/docs/ssh-and-vs-code-in-the-desktop-app" icon="fa-terminal">
+    SSH in a terminal, and Visual Studio Code Remote - SSH
+  </Card>
+
+  <Card title="Kubernetes in the Desktop App" href="/docs/kubernetes-in-the-desktop-app" icon="fa-dharmachakra">
+    The kubectl shell, Lens and Headlamp, and your own k9s and kubectl
+  </Card>
+
+  <Card title="RDP in the Desktop App" href="/docs/rdp-in-the-desktop-app" icon="fa-desktop">
+    Windows App and Remote Desktop Connection
+  </Card>
+
+  <Card title="Web Apps and Cloud Consoles in the Desktop App" href="/docs/web-apps-and-cloud-consoles-in-the-desktop-app" icon="fa-globe">
+    Web applications, AWS, Azure, and Google Cloud consoles, and the Azure CLI
+  </Card>
+
+  <Card title="Desktop App Admin Setup" href="/docs/desktop-app-admin-setup" icon="fa-gear">
+    Gateway, bastions, certificate issuer, items, roles, and network
+  </Card>
+
+  <Card title="Desktop App Troubleshooting" href="/docs/desktop-app-troubleshooting" icon="fa-screwdriver-wrench">
+    Symptoms, causes, and fixes
+  </Card>
+</Cards>
