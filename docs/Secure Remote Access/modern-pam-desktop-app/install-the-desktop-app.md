@@ -15,16 +15,12 @@ Download the app from the **Akeyless Artifacts** page: [artifacts.akeyless.io â†
 
 | Platform    | Package                                   | Notes                                                                                                                                                                 |
 | :---------- | :---------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS**   | `modern-pam-desktop-macos-<version>.pkg`  | Apple Silicon. Includes the bundled Akeyless CLI.                                                                                                                     |
-| **Windows** | Microsoft Store                           | Windows x64. Includes the bundled Akeyless CLI. Published only on the Microsoft Store: the Store version is signed, so SmartScreen and Smart App Control do not block it, and the Store keeps it up to date. |
+| **macOS**   | `modern-pam-desktop-macos-<version>.pkg`  | Apple Silicon.                                                                                                                                                        |
+| **Windows** | Microsoft Store                           | Windows x64. The Microsoft Store keeps the app up to date.                                                                                                            |
 
-Each release on the Artifacts page also lists what changed, the minimum Gateway version (currently **5.6.0**), and the version of the bundled Akeyless CLI.
+Each release on the Artifacts page also lists what changed and the minimum Gateway version (currently **5.6.0**).
 
-Both builds open every kind of item (see [Connect from the Desktop App](doc:connect-from-the-desktop-app)): browsers, installed terminals (Terminal, iTerm, Warp, Ghostty, kitty, WezTerm, Alacritty on macOS; Windows Terminal, Command Prompt, WezTerm, Alacritty on Windows), database and Kubernetes apps, code editors, and remote desktop apps (Windows App on macOS, Remote Desktop Connection or Windows App on Windows). The app always uses its own bundled Akeyless CLI, never a CLI you installed yourself.
-
-> ðŸ“˜ Mac App Store build
->
-> A build distributed through the Mac App Store opens items in **browsers only**. The App Sandbox does not allow the Akeyless CLI, so terminals, database apps, Kubernetes apps, and remote desktop apps are not listed. To use them, install the `.pkg` from the Artifacts page.
+Both builds open every kind of item (see [Connect from the Desktop App](doc:connect-from-the-desktop-app)): browsers, installed terminals (Terminal, iTerm, Warp, Ghostty, kitty, WezTerm, Alacritty on macOS; Windows Terminal, Command Prompt, WezTerm, Alacritty on Windows), database and Kubernetes apps, code editors, and remote desktop apps (Windows App on macOS, Remote Desktop Connection or Windows App on Windows).
 
 ## Updating
 
