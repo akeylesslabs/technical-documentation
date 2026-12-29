@@ -1,15 +1,15 @@
 ---
 title: Desktop Application
-slug: sra-desktop-application
 excerpt: ''
 deprecated: false
-hidden: false
+hidden: true
 metadata:
   title: ''
   description: ''
   robots: index
 next:
   description: ''
+slug: sra-desktop-application
 ---
 The Desktop Application is designed to work across Windows and macOS. It enables access to various targets using native clients such as database clients, SSH terminals, or RDP software.
 
