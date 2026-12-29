@@ -45,14 +45,16 @@ A user who is already signed in stays signed in. The policy applies the next tim
 
 The key names are the same on macOS and Windows.
 
-| Key                          | macOS type       | Windows type                 | Description                                                                                                         |
-| :--------------------------- | :--------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------------------ |
-| `preferredAuthMethod`        | String           | `REG_SZ`                     | `saml`, `oidc`, or `alias`. Used only when `allowedAuthMethods` is not set.                                         |
-| `allowedAuthMethods`         | Array of strings | `REG_SZ` (comma-separated)   | When set, this key decides. It must contain exactly one of `saml`, `oidc`, or `alias`.                              |
-| `prefillAccessId`            | String           | `REG_SZ`                     | Access ID of the auth method. Required for `saml` and `oidc`. For `alias`, this or `prefillAlias`.                  |
-| `prefillAlias`               | String           | `REG_SZ`                     | Alias name. Used only with `alias`, and only when `prefillAccessId` is empty.                                       |
-| `preconfiguredSignInTitle`   | String           | `REG_SZ`                     | Optional. Box title.                                                                                                |
-| `preconfiguredSignInMessage` | String           | `REG_SZ`                     | Optional. Box message. Line breaks are kept.                                                                        |
+| Key | Description |
+| :-- | :---------- |
+| `preferredAuthMethod` | `saml`, `oidc`, or `alias`. Used only when `allowedAuthMethods` is not set. |
+| `allowedAuthMethods` | When set, this key decides. It must contain exactly one of `saml`, `oidc`, or `alias`. |
+| `prefillAccessId` | Access ID of the auth method. Required for `saml` and `oidc`. For `alias`, this or `prefillAlias`. |
+| `prefillAlias` | Alias name. Used only with `alias`, and only when `prefillAccessId` is empty. |
+| `preconfiguredSignInTitle` | Optional. Box title. |
+| `preconfiguredSignInMessage` | Optional. Box message. Line breaks are kept. |
+
+**Types.** On macOS every key is a string, except `allowedAuthMethods`, which is an array of strings. On Windows every value is `REG_SZ`, and `allowedAuthMethods` is one string.
 
 Method names are trimmed and case-insensitive (`SAML` and `saml` are the same).
 
@@ -86,35 +88,37 @@ On macOS, `allowedAuthMethods` must be an **array**. A single string is ignored 
 
 Replace `p-your-access-id` with the access ID of your auth method from the Akeyless Console (**Users & Auth Methods**). Access IDs and aliases are identifiers, not secrets.
 
-**SAML**
+<Tabs>
+  <Tab title="SAML">
+    | Key | Value |
+    | :-- | :---- |
+    | `preferredAuthMethod` | `saml` |
+    | `allowedAuthMethods` | `saml` |
+    | `prefillAccessId` | `p-your-saml-access-id` |
+    | `preconfiguredSignInTitle` | `Sign in with Okta` |
+    | `preconfiguredSignInMessage` | `Use your company account.` + blank line + `Click Sign In to continue.` |
+  </Tab>
 
-| Key                          | Value                                          |
-| :--------------------------- | :--------------------------------------------- |
-| `preferredAuthMethod`        | `saml`                                         |
-| `allowedAuthMethods`         | `saml`                                         |
-| `prefillAccessId`            | `p-your-saml-access-id`                        |
-| `preconfiguredSignInTitle`   | `Sign in with Okta`                            |
-| `preconfiguredSignInMessage` | `Use your company account.` + blank line + `Click Sign In to continue.` |
+  <Tab title="OIDC">
+    | Key | Value |
+    | :-- | :---- |
+    | `preferredAuthMethod` | `oidc` |
+    | `allowedAuthMethods` | `oidc` |
+    | `prefillAccessId` | `p-your-oidc-access-id` |
 
-**OIDC**
+    Title and message are omitted, so the defaults are shown.
+  </Tab>
 
-| Key                   | Value                    |
-| :-------------------- | :----------------------- |
-| `preferredAuthMethod` | `oidc`                   |
-| `allowedAuthMethods`  | `oidc`                   |
-| `prefillAccessId`     | `p-your-oidc-access-id`  |
+  <Tab title="Alias">
+    | Key | Value |
+    | :-- | :---- |
+    | `preferredAuthMethod` | `alias` |
+    | `allowedAuthMethods` | `alias` |
+    | `prefillAlias` | `corp/saml` |
 
-Title and message are omitted, so the defaults are shown.
-
-**Alias**
-
-| Key                   | Value        |
-| :-------------------- | :----------- |
-| `preferredAuthMethod` | `alias`      |
-| `allowedAuthMethods`  | `alias`      |
-| `prefillAlias`        | `corp/saml`  |
-
-To use the alias's access ID instead, set `prefillAccessId`. If both are set, `prefillAccessId` is used.
+    To use the alias's access ID instead, set `prefillAccessId`. If both are set, `prefillAccessId` is used.
+  </Tab>
+</Tabs>
 
 ## macOS: configuration profile
 
@@ -271,13 +275,21 @@ All values are `REG_SZ` strings. Write the native 64-bit hive: do not use `Wow64
 
 Go to **Devices** → **Windows** → **Configuration** → **Create** → **Templates** → **Custom**, and add one OMA-URI row per value, with data type **String**:
 
-| OMA-URI                                                                                       | Value              |
-| :-------------------------------------------------------------------------------------------- | :----------------- |
-| `./Device/Vendor/MSFT/Registry/HKLM/SOFTWARE/Policies/Akeyless/ModernPAM/preferredAuthMethod`        | `saml`             |
-| `./Device/Vendor/MSFT/Registry/HKLM/SOFTWARE/Policies/Akeyless/ModernPAM/allowedAuthMethods`         | `saml`             |
-| `./Device/Vendor/MSFT/Registry/HKLM/SOFTWARE/Policies/Akeyless/ModernPAM/prefillAccessId`            | `p-your-access-id` |
-| `./Device/Vendor/MSFT/Registry/HKLM/SOFTWARE/Policies/Akeyless/ModernPAM/preconfiguredSignInTitle`   | `Ready to Sign In` |
-| `./Device/Vendor/MSFT/Registry/HKLM/SOFTWARE/Policies/Akeyless/ModernPAM/preconfiguredSignInMessage` | Your message       |
+Start every OMA-URI with:
+
+```text
+./Device/Vendor/MSFT/Registry/HKLM/SOFTWARE/Policies/Akeyless/ModernPAM/
+```
+
+and end it with the value name:
+
+| OMA-URI ends with | Value |
+| :---------------- | :---- |
+| `preferredAuthMethod` | `saml` |
+| `allowedAuthMethods` | `saml` |
+| `prefillAccessId` | `p-your-access-id` |
+| `preconfiguredSignInTitle` | `Ready to Sign In` |
+| `preconfiguredSignInMessage` | Your message |
 
 Assign the profile to the devices. After it reports success, quit the app and open it again.
 
