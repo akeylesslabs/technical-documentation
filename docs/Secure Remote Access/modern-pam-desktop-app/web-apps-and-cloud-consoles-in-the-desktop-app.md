@@ -36,6 +36,8 @@ Web application items open like the Modern PAM portal's links, through the Akeyl
 
 The page that opens is the item's `url:` tag, else its Secure Remote Access URL, with `https://` added when there is no scheme. Add the `saml-sso` tag for web apps that sign in with SAML.
 
+Direct and web proxy modes need the **Akeyless browser extension** in the browser you choose, as in the Modern PAM portal.
+
 ## Cloud consoles
 
 Cloud dynamic secrets open the same way as web applications (direct, proxy, or isolated), at:
