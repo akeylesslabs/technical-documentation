@@ -26,9 +26,6 @@ Both builds open every kind of item (see [Connect from the Desktop App](doc:conn
 >
 > A build distributed through the Mac App Store opens items in **browsers only**. The App Sandbox does not allow the Akeyless CLI, so terminals, database apps, Kubernetes apps, and remote desktop apps are not listed. To use them, install the `.pkg` from the Artifacts page.
 
-Closing the main window keeps the app running in the menu bar (macOS) or system tray (Windows), together with its open sessions. Use **Quit** to exit and end the sessions.
-
-
 ## Updating
 
 Install a newer version the same way: download the latest `.pkg` from the Artifacts page on macOS, or let the Microsoft Store update the app on Windows. Quit the app first (from the menu bar or tray), because only one copy runs at a time.
