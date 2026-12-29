@@ -352,13 +352,13 @@ To remove the policy, remove the profile or delete the registry values, then qui
 
 ## Troubleshooting preconfigured sign-in
 
-| Symptom                                                   | Cause                                                                                   | Fix                                                                                                                  |
-| :-------------------------------------------------------- | :-------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| The normal method list is shown                           | The app did not accept a single SAML, OIDC, or alias policy                             | Check [When the normal sign-in form is shown](#when-the-normal-sign-in-form-is-shown). On macOS the keys must be forced by a profile; on Windows they must be `REG_SZ` under `HKLM`. |
-| The default title and message are shown                   | The title or message key is missing or empty                                            | Set `preconfiguredSignInTitle` and `preconfiguredSignInMessage`.                                                     |
-| The message is one block                                  | No blank line between paragraphs                                                        | Separate paragraphs with a blank line. A single line break stays in the same paragraph.                              |
-| The identity provider reports an authentication failure   | The access ID does not exist, or its type does not match the method                     | Use the SAML access ID with `saml`, the OIDC access ID with `oidc`, and the alias with `alias`.                      |
-| The old access ID is still shown after changing the profile | The profile was not replaced, or macOS still serves the previous forced value          | Update the profile in your MDM and reinstall it, then quit and reopen the app.                                       |
-| A correct policy is ignored                               | The installed app is older than version 0.1.54                                          | Install the latest version from [artifacts.akeyless.io](https://artifacts.akeyless.io/#sra-desktop), then reopen it. |
-| The Windows values exist only under `HKCU`                | The app never reads `HKEY_CURRENT_USER`                                                 | Write the values under `HKLM\SOFTWARE\Policies\Akeyless\ModernPAM`.                                                  |
+| Symptom | Cause and fix |
+| :------ | :------------ |
+| The normal method list is shown | The app did not accept a single SAML, OIDC, or alias policy. **Fix:** Check [When the normal sign-in form is shown](#when-the-normal-sign-in-form-is-shown). On macOS the keys must be forced by a profile; on Windows they must be `REG_SZ` under `HKLM`. |
+| The default title and message are shown | The title or message key is missing or empty. **Fix:** Set `preconfiguredSignInTitle` and `preconfiguredSignInMessage`. |
+| The message is one block | No blank line between paragraphs. **Fix:** Separate paragraphs with a blank line. A single line break stays in the same paragraph. |
+| The identity provider reports an authentication failure | The access ID does not exist, or its type does not match the method. **Fix:** Use the SAML access ID with `saml`, the OIDC access ID with `oidc`, and the alias with `alias`. |
+| The old access ID is still shown after changing the profile | The profile was not replaced, or macOS still serves the previous forced value. **Fix:** Update the profile in your MDM and reinstall it, then quit and reopen the app. |
+| A correct policy is ignored | The installed app is older than version 0.1.54. **Fix:** Install the latest version from [artifacts.akeyless.io](https://artifacts.akeyless.io/#sra-desktop), then reopen it. |
+| The Windows values exist only under `HKCU` | The app never reads `HKEY_CURRENT_USER`. **Fix:** Write the values under `HKLM\SOFTWARE\Policies\Akeyless\ModernPAM`. |
 
