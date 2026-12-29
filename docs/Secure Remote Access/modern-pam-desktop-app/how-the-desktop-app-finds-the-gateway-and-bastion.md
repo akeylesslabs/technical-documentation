@@ -85,3 +85,4 @@ With Gateway 5.6.0 or later and the [admin setup](doc:desktop-app-admin-setup) c
 | :------------------------- | :----------------------------------------------------------------------------------- |
 | `127.0.0.1:20000–39999`    | Local relays for database, Kubernetes, VS Code, and RDP sessions                     |
 | `127.0.0.1` (one-time)     | A one-time page that launches a browser web session (60 seconds)                     |
+| `127.0.0.1:17891`          | SAML, OIDC, alias, and certificate sign-in return to the app here from the browser   |
