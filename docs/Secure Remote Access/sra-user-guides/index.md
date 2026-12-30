@@ -1,6 +1,5 @@
 ---
 title: Accessing Resources
-slug: sra-accessing-resources
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +9,7 @@ metadata:
   robots: index
 next:
   description: ''
+slug: sra-accessing-resources
 ---
 Use this section for end-user access flows across portal, web, desktop, and CLI-based access paths.
 
@@ -19,7 +19,7 @@ Use this section for end-user access flows across portal, web, desktop, and CLI-
 2. Browser isolation and proxy access: [Web Access (Browsing / Proxy)](https://docs.akeyless.io/docs/sra-web-access-browsing-proxy)
 3. CLI and file transfer workflows: [Akeyless File Transfer and Akeyless SCP](https://docs.akeyless.io/docs/sra-akeyless-scp)
 4. Approval-gated access paths: [Request Access and Approval Flow](https://docs.akeyless.io/docs/sra-request-access-and-approval-flow)
-5. Native client launch workflows: [Desktop Application](https://docs.akeyless.io/docs/sra-desktop-application)
+5. Native client launch workflows: [Desktop Application](https://docs.akeyless.io/docs/modern-pam-desktop-app)
 
 ## Resource Type Mapping
 
