@@ -1226,3 +1226,5 @@
 /docs/secrets -> /docs/static-secrets
 /docs/sign-up-with-email -> /docs/auth-with-email
 /docs/slack-plugin -> /docs/slack-otp
+/docs/sra-desktop-application -> /docs/modern-pam-desktop-app
+/docs/sra-desktop-application-beta -> /docs/modern-pam-desktop-app
