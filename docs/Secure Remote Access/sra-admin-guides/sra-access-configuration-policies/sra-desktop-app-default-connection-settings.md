@@ -1,6 +1,5 @@
 ---
 title: Desktop App Default Connection Settings
-slug: sra-desktop-app-default-connection-settings
 excerpt: ''
 deprecated: false
 hidden: false
@@ -10,6 +9,7 @@ metadata:
   robots: index
 next:
   description: ''
+slug: sra-desktop-app-default-connection-settings
 ---
 Use this page to configure Gateway-managed defaults for Secure Remote Access (SRA) Desktop Application connectivity.
 
@@ -111,6 +111,6 @@ If desktop connections fail after a default update:
 3. Confirm issuer permissions and SRA enablement state.
 4. Review desktop client logs and compare with gateway-side session signals.
 
-For client-side setup and mapping behavior, see [Desktop Application](https://docs.akeyless.io/docs/sra-desktop-application).
+For client-side setup and mapping behavior, see [Desktop Application](https://docs.akeyless.io/docs/modern-pam-desktop-app).
 
 For runtime diagnostics and health signals, see [Cluster and Instance Health](https://docs.akeyless.io/docs/sra-cluster-and-instance-health).
