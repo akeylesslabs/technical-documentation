@@ -44,7 +44,7 @@ All access methods below connect through your deployed Akeyless Gateway. They di
 
 - **&#x20;**[SRA Portal](https://docs.akeyless.io/docs/sra-portal#connect-from-the-secure-remote-access-portal): Akeyless hosts the portal UI for you, but access still routes through your deployed Gateway.
 - **Akeyless CLI**: scriptable, terminal-based access, also routed through your deployed Gateway.
-- **Desktop Application**: a native app installed on the user's machine. The Desktop app creates the connection locally and routes it through your deployed Gateway.
+- [Desktop Application](https://docs.akeyless.io/docs/modern-pam-desktop-app): a native app installed on the user's machine. The Desktop app creates the connection locally and routes it through your deployed Gateway.
 
 ## Supported Resources
 
