@@ -1,12 +1,12 @@
 - account-settings
 - analytics
 - usage-reports
+- billing
 - audit-logs
 - automatic-migration
 - akeyless-agent
 - best-practices
 - aws-best-practices
-- billing
 - bulk-operations
 - dynamic-secrets-user-templating
 - event-center
