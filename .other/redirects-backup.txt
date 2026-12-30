@@ -881,7 +881,6 @@
 /docs/sra-structure-quick-start -> /docs/sra-quick-start-guide
 /docs/supported-resource-types -> /docs/sra-resource-types
 /docs/new-structure-akeyless-console -> /docs/what-is-akeyless
-/docs/sra-desktop-application -> /docs/sra-desktop-application-beta
 /docs/Z2F0ZXdheS -> /docs/what-is-akeyless
 /docs/aws-iam-auth-method -> /docs/auth-with-aws
 /docs/dW5pdmVyc2 -> /docs/what-is-akeyless
