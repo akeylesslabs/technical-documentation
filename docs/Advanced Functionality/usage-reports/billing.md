@@ -10,43 +10,100 @@ metadata:
 next:
   description: ''
 ---
-## Finding the Right Pricing Option
+Akeyless offers two plans: **Free** and **Enterprise**. Free has fixed limits. Enterprise is tailored to the quantities you purchase for each product. Current plan details are on the [Akeyless pricing page](https://www.akeyless.io/pricing/).
 
-Akeyless is priced monthly, based on the package you select. The package types are Free, Team, and Enterprise, and their full detail can be found [here](https://www.akeyless.io/pricing/).
+This page covers plans, what counts toward your bill, and where to find billing in the Console. To monitor consumption, see [Usage Reports](https://docs.akeyless.io/docs/usage-reports).
 
-### How to Select a Package
+## Plans
 
-The three packages are tiered, meaning the higher up you go, the more features and options you open. There are a few important features to note when selecting a package:
+### Free plan limits
 
-* **Clients**: An Akeyless Client is a unique identity, such as an application, user, or machine, that consumes secrets and/or authenticates itself through the Akeyless Secret Orchestration. If you wish to try out the system and see if it fits your organization, you might not need many clients. However, if you scale up, you will eventually need to use more. Note that registration and reception of the same uniquely identified client are counted as one client per month.
+| Product | Included in Free | Enterprise only |
+| --- | --- | --- |
+| Secrets Management | 5 clients; 500 static, 5 dynamic and 5 rotated secrets; 3 targets; 1 OIDC app; 1 SSH and 1 PKI certificate issuer; 1 encryption key | HSM integration |
+| Multi-Vault Governance | 5 clients; 1 Universal Secrets Connector; 1 encryption key | |
+| Certificate Lifecycle Management | 5 managed certificates; 1 certificate issuer; 1 CA integration | Auto-renewal, provisioning, discovery, ACME, encryption keys, HSM integration |
+| Encryption and KMS | 1,000 transactions per day; 5 encryption keys; limited encryption operations | Multi-cloud KMS, tokenization, code signing, KMIP and TDE, HSM integration |
+| Modern PAM (Secure Remote Access) | 5 users; 5 static, 5 dynamic and 5 rotated secrets; 3 targets; 1 SSH and 1 PKI certificate issuer; session management | Session recordings, desktop application, encryption keys |
+| Password Manager | 3 users; 50 passwords | Gateway clusters |
+| SecretlessAI™ | 5 AI agent clients; 100 session opens per client per day; 3 targets | |
+| Agentic Runtime Authority | 5 AI agent clients; 100 session opens per client per day | Intent-based policies, runtime reporting dashboard, database, cloud and server targets |
 
-* **Support**: The free tier is not eligible for special customer support, and our team might take some time to respond to tickets. The Team tier is eligible for our Silver-level support, which offers more thorough support, and the Enterprise tier offers 24/7 support and preferred status.
+Across products, the Free plan also has these limits:
 
-* **Customizability**: The higher up the tiers you go, the more you can customize and narrow down the access and permissions of different entities in your system to allow maximum efficiency with minimum redundancy. If you want accurately and clearly defined roles, you may want to consider the Team or Enterprise tier.
+- One Gateway cluster (not included for Password Manager).
+- Log and event forwarding and Zero Knowledge mode are not included.
+- SAML, OIDC and LDAP authentication, Universal Identity™ and certificate-based authentication are not included.
 
-* **Gateways**: The Akeyless Gateway adds extra protection between your private network and the cloud, acting as a SaaS extension of our core services, the stateless Gateway ensures service continuity and recovery. There is no need to alter any network infrastructure to work with your internal organizational resources. Lower-tier accounts can create a single gateway. While a single gateway might be enough for smaller organizations, we recommend considering creating a cluster of gateways when scaling up.
+### Enterprise plan
 
-## Checking and Updating Your Billing in the Akeyless Console
+Enterprise unlocks the capabilities above, with quotas set by your agreement. To get a quote, select **Talk to an Expert** on the [pricing page](https://www.akeyless.io/pricing/).
 
-On the top right corner of the screen, you will see your icon.
-Tap the icon and select account settings. After selecting this, you will be transferred to a screen with a "Billing Information" label. Selecting this will lead you to your billing area.
+### Support tiers
 
-### First Time Purchases
+Support is defined by the support tier in your agreement. The [Service Level Agreement](https://www.akeyless.io/service-level-agreement/) has the full terms.
 
-If you are currently on the free tier, you will see the following screen:
+| | Silver | Gold | Platinum |
+| --- | --- | --- | --- |
+| Support hours | Best effort | 24×7 | 24×7 |
+| Severity 1 response time | Best effort | 2 hours | 30 minutes |
+| Technical contacts | 1 | 2 | 5 |
+| Named Customer Success Engineer | No | No | Yes |
+| Daily transaction quota per client | 2,000 | 4,000 | 6,000 |
+| Maximum transactions per client per minute | 200 | 600 | 800 |
 
-![Illustration for: First Time Purchases If you are currently on the free tier, you will see the following screen.](https://files.readme.io/7edb2a1-bill1.jpg)
+## What counts toward your bill
 
-Selecting **Buy Now** will lead you to a form within which you can fill in your details and make a purchase:
+Each product is measured in its own unit.
 
-![Illustration for: Selecting Buy Now will lead you to a form within which you can fill in your details and make a purchase.](https://files.readme.io/77ddc02-bill2.jpg)
+| Unit | Used for | What counts as one | How it is measured |
+| --- | --- | --- | --- |
+| Client | Secrets Management and Modern PAM | A human user, application or server that initiates a remote session with Akeyless | Distinct clients, counted monthly |
+| User | Password Manager | A person who consumes passwords through the web extension, console or mobile app | Distinct users, counted monthly |
+| Connector | Multi-Vault Governance | An external vault connection (see below) | Distinct connectors, counted monthly |
+| Certificate | Certificate Lifecycle Management | A valid (non-expired) certificate managed by Akeyless | Highest number of valid certificates during the contract year |
+| Transaction | Encryption and KMS | A key operation, such as creating, retrieving, rotating or using a key | Monthly total |
+| KMIP/TDE application | Encryption and KMS | A KMIP client, or a database instance that uses Akeyless TDE | Counted monthly |
+| Tokenizer | Encryption and KMS | A Tokenizer object | Counted monthly |
+| Cloud account | Cloud KMS | An AWS account, Azure subscription or Google Cloud project with keys synced to it | Counted monthly |
+| HSM integration | Add-on | A connection between an Akeyless Gateway and an external HSM | Counted annually |
 
-If you wish to set up an Enterprise tier account, select **Schedule Demo** and fill in the request form that will pop up.
+### Clients
 
-### Updating an Existing Payed Account
+Multiple instances of the same application count as one client. For Kubernetes, a client is identified by Access ID, cluster and namespace. For the identifier used by each authentication method, see [Akeyless Clients](https://www.akeyless.io/akeyless-clients/).
 
-If you are already on the Teams tier, you will instead see this screen:
+### Daily transaction quota per client
 
-![Illustration for: Updating an Existing Payed Account If you are already on the Teams tier, you will instead see this screen.](https://files.readme.io/9ce22e9-bill3.jpg)
+Each client has a daily transaction quota set by your support tier. Going over it is allowed, but each additional block of transactions the size of the quota counts as an additional client. For example, with a 2,000 quota, a client that makes 6,000 transactions in a day counts as three clients.
 
-There, you can update your credit information or cancel your plan.
+### Connectors
+
+| External vault | One connector per |
+| --- | --- |
+| AWS Secrets Manager | Target (one AWS account and region) |
+| GCP Secret Manager | Target (one GCP project) |
+| Azure Key Vault | Key Vault |
+| HashiCorp Vault | Vault |
+| Kubernetes Secrets | Cluster, for every block of up to 10 namespaces |
+
+For AWS and GCP, several connectors on the same target count once. Separate targets count separately, even if they point to the same account or project.
+
+### Exceeding your quota
+
+Akeyless may notify you when usage approaches or exceeds a purchased quota. Usage above the quota is reconciled and invoiced at the end of the 12-month contract period.
+
+## Manage billing in the Console
+
+Only account administrators can access billing.
+
+1. In the Akeyless Console, select your user icon in the top-right corner.
+2. Select **Account Settings**.
+3. Open the billing area.
+
+### Upgrade from Free
+
+Select **Talk to an Expert** on the [pricing page](https://www.akeyless.io/pricing/) to discuss an Enterprise agreement.
+
+### Track your usage
+
+See [Usage Reports](https://docs.akeyless.io/docs/usage-reports) for usage dashboards, exports, permissions, alerts and organization-wide views across accounts.
