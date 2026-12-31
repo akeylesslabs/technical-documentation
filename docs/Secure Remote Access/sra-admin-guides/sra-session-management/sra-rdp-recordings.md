@@ -10,7 +10,7 @@ metadata:
 next:
   description: ''
 ---
-RDP Session Recording is managed entirely through your Gateway's console under the **Remote Access** section in the Gateway settings. These sessions generate video recordings that can be uploaded to **Amazon S3**, **S3-compatible object storage** (for example, NetApp StorageGRID), or **Azure Blob Storage** for secure storage, or can be saved locally.
+RDP Session Recording is configured in your Gateway's console under the **Remote Access** section in the Gateway settings, or with the CLI. These sessions generate video recordings that can be uploaded to **Amazon S3**, **S3-compatible object storage** (for example, NetApp StorageGRID), or **Azure Blob Storage** for secure storage, or can be saved locally.
 
 Use this page together with [Sessions Overview](https://docs.akeyless.io/docs/sra-sessions-overview) to correlate session inventory records with recording storage location and retrieval path.
 
@@ -18,7 +18,7 @@ For backend sizing, retention windows, and lifecycle policy planning, use [Stora
 
 > ℹ️ **Note:**
 >
-> If you are working with browser-based Zero Trust Web Access recordings, use [Zero Trust Web Access on K8s](https://docs.akeyless.io/docs/sra-web-access-on-k8s).
+> If you are working with browser-based Zero Trust Web Access recordings, use [Web Access Session Recording](https://docs.akeyless.io/docs/sra-web-access-session-recording).
 
 RDP recordings support configurable quality, compression, and encryption for stored sessions.
 
@@ -30,7 +30,7 @@ Before setting up RDP session recording, ensure the following prerequisites are 
 
 For deployments in non-default account regions, ensure account region and authentication endpoint configuration are aligned:
 
-* Verify `UAM_ADDR` environment variable in bastion deployment matches your account's region.
+* Verify that your Gateway and, for standalone bastion deployments, the bastion's `VAULT_URL` point to the Akeyless endpoint for your account's region.
 * Confirm account region setting in Gateway console under **Remote Access** configuration.
 * Test RDP connection initiation before enabling recording to confirm the session succeeds.
 
@@ -41,7 +41,7 @@ When account region and authentication endpoint are misaligned, RDP sessions may
 If RDP sessions terminate immediately after authentication succeeds (browser tab closes without error):
 
 1. Review bastion authentication logs for errors during RDP session initiation.
-2. Verify `UAM_ADDR` matches your account's region.
+2. Verify that the configured Akeyless endpoint matches your account's region.
 3. Check browser console and network traffic for WebSocket connectivity issues.
 4. Confirm Gateway Remote Access configuration in console.
 
@@ -73,7 +73,7 @@ SRA supports compressing and encrypting RDP session recordings to optimize stora
 
 #### Quality (Resolution)
 
-Choose the output resolution for the encoded video file (default is `1280×720`).
+Choose the quality of the encoded video file: `low` (`854×480`), `medium` (`1280×720`, default), or `high` (`1920×1080`).
 
 #### Compression (gzip)
 
@@ -88,17 +88,22 @@ Protect recordings at rest with encryption.
 * **Algorithm:** Encryption uses Akeyless-supported key types.
 * **Scope:** Entire video payload is encrypted after encoding (and after optional compression).
 * **Access:** Only authorized users with the appropriate permissions can decrypt and access the file.
+* **Permissions:** The privileged identity that SRA uses needs permission to encrypt with the key and to read it.
 
 #### File Naming & Formats
 
-The final file name indicates which operations were applied:
+The recording is an `.m4v` video file named `<session ID>-<connection name>.m4v`. The final file name indicates which operations were applied:
 
-* **Encrypted (no compression):** `*.enc`
-* **Compressed, then encrypted:** `*.enc.gzip`
+* **No compression or encryption:** `*.m4v`
+* **Compressed:** `*.m4v.gz`
+* **Encrypted:** `*.m4v.enc`
+* **Compressed, then encrypted:** `*.m4v.gz.enc`
+
+With a classic key, the key version appears before `.enc`, for example `*.m4v.gz.v2.enc`. The file is encoded and saved or uploaded after the session ends.
 
 > _Note:_ Compression occurs before encryption to preserve compression efficiency; the final artifact reflects both operations in its suffix.
 
-#### How Encoding Runs
+#### Decrypting Recordings
 
 If the recording key is a classic key, the file name carries the key version, for example `session-host.m4v.v2.enc`. Decrypt it with the [decrypt command](https://docs.akeyless.io/docs/cli-reference-encryption-keys#decrypt):
 
@@ -106,7 +111,7 @@ If the recording key is a classic key, the file name carries the key version, fo
 akeyless decrypt -k <key name> --version 2 --in <file> --out <file>
 ```
 
-The version is required.
+The version is required. If the recording was also compressed, decompress the decrypted file with `gunzip`.
 
 #### Where to Configure
 
@@ -119,11 +124,17 @@ The version is required.
 
 Here are the options for storing RDP recordings:
 
+> ℹ️ **Tip:**
+>
+> Before using recording in production, verify the storage credentials and permissions with a test session.
+
 ### Local
 
 Local session recordings will be stored inside the SRA server under `/home/akeyless/recordings`.
 
-Retention for local storage depends on host disk lifecycle and your operational cleanup policy.
+Retention for local storage depends on host disk lifecycle and your operational cleanup policy. Local recordings are not cleaned up automatically.
+
+On Kubernetes with the `akeyless-gateway` chart, configure `sra.webConfig.persistence.volumes` to keep recordings across pod restarts. With more than one replica, use storage that all replicas can share.
 
 ### Amazon S3
 
@@ -131,7 +142,7 @@ When storing RDP session recordings in Amazon S3, the user can choose between tw
 
 #### Use Gateway Identity
 
-With this option, the system uses the Gateway’s instance identity (such as an IAM Role) to authenticate with AWS. The user needs to provide the following details:
+With this option, the system uses the cloud identity (such as an IAM Role) available to the SRA web bastion pod or container, which uploads the recording. Grant that identity permission to upload objects to the bucket (`s3:PutObject`). The user needs to provide the following details:
 
 * **Region** (required): The AWS region where the S3 bucket is located.
 * **Bucket Name**: The name of the S3 bucket where the recordings will be uploaded.
@@ -149,19 +160,16 @@ With this option, the user provides explicit AWS credentials for authentication.
 * **Bucket Name**: The name of the S3 bucket where the recordings will be stored.
 * **Bucket Prefix**: A folder structure within the bucket to organize the recordings.
 
-### S3-Compatible Object Storage (for example, NetApp StorageGRID)
+### S3-Compatible Object Storage (NetApp StorageGRID)
 
-For S3-compatible platforms, configure the S3 connection with a custom endpoint URL.
+In the Gateway console, under **RDP Recordings**, select **NetApp StorageGRID** as the storage type, and provide the following values:
 
-Use the following values:
-
-* **Endpoint URL** (required): The S3-compatible endpoint, for example `https://<storagegrid-host>:<port>`.
-* **Access Key ID** (required): The access key used for S3 API authentication.
+* **Endpoint URL** (required): The S3-compatible API endpoint URL of your object storage.
+* **Region** (required): The region of the bucket.
+* **Access Key Id** (required): The access key used for S3 API authentication.
 * **Secret Access Key** (required): The secret access key paired with the access key ID.
 * **Bucket Name** (required): The bucket where recordings will be stored.
 * **Bucket Prefix** (optional): A folder path inside the bucket for organizing recordings.
-
-SRA uses the standard S3 API for this flow. This allows recording uploads to compatible object storage providers without requiring AWS-specific identity integration.
 
 Use object lifecycle policy in the target platform to enforce retention windows.
 
@@ -171,7 +179,7 @@ For storing RDP session recordings in Azure Blob Storage, the user can also sele
 
 #### Use Gateway Identity
 
-This option allows the system to use the Gateway’s identity (such as Managed Identity) for authentication with Azure. The user must provide the following details:
+This option uses the identity (such as Managed Identity) available to the SRA web bastion pod or container, which uploads the recording. Grant it a role that can create containers and write blobs, for example **Storage Blob Data Contributor** on the storage account. The user must provide the following details:
 
 * **Storage Account Name** (required) The name of the Azure Storage Account where the recordings will be uploaded.
 * **Storage Container Name** (required): The container within the Storage Account where recordings will be saved.
@@ -198,7 +206,6 @@ akeyless gateway update remote-access-rdp-recording \
 --aws-storage-region <your-region> \
 --aws-storage-bucket-name <S3-bucket-name> \
 --aws-storage-bucket-prefix <S3-bucket-prefix> \
---aws-storage-endpoint-url <optional-s3-compatible-endpoint-url> \
 --aws-storage-access-key-id <optional-explicit-key-id> \
 --aws-storage-secret-access-key <optional-explicit-access-key>
 ```
@@ -218,6 +225,8 @@ akeyless gateway update remote-access-rdp-recording \
 --rdp-session-recording true \
 --rdp-session-storage local
 ```
+
+To set quality, compression, and encryption with the CLI, use the `--rdp-session-recording-quality`, `--rdp-session-recording-compress`, and `--rdp-session-recording-encryption-key` flags.
 
 ## Related Pages
 

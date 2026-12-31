@@ -23,11 +23,11 @@ Recorded size depends on codec settings, session duration, and user interaction 
 
 Use these planning ranges as initial estimates:
 
-| Session type              | Typical artifact                      | Planning range                                                                     | Lower-band scenario                                                 | Upper-band scenario                                                                 |
-| ------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| RDP video recording       | Encoded video (`.enc` or `.enc.gzip`) | Approximately `150 MB` to `1.5 GB` per hour                                        | Mostly static admin tasks, low screen-change rate, shorter sessions | High-motion UI activity, frequent full-screen refreshes, longer continuous sessions |
-| Web access recording      | Browser session video artifact        | Approximately `100 MB` to `1.2 GB` per hour                                        | Form-based workflows and low navigation churn                       | Media-heavy pages, frequent page reloads, high interaction density                  |
-| SSH and terminal sessions | Text command transcript and metadata  | Usually much smaller than video artifacts; plan by retention count and audit needs | Short command-only sessions with minimal output                     | Long sessions with verbose command output and frequent file/content dumps           |
+| Session type              | Typical artifact                                    | Planning range                                                                     | Lower-band scenario                                                 | Upper-band scenario                                                                 |
+| ------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| RDP video recording       | Encoded video (`.m4v`, optionally `.gz` and `.enc`) | Approximately `150 MB` to `1.5 GB` per hour                                        | Mostly static admin tasks, low screen-change rate, shorter sessions | High-motion UI activity, frequent full-screen refreshes, longer continuous sessions |
+| Web access recording      | Browser session video artifact                      | Approximately `100 MB` to `1.2 GB` per hour                                        | Form-based workflows and low navigation churn                       | Media-heavy pages, frequent page reloads, high interaction density                  |
+| SSH and terminal sessions | Text command transcript and metadata                | Usually much smaller than video artifacts; plan by retention count and audit needs | Short command-only sessions with minimal output                     | Long sessions with verbose command output and frequent file/content dumps           |
 
 Treat these ranges as sizing inputs, not hard limits. Validate with representative workloads before final capacity commitments.
 
@@ -63,11 +63,13 @@ For initial planning before full measurements are available:
 RDP recording storage supports:
 
 * Amazon S3
-* S3-compatible object storage
+* S3-compatible object storage (NetApp StorageGRID)
 * Azure Blob Storage
 * Local filesystem on the SRA host
 
 Use [RDP Recordings](https://docs.akeyless.io/docs/sra-rdp-recordings) for backend configuration flags and examples.
+
+Before using recording in production, verify the storage credentials and permissions with a test session.
 
 ## Retention and Cleanup Strategy
 
