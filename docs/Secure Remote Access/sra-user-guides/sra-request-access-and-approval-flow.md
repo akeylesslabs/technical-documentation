@@ -28,8 +28,22 @@ Before testing this flow, confirm:
 
 1. The user can sign in to the SRA portal.
 2. The target is visible to the user but requires approval before launch.
-3. Approver assignment and notification routing are already configured for your environment.
+3. The requester and the approver hold the required [SRA capabilities](https://docs.akeyless.io/docs/sra-rbac-model) on the item.
 4. Session mode prerequisites are configured for the target type (for example, web, SSH, or RDP).
+
+Grant the capabilities with SRA rules:
+
+```shell
+# Requester
+akeyless set-role-rule --role-name <REQUESTER_ROLE> --path "<ITEM_PATH>" --rule-type sra-rule --capability request_access
+
+# Approver
+akeyless set-role-rule --role-name <APPROVER_ROLE> --path "<ITEM_PATH>" --rule-type sra-rule --capability approval_authority
+```
+
+SRA approvals require neither the item `read` permission nor the **Approve Access Request** role permission. SRA access requests apply to items.
+
+To notify approvers, configure an Event Forwarder in the [Event Center](https://docs.akeyless.io/docs/event-center).
 
 For portal access and target discovery, see [Portal Login and Target Discovery](https://docs.akeyless.io/docs/sra-portal).
 
@@ -41,53 +55,53 @@ Use this sequence from the requester perspective:
 2. Open the relevant application area (for example, web, SSH, or desktop target list).
 3. Search and select the target.
 4. Choose the request action shown for approval-gated access.
-5. Enter required request details:
+5. Enter the request details:
+   - **Comment**: The reason for access, up to 300 characters.
+   - **Duration**: 1 hour by default, up to 24 hours. The duration can be set in hours or minutes.
+6. Submit the request.
+7. Confirm that the portal shows **Pending Approval**. To send the request again, select **Resend**.
 
-* Access justification
-* Requested duration (if your workflow exposes this field)
-* Any ticket or operational context required by policy
-
-1. Submit the request.
-2. Confirm request status changes to a pending state in the portal.
+> ℹ️ **Note:**
+>
+> Request comments cannot contain URLs. To reference a ticket, enter the ticket number.
 
 If the request does not appear, refresh the target view and verify you are in the correct target scope.
 
-## Request Creation
+A useful comment states why access is needed now and which action is planned.
 
-In the portal, users select a target and submit an access request when direct launch is not allowed by policy.
+## Request Access from the CLI
 
-Request payload can include target context and operational justification, based on your policy and workflow design.
+Run `akeyless connect` with the `--name` (`-n`) flag for an item that requires approval:
 
-Minimum request content should be specific enough for approver risk assessment.
+```shell
+akeyless connect -n "<ITEM_PATH>" -v <SRA_SSH_HOST>:<SRA_SSH_PORT> -J "<REASON>" --requested-ttl <MINUTES>
+```
 
-Recommended request text includes:
+The `-J` and `--requested-ttl` flags are optional. The duration is 60 minutes by default, up to 1440 minutes. The command sends the request and ends without starting a session. After approval, run the command again to connect.
 
-1. Why access is needed now.
-2. Which target action is planned.
-3. How long access is expected to be used.
+## Justify Access
 
-## Approval Stage
+A user who holds **Justify Access Only** connects without approval, after entering a reason. In the portal, enter the reason when prompted. In the CLI, enter it at the prompt or pass it with the `-J` flag:
 
-Approvers receive request notifications through the configured organizational workflow.
-
-Approval decisions should enforce least-privilege and expected session duration boundaries.
+```shell
+akeyless connect -n "<ITEM_PATH>" -v <SRA_SSH_HOST>:<SRA_SSH_PORT> -J "<REASON>"
+```
 
 ## Approver Steps
 
 Use this sequence from the approver perspective:
 
-1. Open the incoming request in your configured approval channel.
+1. In the Akeyless Console, open the request on the **Access Requests** page or in the [Event Center](https://docs.akeyless.io/docs/event-center).
 2. Verify requester identity and target context.
-3. Validate business justification and requested duration.
-4. Approve only the minimum duration needed for the task.
-5. Reject requests that lack sufficient justification or violate policy.
-6. Add decision notes when your workflow supports audit comments.
+3. Validate the business justification and requested duration.
+4. Approve only the duration needed for the task. The approver can shorten or extend the requested duration, up to 24 hours.
+5. Deny requests that lack sufficient justification or violate policy.
 
-After approval, confirm the requester can launch only within the approved window.
+Approvers cannot approve their own requests.
 
 ## Time-Limited Access Grants
 
-Approved access is expected to be temporary and bounded by policy controls.
+The access window starts when the request is approved, not when the session is first launched. A request that gets no decision within 12 hours expires.
 
 After the grant window closes, users must submit a new request unless policy permits direct access.
 
@@ -127,16 +141,18 @@ For session monitoring after approval, see [Session Management](https://docs.ake
 
 ## Audit Events
 
-Account Audit Logs record an access request from submission through to decision:
+Account Audit Logs record the following actions for SRA justifications and access requests:
 
-| Event | When |
+| Audit action | When |
 | --- | --- |
-| `apply-justification` | User connects with a justification (`akeyless connect --justification`) |
-| `request-access` | User requests access (`akeyless connect --requested-ttl`) |
-| `access-request-approved` | Approver approves |
-| `access-request-denied` | Approver denies |
-| `access-request-expired` | A pending request gets no decision within 12 hours and expires automatically |
+| `sra_connection_justified` | User connects with a justification |
+| `sra_access_requested` | User requests access |
+| `sra_access_request_approved` | Approver approves |
+| `sra_access_request_denied` | Approver denies |
+| `sra_access_request_expired` | A pending request gets no decision within 12 hours and expires automatically |
 
-Approve and deny events also include the original requester, the approver, and the duration requested and granted.
+Approve and deny entries also include the original requester and the approver. Approve entries include the duration granted.
 
-A justification or request needs the `sra_require_justification` or `sra_request_for_access` capability on the user's Access Role; without it the call is refused and no request is created. Approving a request needs the `sra_approval_authority` capability.
+Event Forwarders use separate event types: `apply-justification`, `request-access`, `access-request-approved`, `access-request-denied`, and `access-request-expired`. Use the audit actions to filter audit logs, for example in a SIEM (Security Information and Event Management) system.
+
+A justification requires the `justify_access_only` capability, and a request requires the `request_access` capability. Approving a request requires the `approval_authority` capability.

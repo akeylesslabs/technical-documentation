@@ -184,6 +184,10 @@ Gets the item details
 
 `--services-details[=false]`: Include all associated services details
 
+`--der-certificate-format[=false]`: Return certificate values in DER format when relevant
+
+`--item-custom-fields-details[=false]`: Include custom fields details in the response
+
 `--accessibility[=regular]`: For an item in a user's personal folder [regular/personal]
 
 #### Output
@@ -274,9 +278,9 @@ List of all accessible items
 
 #### Flags
 
-`-t, --type`: The item types list of the requested items. If it is empty, all item types are returned, options: [key, static-secret, dynamic-secret, rotated-secret, ssh-cert-issuer, pki-cert-issuer, classic-key]
+`-t, --type`: The item types list of the requested items. If it is empty, all item types are returned, options: [key, static-secret, dynamic-secret, rotated-secret, ssh-cert-issuer, pki-cert-issuer, classic-key, oidc-app, certificate, mvg]
 
-`--sub-types`: Optional the items sub types
+`--sub-types`: Optional the items sub types: `generic`, `password`, `file`, an MCP secret type (`token`, `oauth_client_credentials`, `oauth_authorization_code`), a Dynamic Secret type (for example, `aws`, `mysql`), or a Rotated Secret target type (Rotated Secrets on a linked target match `linked`)
 
 `--filter`: Filter by item name or part of it
 
@@ -286,7 +290,9 @@ List of all accessible items
 
 `--advanced-filter`: Filter by item name, username, website, or part of it
 
-`--ara-only[=false]`: Filter by items with Agentic Runtime Authority functionality enabled
+`--ara-only[=false]`: Filter by AI Connectors that an Agentic Runtime Authority rule lets the caller use
+
+`--ai-connector-only[=false]`: Filter by items that are AI Connectors. To list AI Connectors, use `ai-connector list` instead. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors)
 
 `--current-folder[=false]`: List only items in the current folder (excludes subfolders)
 
@@ -575,6 +581,8 @@ Note: The operation is allowed only for admin user
 
 `--enable-ai-insights`: Enable AI insights [`true`/`false`]
 
+`--enable-ai-quorum`: Enable AI Quorum checks account-wide. Quorum models are consulted in addition to the Default model before a risky action is allowed [`true`/`false`]. To turn AI Quorum on for an AI Connector, use `ai-connector add --enable-ai-quorum`. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors)
+
 `--enable-item-sharing`: Enable sharing items [`true`/`false`]
 
 `--item-locking-enabled`: Enable item locking feature [`true`/`false`]
@@ -695,6 +703,18 @@ Examples: `--rotate-after-disconnect true`, `--rotate-after-disconnect 0`, `--ro
 `--accessibility[=regular]`: For an item in a user's personal folder [`regular`/`personal`]
 
 `--delete-protection`: Protection from accidental deletion of this object [`true`/`false`]
+
+The following Agentic Runtime Authority flags still work, but to manage AI Connectors use `ai-connector add` instead. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors).
+
+`--input-rule`: Agentic input rule in `name=...,rule=...` format, for example: `name=rule1,rule=Sanitize input`. To specify multiple rules, repeat the flag
+
+`--output-rule`: Agentic output rule in `name=...,rule=...` format, for example: `name=rule1,rule=Mask secrets`. To specify multiple rules, repeat the flag
+
+`--ara-enabled`: Enable Agentic Runtime Authority rule enforcement [`true`/`false`]. When `false`, custom input and output rules are not enforced
+
+`--enable-agentic-runtime-authority`: Turns Agentic Runtime Authority on or off for this item [`true`/`false`]
+
+`--enable-ai-quorum`: Turns on AI Quorum checks. Quorum models are consulted in addition to the Default model before a risky action is allowed [`true`/`false`]
 
 ### `folder management`
 

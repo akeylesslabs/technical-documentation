@@ -28,6 +28,8 @@ For more deployment model check our [Choose a deployment model](https://docs.ake
 | [Gateway Configuration Manager](https://docs.akeyless.io/docs/configure-gateway) | 8000 |
 | SSH Access                                                                       | 22   |
 
+By default, the chart creates both services with type `LoadBalancer`, which on many cloud providers assigns a public address. To keep them internal, add your cloud provider's internal load balancer annotations under `gateway.service.annotations` and `sra.sshConfig.service.annotations` in `values.yaml`.
+
 ## Create an Authentication Method
 
 In this section, we will create an [Authentication Method](doc:access-and-authentication-methods) which will be used to authenticate your [Akeyless Gateway ](doc:gateway-overview)to your Akeyless account.&#x20;
@@ -55,13 +57,13 @@ In this section, we will create an [Access Role](doc:rbac) that will be used to 
 2. Set the role with access to all Items under `/path/to/folder/` with `Read` and `List` permissions:
 
    ```shell
-   akeyless set-role-rule --role-name MyFirstRole --path "/path/to/folder/\*" --capability read --capability list
+   akeyless set-role-rule --role-name MyFirstRole --path "/path/to/folder/*" --capability read --capability list
    ```
 
 3. Also, set the role with access to [Targets](https://docs.akeyless.io/docs/targets):
 
    ```shell
-   akeyless set-role-rule --role-name MyFirstRole --path "/path/to/folder/\*" --rule-type target-rule --capability read --capability list
+   akeyless set-role-rule --role-name MyFirstRole --path "/path/to/folder/*" --rule-type target-rule --capability read --capability list
    ```
 
 4. Associate the [Authentication Method](doc:access-and-authentication-methods) with the Role:
@@ -125,11 +127,11 @@ Below is an explanation of the minimum required fields by section. Find them in 
    ## Global ##
    ############
 
-   akeylessGatewayAuth:
-     gatewayAccessId: <your_access_id>
-     gatewayAccessType: access_key
-     gatewayCredentialsExistingSecret: akeyless-auth
-
+   globalConfig:
+     gatewayAuth:
+       gatewayAccessId: <your_access_id>
+       gatewayAccessType: access_key
+       gatewayCredentialsExistingSecret: akeyless-auth
    ```
    Where:
    - `gatewayAccessId`: Add your API Key's `Access ID`.
@@ -137,8 +139,14 @@ Below is an explanation of the minimum required fields by section. Find them in 
    - `gatewayCredentialsExistingSecret`: References a Kubernetes Secret that stores your API Key's Access Key. create it first by following [API Key Authentication in the Akeyless Gateway chart](https://docs.akeyless.io/docs/gateway-deploy-kubernetes-helm#api-key-authentication).&#x20;
 3. Review the Gateway Section:
 
-   The Gateway section controls the core Gateway deployment and needs no changes for a standard setup. By default it creates two Gateway replicas for high availability, You can customize that by changing the `replicaCount` variable.
-4. Configure the Secure Remote Access Section:
+   The Gateway section controls the core Gateway deployment and needs no changes for a standard setup. By default, it creates one Gateway replica. To run more replicas, change `gateway.deployment.replicaCount`.
+4. Get the public key of the key that signs your SSH certificates:
+
+   ```shell
+   akeyless get-rsa-public --name MyRSAKey --json --jq-expression='.ssh'
+   ```
+5. Configure the Secure Remote Access Section:
+
    ```yaml values.yaml
    ######################################################
    ## Default values for akeyless-secure-remote-access ##
@@ -146,18 +154,16 @@ Below is an explanation of the minimum required fields by section. Find them in 
    sra:
      # Enable secure-remote-access. Valid values: true/false.
      enabled: true
-     
-       sshConfig:
+
+     sshConfig:
        replicaCount: 1
 
-       config:
-            CAPublicKey: |
-               ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAPzDVmeABzsGd0lEl9m2fdgmCzOLVmEGcLxNkn...
-               ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD9SkmW9Ay7YwWQk9o3r6a4qQ7pI2Yw1M...
+       CAPublicKey: |
+         <SSH_CA_PUBLIC_KEY>
    ```
    Where:
    - `sra`: Set the `enabled` field to `true`. Note that the Remote Access deployment creates two more pods in the cluster, one for Web and one for SSH.
-   - `CAPublicKey`: For this to work properly, you are also required to provide the matching public key of the key you used to create the SSH Certificate Issuer in Akeyless. You can provide one or more CA public keys. More info can be found [here](https://docs.akeyless.io/docs/sra-ssh-certificates). Add each `ssh-rsa` value on a new line.
+   - `CAPublicKey`: Replace `<SSH_CA_PUBLIC_KEY>` with the `ssh-rsa` value from the previous step. This must be the public key of the key you used to create the SSH Certificate Issuer in Akeyless. You can provide one or more CA public keys, each on a new line. More info can be found [here](https://docs.akeyless.io/docs/sra-ssh-certificates).
 
 ## Deployment
 
@@ -205,6 +211,8 @@ For Remote Access, you can access the following:
 - The Secure Remote Access Internal Web Portal is located at `http://<Gateway-EXTERNAL-IP>:8000/sra/portal`
 
 - Secure Remote Access can also be accessed using our public URL: `https://zerotrust.akeyless.io`. If you are using the public URL for RDP, Web, or similar sessions, you will be required to add your Web URL endpoint: `http://<Gateway-EXTERNAL-IP>:8000/sra/web-client`
+
+To sign in to the portal, use SAML, OIDC, or certificate-based authentication. LDAP is supported only on the Gateway portal. The API Key created in this guide authenticates the Gateway and is not a portal sign-in method. Resources appear in the portal after you enable Secure Remote Access on them. To do so, continue with [Connecting Your First SRA Resource](https://docs.akeyless.io/docs/connecting-your-first-sra-resource).
 
 <Callout icon="ℹ️" theme="info">
   ### **Note:**

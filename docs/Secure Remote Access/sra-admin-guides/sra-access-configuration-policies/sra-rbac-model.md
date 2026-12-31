@@ -12,7 +12,11 @@ Secure Remote Access (SRA) has its own authorization model. It is evaluated inde
 
   `read` and `list` permissions on a secret no longer grant access to SRA targets. To connect to a target, a user must hold **Allow Access**, **Justify Access Only**, or an approved **Request Access** capability on its path.
 
-  SSH Certificate Issuers are unaffected and continue to accept the item `read` permission. When a target secret is used, no permission on the certificate issuer is required.
+  SSH Certificate Issuers are the exception. The item `read` permission on an issuer still admits a user who holds no SRA capability on that issuer. The `list` permission does not.
+
+  Portal sessions that use a target secret require no permission on the certificate issuer. `akeyless connect` and native SSH clients also need `read` on an SSH Certificate Issuer to get a certificate.
+
+  The version number refers to the SRA image, `akeyless/zero-trust-bastion`.
 </Callout>
 
 ## SRA RBAC Is Independent of SM RBAC
@@ -33,14 +37,27 @@ This separation exists because SM permissions and SRA permissions answer differe
 
 SRA capabilities are set with `rule-type sra-rule`:
 
-| Capability          | CLI value             | Description                                                                                                                        |
-| ------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Allow Access        | `allow_access`        | Full access to log in to the remote resource, no request or justification step required.                                           |
-| Request Access      | `request_access`      | The user must submit a reason and wait for an approver to grant a time-bounded access window before connecting.                    |
-| Justify Access Only | `justify_access_only` | The user can connect immediately, but must first enter a reason for access (no approval step).                                     |
-| Approval Authority  | `approval_authority`  | The user is an eligible approver for SRA access requests on the specified path.                                                    |
-| Upload Files        | `upload_files`        | Allows uploading local files into a remote target over SFTP. Granted on [SSH Cert Issuer](doc:sra-ssh-certificates)                |
-| Download Files      | `download_files`      | Allows downloading files from a remote target to a local machine over SFTP. Granted on [SSH Cert Issuer](doc:sra-ssh-certificates) |
+| Capability          | CLI value             | Description                                                                                                                                                                                                                           |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Allow Access        | `allow_access`        | Full access to log in to the remote resource, no request or justification step required.                                                                                             |
+| Request Access      | `request_access`      | The user must request access and wait for an approver to grant a time-bounded access window before connecting.                                                                                |
+| Justify Access Only | `justify_access_only` | The user can connect immediately, but must first enter a reason for access (no approval step).                                                                                                |
+| Approval Authority  | `approval_authority`  | The user is an eligible approver for SRA access requests on the specified path. The user can also [revoke active sessions](https://docs.akeyless.io/docs/sra-sessions-overview#session-revocation). |
+| Upload Files        | `upload_files`        | Allows uploading local files into a remote target. Granted on the item used to connect, such as an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) or an SSH or RDP secret.                                     |
+| Download Files      | `download_files`      | Allows downloading files from a remote target to a local machine. Granted on the item used to connect, such as an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) or an SSH or RDP secret.                      |
+
+Which sessions a user sees also depends on the role's SRA reports access (`--sra-reports-access`). With `scoped`, users with **Allow Access** or **Approval Authority** see all sessions on the item, and users with **Request Access** or **Justify Access Only** see only their own. With `all`, users see all sessions.
+
+For file transfers with `akeyless file` and the `--name` flag, Akeyless checks **Upload Files** and **Download Files** on the destination SSH item.
+
+## How Capabilities Combine
+
+Akeyless combines SRA capabilities from all of the user's Access Roles. For connect capabilities on the same path:
+
+- **Allow Access** takes precedence over **Request Access**. The user connects without a request.
+- **Request Access** takes precedence over **Justify Access Only**. The user must request access and wait for approval.
+
+A `deny` rule on the path (an item rule) removes all SRA capabilities on that path. Account administrators hold all SRA capabilities.
 
 ## Approval Authority vs. Request Access
 
@@ -59,7 +76,7 @@ This is the rule set:
 
 - **Approval Authority + Request Access, same resource:** supported. When this user submits a request on that resource, only another user who also holds Approval Authority on that resource can approve it. The requester cannot approve their own request.
 - **Approval Authority + Justify Access Only, same resource:** supported, and self-service. Since Justify Access Only does not require approval, there is no approver/requester conflict to resolve - the user justifies access and connects.
-- If a user needs the ability to connect to a resource without waiting on another approver, **Justify Access Only** is the correct capability to pair with Approval Authority, not Request Access.
+- If a user needs the ability to connect to a resource without waiting on another approver, **Justify Access Only** is the correct capability to pair with Approval Authority, not Request Access. Make sure that no other role grants the user **Request Access** on that path, because Request Access takes precedence.
 
 ## Related Pages
 

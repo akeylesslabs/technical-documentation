@@ -165,9 +165,6 @@ akeyless dynamic-secret create aerospike \
 --password-policy-contains-special-characters <true|false> \
 --skip-dry-run <true|false> \
 --gateway-url <Gateway URL> \
---input-rule "name=<Rule Name>,rule=<Rule Definition>" \
---output-rule "name=<Rule Name>,rule=<Rule Definition>" \
---ara-enabled <true|false> \
 --item-custom-fields <FieldName=Value>
 ```
 ```shell Inline connection
@@ -206,12 +203,6 @@ akeyless dynamic-secret create artifactory \
 `--skip-dry-run`: Skip the dry-run validation before creating the dynamic secret (`true`/`false`)
 
 `-u, --gateway-url`: Gateway URL (Configuration Management port). Default: `http://localhost:8000`
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
@@ -844,10 +835,6 @@ akeyless dynamic-secret create gitlab \
 #### Flags
 
 `-n, --name`: **Required**, Dynamic Secret name
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. Repeat the flag to add multiple rules
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. Repeat the flag to add multiple rules
 
 `--target-name`: Name of an existing target
 
@@ -2278,9 +2265,6 @@ akeyless dynamic-secret create aerospike \
 --password-policy-contains-special-characters <true|false> \
 --skip-dry-run <true|false> \
 --gateway-url <Gateway URL> \
---input-rule "name=<Rule Name>,rule=<Rule Definition>" \
---output-rule "name=<Rule Name>,rule=<Rule Definition>" \
---ara-enabled <true|false> \
 --item-custom-fields <FieldName=Value>
 ```
 ```shell Inline connection
@@ -2321,12 +2305,6 @@ akeyless dynamic-secret create artifactory \
 `--skip-dry-run`: Skip the dry-run validation before creating the dynamic secret (`true`/`false`)
 
 `-u, --gateway-url`: Gateway URL (Configuration Management port). Default: `http://localhost:8000`
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
@@ -2882,10 +2860,6 @@ akeyless dynamic-secret update gitlab \
 `--new-name`: Dynamic Secret new name
 
 `-n, --name`: **Required**, Dynamic Secret name
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. Repeat the flag to add multiple rules
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. Repeat the flag to add multiple rules
 
 `--target-name`: Name of an existing target
 
