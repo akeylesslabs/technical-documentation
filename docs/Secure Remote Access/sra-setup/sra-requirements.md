@@ -76,7 +76,6 @@ For platform guidance, see [Kubernetes Service type LoadBalancer](https://kubern
 
 When your account is outside the default region, make sure that the Gateway and the SRA components are configured with the endpoints of your account region. For European accounts, see [EU SaaS Core Services](https://docs.akeyless.io/docs/akeyless-saas-core-services-eu).
 
-* Verify the account region setting in the Gateway console under **Remote Access** configuration.
 * When RDP or other session types fail to connect after authentication succeeds, check the region configuration as a first diagnostic step.
 
 ### Gateway Certificate Trust Requirements
