@@ -30,7 +30,7 @@ Before setting up RDP session recording, ensure the following prerequisites are 
 
 For deployments in non-default account regions, ensure account region and authentication endpoint configuration are aligned:
 
-* Verify that your Gateway and, for standalone bastion deployments, the bastion's `VAULT_URL` point to the Akeyless endpoint for your account's region.
+* Verify that your Gateway points to the Akeyless endpoint for your account's region. For standalone bastion deployments, check the bastion's `AKEYLESS_URL` (`apiGatewayURL` in the `akeyless-secure-remote-access` chart) and, if you set it, `VAULT_URL`.
 * Confirm account region setting in Gateway console under **Remote Access** configuration.
 * Test RDP connection initiation before enabling recording to confirm the session succeeds.
 
@@ -111,7 +111,7 @@ If the recording key is a classic key, the file name carries the key version, fo
 akeyless decrypt -k <key name> --version 2 --in <file> --out <file>
 ```
 
-The version is required. If the recording was also compressed, decompress the decrypted file with `gunzip`.
+The version is required. If the recording was also compressed, give the output file a `.gz` suffix (for example, `<name>.m4v.gz`), and then decompress it with `gunzip`.
 
 #### Where to Configure
 
