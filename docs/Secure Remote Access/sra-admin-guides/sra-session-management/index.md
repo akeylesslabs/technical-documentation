@@ -37,13 +37,13 @@ Use [Sessions Overview](https://docs.akeyless.io/docs/sra-sessions-overview) for
 
 [RDP session recording](https://docs.akeyless.io/docs/sra-rdp-recordings) refers to the process of capturing and storing the activities that occur during a Remote Desktop Protocol (RDP) session. These recordings create a video file of the entire session, preserving all user interactions within the remote desktop environment.
 
-SRA allows you to automatically upload and store these video recordings in secure locations such as AWS S3 or Azure Blob Storage for long-term retention and review, or you can store them locally on the server.
+SRA allows you to automatically upload and store these video recordings in secure locations such as AWS S3, NetApp StorageGRID (S3-compatible), or Azure Blob Storage for long-term retention and review, or you can store them locally on the server.
 
 ### Web Access Session Recording
 
 [Web access session recording](https://docs.akeyless.io/docs/sra-web-access-session-recording) captures browser-based web access sessions in Zero Trust Web Access (ZTWA). These recordings preserve the interactive web session and can be stored by using the ZTWA deployment configuration.
 
-For full recording configuration options (quality, upload destination, compression, encryption, watchdog controls, and service-level overrides), see [Web Access Session Recording](https://docs.akeyless.io/docs/sra-web-access-session-recording).
+For full recording configuration options (upload destination, compression, and server-side encryption), see [Web Access Session Recording](https://docs.akeyless.io/docs/sra-web-access-session-recording).
 
 ### Terminal-Based Sessions
 
@@ -63,7 +63,7 @@ For sessions that use **Static Secret** and **Rotated Secret** items, Session Ma
 * **Rotate after disconnection:** Rotates the secret value when the SRA session ends.
 * **Delayed rotation after disconnection:** For rotated secrets, schedules rotation to run after a configured delay in minutes.
 
-To configure these controls, open the relevant item and edit its **Secure Remote Access** settings in the Akeyless Console.
+To configure these controls, open the relevant item and edit its **Secure Remote Access** settings in the Akeyless Console. From the CLI, use the `--lock-during-sra-session` and `--rotate-after-disconnect` flags, for example with `akeyless update-item`. `--rotate-after-disconnect` accepts `true`, `false`, `0` (rotate immediately), or a delay in minutes.
 
 ## Session TTL Behavior
 

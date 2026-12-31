@@ -17,7 +17,7 @@ Use this page to detect version drift between Gateway and SRA components and to 
 
 Use these signals together:
 
-* Bastion instance versions from `list-sra-bastions` output.
+* Cluster registration and last report time from `list-sra-bastions` output.
 * Gateway and SRA component image tags in deployment manifests.
 * Session failure patterns after recent configuration or image updates.
 
@@ -34,11 +34,24 @@ akeyless list-sra-bastions
 Capture and persist these fields per cluster:
 
 * Cluster name
-* Instance IDs
-* Version values
 * Last report timestamp
 
-Then run the same command repeatedly during rollout and compare with the baseline.
+This command returns one entry per cluster and does not report versions. To record the versions in use, capture the image tags of the running containers.
+
+On Kubernetes:
+
+```shell
+kubectl get pods -n <namespace> \
+  -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{range .spec.containers[*]}{.image}{" "}{end}{"\n"}{end}'
+```
+
+On Docker Compose:
+
+```shell
+docker compose -f <compose-file> images
+```
+
+Then run the same commands repeatedly during rollout and compare with the baseline. Pin explicit image tags so that the tag identifies the version.
 
 A practical operating threshold is:
 
@@ -59,7 +72,6 @@ Use a pinned chart version and a reviewed values file:
 
 ```shell
 helm repo update
-helm dependency update charts/akeyless-gateway
 helm upgrade <release-name> akeyless/akeyless-gateway \
   --namespace <namespace> \
   --version <chart-version> \
@@ -96,7 +108,7 @@ This order reduces control-plane and config translation mismatches during rollou
 
 After each step, verify all of the following before continuing:
 
-1. `list-sra-bastions` shows expected instance registration and version movement.
+1. `list-sra-bastions` shows each cluster with a recent report time, and running image tags match the target versions.
 2. New sessions can be created successfully.
 3. Existing sessions are not failing at abnormal rates.
 
@@ -110,12 +122,15 @@ Known operational examples in current docs include:
 
 * Some older OpenSSH targets require legacy SSH algorithm compatibility settings.
 * Older Gateway environments can require SSH issuer `session_*` compatibility behavior for SRA session users.
+* SSH session recording content settings in the Gateway configuration require Gateway `5.9.0` or later and SRA `3.8.0` or later.
+* Session revocation requires SRA `3.5.0` or later and a Gateway version that supports it.
+* Zero Trust Web Access (ZTWA) Helm chart 4.x uses a new values layout. Before you upgrade from 3.x, update the values file as described in [Upgrade from an earlier chart](https://docs.akeyless.io/docs/sra-web-access-on-k8s#upgrade-from-an-earlier-chart).
 
 For command and flag details, see [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra).
 
 ## Upgrade Validation Checklist
 
-1. Confirm cluster inventory and instance versions are consistent after rollout.
+1. Confirm cluster inventory and running image tags are consistent after rollout.
 2. Confirm `list-sra-sessions` shows expected active and completed lifecycle behavior.
 3. Confirm RDP recording and storage upload paths still operate as expected.
 4. Confirm session failure rate remains within baseline after upgrade.
@@ -125,7 +140,7 @@ For command and flag details, see [CLI Reference - Gateway Secure Remote Access]
 Execute rollback when one or more conditions are sustained:
 
 * Session creation failures above baseline after rollout.
-* `list-sra-bastions` shows unresolved mixed-version state after the rollout window.
+* Mixed image versions remain after the rollout window.
 * Recording or forwarding pipelines fail and cannot be corrected quickly in-place.
 
 Rollback should restore the last known-good chart/image set and values package, then rerun the upgrade checklist.

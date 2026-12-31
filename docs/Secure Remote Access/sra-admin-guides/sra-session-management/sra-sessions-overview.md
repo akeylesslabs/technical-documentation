@@ -18,14 +18,14 @@ For CLI-driven monitoring and automation, use `list-sra-sessions` to query the s
 
 The Session Overview page displays detailed information for each session. The following key details are provided:
 
-* **Client Interface**: Indicates how the session was initiated. Options include Portal CLI, Portal Web, and CLI.
+* **Interface**: How the session was initiated. Options include Portal CLI, Portal Web, CLI, and Desktop App.
 * **User**: The username of the individual who initiated the session.
-* **Gateway Name**: The name of the gateway through which the session is managed.
-* **Resource Type**: The type of resource accessed during the session. Examples include: SSH, RDP, databases, Kubernetes (K8s), and more.
+* **Gateway**: The name of the gateway through which the session is managed.
+* **Target**: The target of the session.
 * **Secret Name**: The identifier for the secret used during the session.
-* **Session ID**: The unique Secure Remote Access session identifier.
-* **Status**: The current state of the session (For example, active, closed, or terminated).
-* **Duration**: The length of time the session has been active.
+* **Status**: The current state of the session: Connecting, Connected, Completed, Failed, Terminated, or Revoked.
+* **Date**: The date the session started.
+* **Actions**: Includes **View Session Details**, which shows the session ID and timing, **View Error**, and **Revoke Session**.
 
 For Secure Remote Access sessions, the same session ID is used in Session Overview and Audit Log entries.
 
@@ -36,9 +36,25 @@ For Secure Remote Access sessions, the same session ID is used in Session Overvi
 
 ## Session Revocation
 
-Starting with SRA `v3.5.0`, a user holding the **Approval Authority** capability on a resource can revoke an active session to that resource. The session is terminated immediately and its status changes to `terminated`.
+Starting with SRA `v3.5.0`, an account administrator, or a user holding the **Approval Authority** capability on a resource, can revoke an active session to that resource. The session status changes to `revoked`. Revocation is not immediate and can take several seconds.
 
 This gives approvers a way to withdraw access they granted, without waiting for the session TTL to expire.
+
+### Revocation Requirements
+
+* The SRA bastion that holds the session runs `v3.5.0` or later.
+* All running Gateway pods in the cluster run a version that supports session revocation.
+* Cluster cache is enabled on the Gateway.
+
+If these requirements are not met, the revoke request fails with an error that states the reason.
+
+### Revoke a Session
+
+Session revocation is available in the Console:
+
+1. Open the Secure Remote Access sessions view.
+2. On the session row, open **Actions** and select **Revoke Session**.
+3. Confirm that the session status changes to `Revoked`.
 
 Currently, session revocation is not supported for sessions opened through a [Linked Target](https://docs.akeyless.io/docs/linked-target).
 
@@ -73,7 +89,11 @@ Filter by resource type as needed:
 akeyless list-sra-sessions --status-type connected --resource-type ssh
 ```
 
-Supported status filters include `connecting`, `connected`, `failed`, `completed`, and `terminated`.
+Supported status filters include `connecting`, `connected`, `failed`, `completed`, `terminated`, and `revoked`. Each filter returns only that status. For example, `completed` does not include failed, terminated, or revoked sessions. Repeat `--status-type` to include several statuses.
+
+Supported resource types are `mysql`, `k8s`, `ssh`, `mongodb`, `mssql`, `postgres`, `aws`, `eks`, `gke`, and `rdp`.
+
+Each response contains up to 1,000 sessions. To retrieve the next page, pass the `next_page` value from the response to `--pagination-token`, and keep the same filters.
 
 For API details, see [List SRA Sessions](https://docs.akeyless.io/reference/listsrasessions).
 

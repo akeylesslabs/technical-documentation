@@ -13,7 +13,7 @@ next:
 Web Access Session Recording captures browser-based Zero Trust Web Access (ZTWA) sessions for review, compliance, and incident investigation.
 
 <Callout icon="far fa-circle-info" theme="info">
-  This page describes ZTWA Helm chart 4.0.0 (app version 3.0.0). For earlier versions, see [Zero Trust Web Access on K8s (earlier versions)](https://docs.akeyless.io/docs/zero-trust-web-access-on-k8s-legacy-1).
+  This page describes ZTWA Helm chart 4.x (app version 3.x). For earlier versions, see [Zero Trust Web Access on K8s (earlier versions)](https://docs.akeyless.io/docs/zero-trust-web-access-on-k8s-legacy-1).
 </Callout>
 
 > ℹ️ **Note:**
@@ -34,7 +34,14 @@ For ongoing Secure Remote Access session behavior, manage web and SSH settings t
 ## Prerequisites
 
 * **Shared storage**: recording needs a shared volume mounted at `/etc/shared`. Clusters with more than one node need a `ReadWriteMany` storage class, for example AWS EFS, Azure Files, GCP Filestore or NFS. Single-node clusters can use a node-scoped provisioner such as `local-path`. The chart fails to install if recording is enabled without it.
-* **Live view connectivity**: UDP `8189` on every node must be reachable from users' browsers. If users can't reach the nodes' IPs, set a reachable address, for example a public IP, in `mediamtx.additionalHosts`.
+* **Media server image**: recording needs a `mediamtx.image.tag` with the `-ffmpeg` suffix. The chart default includes it.
+* **Live view connectivity**: UDP `8189` on every node must be reachable from users' browsers. If users can't reach the nodes' IPs, set a reachable address, for example a public IP, in `mediamtx.additionalHosts`. There's no TCP fallback. The port is a `hostPort`, so namespaces under Pod Security `baseline` or `restricted`, and OpenShift's `restricted` SCC, refuse it, and the media server doesn't start there.
+
+## Recording Files and Upload
+
+* The media server writes each session as a fragmented MP4 file named `rec_<session>_<time>.mp4`. A session longer than 24 hours produces more than one file.
+* A recording is uploaded after its session ends.
+* A media server restart ends the live view and the recording of every session on its node. For this reason, `helm upgrade` doesn't restart the media server. To move it to a new version, delete its pod when the node has no active sessions.
 
 ## Session Correlation
 
