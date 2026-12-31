@@ -23,9 +23,9 @@ If you do not already have a Gateway deployment, start with [Deploying Gateway o
 
 - Minimum 1 vCPU and 2 GiB memory per SRA component.
 
-- SSH bastion service must be exposed with `type: LoadBalancer`.
+- The SSH bastion Service uses `type: LoadBalancer` by default. If you change the Service type, make sure that users can still reach the SSH port.
 
-- SSH bastion container must run as privileged.
+- The cluster admission policies must allow the SSH bastion container to run as root with added Linux capabilities. See [Kubernetes-Specific Requirements](https://docs.akeyless.io/docs/sra-requirements#kubernetes-specific-requirements).
 
 - Network connection to [Akeyless SaaS Core Services](https://docs.akeyless.io/docs/gateway-network-connectivity) from your cluster.
 
@@ -53,11 +53,21 @@ The **Horizontal Pod Autoscaler (HPA)** automatically adjusts the number of pods
 
 Horizontal auto-scaling is based on the `HorizontalPodAutoscaler` object. For it to work correctly, install the Kubernetes [Metrics Server](https://github.com/kubernetes-sigs/metrics-server).
 
-<Callout icon="⚠️" theme="warn">
-  ### **Warning:**
+The gateway chart has separate HPA settings for the SRA web and SSH components. Set resource requests for a component before you enable its HPA. Enable the SSH HPA only when you use shared persistent storage, defined under `sra.webConfig.persistence.volumes`.
 
-  To enable Secure Remote Access features you will have to get an access key to Akeyless private repository. Please contact your Account Manager for more details.
-</Callout>
+```yaml values.yaml
+sra:
+  webConfig:
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: <MAX_REPLICAS>
+      cpuAvgUtil: 70
+      memAvgUtil: 70
+  sshConfig:
+    hpa:
+      enabled: false
+```
 
 ## Helm Chart Configuration
 
@@ -84,7 +94,7 @@ Horizontal auto-scaling is based on the `HorizontalPodAutoscaler` object. For it
    akeyless get-rsa-public --name /path/to/SSHSignerKey --json --jq-expression='.ssh' 
    ```
 
-2. Enable **Remote Access** on your Gateway values file, and add the public key of your SSH Cert Issuer using `CAPublicKey` as follows. You can provide one or more CA public keys:
+2. Enable **Remote Access** on your Gateway values file, and add the public key of your SSH Cert Issuer using `CAPublicKey` as follows. You can provide one or more CA public keys. `CAPublicKey` is required when `sra.enabled` is `true`:
 
    ```yaml values.yaml
        sra:

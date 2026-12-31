@@ -10,11 +10,11 @@ metadata:
 next:
   description: ''
 ---
-For centralized policy guidance on entitlements, username claim mapping, redirect hardening, and session controls, see [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-and-policies).
+For centralized policy guidance on entitlements, username claim mapping, redirect hardening, and session controls, see [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-policies).
 
 ## SSH Legacy Algorithm
 
-As both classic SSH and RDP access are based on SSH certificates, to support legacy algorithms for SSH signing, please set the `legacySigningAlg` with `true` to sign the SSH certificates using the legacy `ssh-rsa-cert-v01@openssh.com` signing algorithm.
+As both classic SSH and RDP access are based on SSH certificates, to support legacy algorithms for SSH signing, set `--legacy-ssh-algorithm` to `true` to sign the SSH certificates using the legacy `ssh-rsa-cert-v01@openssh.com` signing algorithm.
 
 ```shell
 akeyless gateway update remote-access --legacy-ssh-algorithm true --gateway-url https://<Your-Akeyless-GW-URL>:8000
@@ -190,7 +190,14 @@ akeyless gateway update remote-access-rdp-recording -h
 
 For CLI flags and usage, see [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra).
 
-To store local recordings inside your Gateway, set the `rdp-session-storage` to `local`. Session recordings will be stored inside the Gateway under `/home/akeyless/recordings`. Make sure to add a persistent volume to your SRA deployment.
+To store recordings locally, set the `rdp-session-storage` to `local`. Session recordings are stored in the SRA web container (`akeyless-web` service) under `/home/akeyless/recordings`. To keep them when the container is recreated, mount a host directory that the container user can write to:
+
+```yaml docker-compose.yaml
+services:
+  akeyless-web:
+    volumes:
+      - <HOST_RECORDINGS_DIR>:/home/akeyless/recordings
+```
 
 ## SSH Fingerprint
 
@@ -200,7 +207,15 @@ Use this parameter inside your deployment to store fingerprint information in a 
 SSH_HOST_KEYS_PATH=/MY_SSH_REMOTE_ACCESS_HOST_KEYS
 ```
 
-## SSH Session Liveness Settings&#x20;
+## Concurrent Unauthenticated Connections
+
+To specify the maximum number of concurrent unauthenticated connections to the SSH component, set the `CONFIG_MAX_STARTUPS` variable in the `sra.env` config file. The value uses the `start:rate:full` format of the OpenSSH `MaxStartups` option:
+
+```yaml
+CONFIG_MAX_STARTUPS=200:30:300
+```
+
+## SSH Session Liveness Settings
 
 To control how the bastion checks that both sides of a session are still responsive: the connection from the client into the gateway, and the connection from the gateway onward to the target server, set the `SSH_CLIENT_ALIVE_INTERVAL`, `SSH_CLIENT_ALIVE_COUNT_MAX`, `SSH_SERVER_ALIVE_INTERVAL`, and `SSH_SERVER_ALIVE_COUNT_MAX` variables as part of your deployment in the `sra.env` config file:
 
