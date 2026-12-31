@@ -15,7 +15,7 @@ Use this page to configure session lifetime and key runtime security controls fo
 
 ## Session TTL
 
-Gateway remote access supports a default session time-to-live (TTL) value in minutes. The default is `60`. It applies only when the item or secret used for the session has no TTL of its own.
+Gateway remote access supports a default session time-to-live (TTL) value in minutes. The default is `60`. It applies when the session's secret does not return its own TTL, as dynamic secrets do.
 
 Example:
 

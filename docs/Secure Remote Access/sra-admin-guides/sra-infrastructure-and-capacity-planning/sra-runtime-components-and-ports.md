@@ -192,6 +192,7 @@ Add rules for every path that the enabled features use:
 | Gateway and SRA bastions | Redis `6379` |
 | Dispatcher | Web-worker `9090`, media server `8889` |
 | Web-worker | Dispatcher `9000`, media server `8889` |
+| Prometheus (when autoscaling is enabled) | Dispatcher `2000` |
 | All components | DNS, and as required: target hosts, the Akeyless API, session forwarding destinations, and recording storage |
 
 Validate the full policy set in a non-production environment before you enforce it.

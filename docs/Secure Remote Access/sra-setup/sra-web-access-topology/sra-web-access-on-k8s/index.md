@@ -140,7 +140,7 @@ ZTWA reads the secrets of the web targets with its own auth method, the **ZTWA A
 
 > ⚠️ **Warning:**
 >
-> `authorizedAccessIDs` is required. If it's empty, the chart fails to install, and the dispatcher and the web proxy accept no users.
+> `authorizedAccessIDs` is required. Without it (and without `AUTHORIZED_ACCESS_IDS` in both `dispatcher.env` and `webProxy.env`), the chart fails to install.
 
 Supported auth method types: [API Key](https://docs.akeyless.io/docs/auth-with-api-key), [AWS IAM](https://docs.akeyless.io/docs/auth-with-aws), [Azure AD](https://docs.akeyless.io/docs/auth-with-azure) and [GCP](https://docs.akeyless.io/docs/auth-with-gcp).
 
