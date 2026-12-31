@@ -18,12 +18,6 @@ To enable Secure Remote Access to a Windows machine you need:
 
 - [Secure Remote Access](https://docs.akeyless.io/docs/sra-setup-overview) deployed.
 
-<Callout icon="ℹ️" theme="info">
-  ### **Custom CA certificates:**
-
-  If your Windows machine uses a certificate signed by a custom or private certificate authority, add the CA certificate to the [Akeyless Gateway trust store](https://docs.akeyless.io/docs/gateway-certificate-store). The gateway validates the RDP connection certificate chain against the configured store, including any custom CA certificates.
-</Callout>
-
 ## Create an RDP Secret
 
 If you don't already have an RDP secret, see the following docs to either create a [Dynamic Secret](https://docs.akeyless.io/docs/rdp-dynamic-secrets) or [Rotated Secret](https://docs.akeyless.io/docs/windows-rotated-secret) that specifies the Windows machine details and access credentials.
@@ -65,6 +59,8 @@ Optional:
 - **lock-during-sra-session:** Optional for Rotated Secret. Lock this secret for read and update while an SRA session is active.
 - **rotate-after-disconnect:** Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
 - **secure-access-rd-gateway-server:** Optional for Dynamic Secret, to connect from SRA to the remote host by way of an RD-Gateway server.
+- **host-provider:** Optional. Where the hosts come from: `explicit` (default, using `secure-access-host`) or `target`. With `target`, specify the linked targets with `target`, repeating the flag for multiple values.
+- **secure-access-enforce-hosts-restriction:** Optional. Enforce connections only to the allowed SRA hosts.
 
 ## Set Up Remote Access to a Windows Machine from the Akeyless Console
 
@@ -119,4 +115,4 @@ To upload or download files from a remote server, use the following locations:
 | Session | Upload (Your PC → Remote)                                        | Download (Remote → Your PC)                           |
 | ------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
 | RDP     | Files are saved directly to`This PC\file-share on Guacamole RDP` | Move file to `\tsclient\file-share\Download`          |
-| SSH     | Files are uploaded straight to`/home/<user`                      | Move file to `akl-downloads`, then click **Download** |
+| SSH     | Files are uploaded straight to`/home/<user>`                      | Move file to `akl-downloads`, then click **Download** |
