@@ -26,7 +26,7 @@ For deployment-level port context, see [SRA Requirements](https://docs.akeyless.
 
 ## Bastion Fleet Inventory
 
-Use `list-sra-bastions` to inspect registered bastion clusters and instance-level details.
+Use `list-sra-bastions` to inspect registered bastion clusters. The output has one entry per cluster, including its last report time and URLs. It does not list individual instances or their versions; use the Console cluster view for instance-level details.
 
 ```shell
 akeyless list-sra-bastions
@@ -75,13 +75,15 @@ In Docker Compose deployments with metrics profile enabled, scrape targets typic
 
 In Kubernetes deployments, configure equivalent scrape targets through your cluster monitoring stack.
 
+SRA bastions do not expose Prometheus metrics. Monitor them with pod or container probes. The unified chart probes the SSH bastion on `/status` (port `9900`) and the web bastion with a TCP check on port `8888`.
+
 ## Recommended Alerts
 
 Start with alerts for:
 
 1. Bastion disconnect or stale last report window.
 2. Gateway health endpoint failure.
-3. Sustained session queue depth growth (or equivalent pending-session backlog metric in your monitoring stack).
+3. Bastion liveness or readiness probe failures.
 4. Rapid increase in failed or terminated session states.
 
 Tune thresholds by environment size and normal traffic patterns.
