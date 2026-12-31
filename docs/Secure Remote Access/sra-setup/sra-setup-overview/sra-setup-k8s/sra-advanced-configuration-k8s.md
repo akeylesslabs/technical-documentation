@@ -10,11 +10,11 @@ metadata:
 next:
   description: ''
 ---
-For centralized policy guidance on entitlements, username claim mapping, redirect hardening, and session controls, see [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-and-policies).
+For centralized policy guidance on entitlements, username claim mapping, redirect hardening, and session controls, see [Access Configuration and Policies](https://docs.akeyless.io/docs/sra-access-configuration-policies).
 
 ## SSH Legacy Algorithm
 
-As both classic SSH and RDP access are based on SSH certificates, to support legacy algorithms for SSH signing, please set the `legacySigningAlg` with `true` to sign the SSH certificates using the legacy `ssh-rsa-cert-v01@openssh.com` signing algorithm.
+As both classic SSH and RDP access are based on SSH certificates, to support legacy algorithms for SSH signing, set `--legacy-ssh-algorithm` to `true` to sign the SSH certificates using the legacy `ssh-rsa-cert-v01@openssh.com` signing algorithm.
 
 ```shell
 akeyless gateway update remote-access --legacy-ssh-algorithm true --gateway-url https://<Your-Akeyless-GW-URL>:8000
@@ -196,15 +196,26 @@ akeyless gateway update remote-access-rdp-recording -h
 
 For CLI flags and usage, see [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra).
 
-To store local recordings inside your Gateway, set the `rdp-session-storage` to `local`. Session recordings will be stored inside the Gateway under `/home/akeyless/recordings`. Make sure to add a persistent volume to your SRA deployment.
+To store recordings locally, set the `rdp-session-storage` to `local`. Session recordings are stored in the SRA web pod under `/home/akeyless/recordings`. To keep them across pod restarts, add a persistent volume under `sra.webConfig.persistence.volumes`. The chart creates the claim with the `ReadWriteMany` access mode, so use a storage class that supports it.
+
+```yaml values.yaml
+sra:
+  webConfig:
+    persistence:
+      volumes:
+        - name: <VOLUME_NAME>
+          storageClassName: <STORAGE_CLASS_NAME>
+          size: <SIZE>
+```
 
 ## SSH Fingerprint
 
 Use this parameter inside your deployment to store fingerprint information in a specific location within your Akeyless account. This approach prevents the need to manually re-accept the SSH host key fingerprint after upgrades or other changes, make sure the Gateway Authentication method has the following permissions on that folder `create`, `read`, `list`. In the example below, the fingerprints will be stored in the `/MY_SSH_REMOTE_ACCESS_HOST_KEYS` folder.
 
-```yaml
-sshConfig:
-  sshHostKeysPath: /MY_SSH_REMOTE_ACCESS_HOST_KEYS
+```yaml values.yaml
+sra:
+  sshConfig:
+    sshHostKeysPath: /MY_SSH_REMOTE_ACCESS_HOST_KEYS
 ```
 
 ## Concurrent Unauthenticated Connections
@@ -224,25 +235,27 @@ To configure your proxy settings, you can set several parameters, including prox
 
 For environments with proxy servers, the `no_proxy` field needs to be set with the_address: `svc.cluster.local` and `*.svc.cluster.local`.
 
-```yaml
+```yaml values.yaml
 # Linux system HTTP Proxy
-httpProxySettings:
-  http_proxy: ""
-  https_proxy: ""
-  no_proxy: ""
+globalConfig:
+  httpProxySettings:
+    http_proxy: ""
+    https_proxy: ""
+    no_proxy: ""
 ```
 
 ## SSH Session Liveness Settings
 
-These values control how the bastion checks that both sides of a session are still responsive: the connection from the client into the gateway, and the connection from the gateway onward to the target server. They're exposed as environment variables under the `keepalive` key:
+These values control how the bastion checks that both sides of a session are still responsive: the connection from the client into the gateway, and the connection from the gateway onward to the target server. Set them in the chart under `sra.sshConfig.keepalive`. When a value is not set, the default is `120` for the intervals and `2` for the maximum counts. Changes apply after the SSH pods restart.
 
-```yaml
-sshConfig:
-  keepalive:
-    clientAliveInterval: 120
-    clientAliveCountMax: 2
-    serverAliveInterval: 120
-    serverAliveCountMax: 2
+```yaml values.yaml
+sra:
+  sshConfig:
+    keepalive:
+      clientAliveInterval: 120
+      clientAliveCountMax: 2
+      serverAliveInterval: 120
+      serverAliveCountMax: 2
 ```
 
 ## SSH Port and Agent Forwarding

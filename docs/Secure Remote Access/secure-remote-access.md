@@ -21,8 +21,8 @@ Secure Remote Access (SRA) is Akeyless's modern Privileged Access Management (PA
 ## How It Works
 
 1. **Authenticate**: Users sign in once through their existing identity provider ( for example using [SAML](doc:auth-with-saml), [OIDC](doc:auth-with-oidc),  [LDAP](doc:auth-with-ldap), or [Certificates](doc:auth-with-certificate)), from whichever access point fits their workflow.
-2. **Authorize**: Akeyless checks the user's role-based access control ([RBAC](doc:rbac)) policies to determine exactly which resources they are authorized to access..
-3. **Connect**: The user picks a target from the supported [Resource Types](doc:sra-structure-resource-types)
+2. **Authorize**: Akeyless checks the user's role-based access control ([RBAC](doc:rbac)) policies to determine exactly which resources they are authorized to access.
+3. **Connect**: The user picks a target from the supported [Resource Types](doc:sra-resource-types)
 4. **Access, Just-in-Time**: SRA generates short-lived credentials on the fly, via [Dynamic Secrets](doc:how-to-create-dynamic-secret) (temporary accounts) or [Rotated Secrets](doc:rotated-secrets)  (existing credentials that cycle automatically after disconnect), and the Gateway proxies the session directly to the target, injecting the credential automatically. The user never sees, copies, or handles the real credential.<br />
 
 ![Akeyless Gateway and Secure Remote Access architecture](https://files.readme.io/e02b0e922edccd3c72e9224cc5c6983b7db67dcfe164b1efedcc726777437586-Screenshot_2025-06-27_at_19.25.39.png)
@@ -48,7 +48,7 @@ All access methods below connect through your deployed Akeyless Gateway. They di
 
 ## Supported Resources
 
-SRA supports secure access to: **Databases**, **Windows Remote Desktop**, **Cloud Services,&#x20;**&#x20;**SSH Servers**, **RabbitMQ**, **Kubernetes**, **Web Applications**. See [Supported Resource Types ](https://docs.akeyless.io/docs/sra-resource-types)for setup details on each.
+SRA supports secure access to: **Databases**, **Windows Remote Desktop**, **Cloud Services**, **SSH Servers**, **RabbitMQ**, **Kubernetes**, **Web Applications**. See [Supported Resource Types ](https://docs.akeyless.io/docs/sra-resource-types)for setup details on each.
 
 ## Next Steps
 

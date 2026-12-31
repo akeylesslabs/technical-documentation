@@ -28,7 +28,7 @@ Validate the following requirements before rollout.
 | --- | --- | --- |
 | [Redis cache available](#redis-dependency) | SRA-enabled deployments | SRA components depend on cache and session support. |
 | [Minimum resources per SRA component: 1 vCPU, 2 GiB memory](#minimum-resources) | Kubernetes and Docker deployments | Prevents insufficient sizing of SRA services. |
-| [SSH bastion exposure by type LoadBalancer and privileged mode](#kubernetes-specific-requirements) | Kubernetes deployments | Required for SRA network and runtime behavior. |
+| [SSH bastion exposure and container capabilities](#kubernetes-specific-requirements) | Kubernetes deployments | Required for SRA network and runtime behavior. |
 | [Cloud identity override configured when metadata service is not reachable](#kubernetes-specific-requirements) | Metadata-restricted Kubernetes clusters | Prevents cloud detection failures in IAM-based authentication flows. |
 | [Gateway and ingress trust chain configured for private and self-signed CAs](#gateway-certificate-trust-requirements) | Private PKI deployments | Prevents TLS verification failures between SRA components and Gateway endpoints. |
 | [Session affinity (sticky sessions) configured at ingress or load balancer](#session-affinity-and-sticky-sessions) | Ingress and load balancer fronted deployments | Keeps related requests pinned to the same backend. |
@@ -65,23 +65,18 @@ For autoscaling policy and scale-in protection guidance, see [Scaling and HPA Pa
 
 ### Kubernetes-Specific Requirements
 
-* Expose the SSH bastion service with `type: LoadBalancer`.
-* Run the SSH bastion container in privileged mode.
-* If metadata-service based cloud detection is restricted, explicitly configure the dispatcher cloud identity type in your deployment values (`aws_iam`, `azure_ad`, or `gcp`).
+* Expose the SSH bastion service so that users can reach it. The gateway chart uses `type: LoadBalancer` by default.
+* Allow the SSH bastion container to run as root with the following Linux capabilities: `SYS_CHROOT`, `AUDIT_WRITE`, `SYS_ADMIN`, `MKNOD`, `DAC_OVERRIDE`, `CHOWN`, `SETUID`, `SETGID`, `FOWNER`, and `KILL`. The gateway chart drops all other capabilities.
+* Allow the SSH bastion container to use `allowPrivilegeEscalation: true` and an `Unconfined` AppArmor profile. The chart sets the profile through the `appArmorProfile` field, which requires Kubernetes 1.30 or later.
+* For ZTWA, if metadata-service based cloud detection is restricted, set `config.ztwaAuth.ztwaAccessType` to `aws_iam`, `azure_ad`, or `gcp`.
 
 For platform guidance, see [Kubernetes Service type LoadBalancer](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer) and [Linux kernel security constraints](https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/).
 
 ### Account Region and Authentication Service Configuration
 
-When deploying SRA in regions outside the default account region, configure the bastion authentication service endpoint to match your account location.
+When your account is outside the default region, make sure that the Gateway and the SRA components are configured with the endpoints of your account region. For European accounts, see [EU SaaS Core Services](https://docs.akeyless.io/docs/akeyless-saas-core-services-eu).
 
-For non-default account regions (for example, MEU for European accounts):
-
-* Ensure the `UAM_ADDR` environment variable in bastion deployment is set to the correct authentication service endpoint for your region.
-* Verify account region setting in Gateway console under **Remote Access** configuration.
-* When RDP or other session types fail to connect after authentication succeeds, cross-check the `UAM_ADDR` variable and account region setting as a first diagnostic step.
-
-Misalignment between account region and `UAM_ADDR` configuration can result in RDP sessions closing without meaningful error messages in logs.
+* When RDP or other session types fail to connect after authentication succeeds, check the region configuration as a first diagnostic step.
 
 ### Gateway Certificate Trust Requirements
 
@@ -147,7 +142,7 @@ Direct access and some proxy flows can require item read permissions in addition
 
 For ZTWA and web-bastion browser sessions, secure cookies should remain enabled for HTTPS endpoints.
 
-For HTTP-only lab environments, use the deployment-specific setting that disables secure cookies for the dispatcher service only when TLS termination cannot be used in that environment.
+In the ZTWA Helm chart, `config.disableSecureCookie` defaults to `"true"`. Set it to `"false"` when the dispatcher is served over HTTPS.
 
 For configuration context, see [SRA Web Access Topology](https://docs.akeyless.io/docs/sra-web-access-topology).
 
@@ -205,10 +200,18 @@ For autoscaling decisions that should align with these timeout values, see [Scal
 
 Configure allowed redirect URLs for bastion and web proxy endpoints as part of SRA and ZTWA deployment.
 
-For Helm-based deployments, set:
+For the ZTWA Helm chart, set:
 
-* `allowedBastionUrls`
-* `allowedProxyUrls`
+* `config.allowedBastionUrls`
+* `config.allowedProxyUrls`
+
+For SRA on the Gateway, set the allowed URLs with the CLI:
+
+```shell
+akeyless gateway update remote-access \
+  --allowed-urls <URL_1>,<URL_2> \
+  --gateway-url https://<Your-Akeyless-GW-URL>:8000
+```
 
 For Docker-based SSH bastion deployments, configure `ALLOWED_BASTION_URLS`.
 
@@ -234,7 +237,9 @@ For component topology and namespace isolation implementation patterns, see [Run
 | Gateway (Docker Compose default mapping) | `8080` | Internal API and health endpoint |
 | Gateway (Docker Compose default mapping) | `8889` | Metrics endpoint when metrics are enabled and exposed |
 | SRA web bastion | `8888` | Web bastion service |
-| SRA SSH bastion | `22` (Kubernetes service), `2222` (Docker host mapping), `9900` (control proxy) | SSH data plane and control proxy |
-| ZTWA dispatcher | `9000`, `19414` | Dispatcher listener and web proxy mode |
-| ZTWA web-worker | `5800` | Isolated browser worker service (internal service) |
+| SRA SSH bastion | `22` (Kubernetes service, pod port `2200`), `2222` (Docker host mapping), `9900` (control proxy) | SSH data plane and control proxy |
+| ZTWA dispatcher | `9000`, `2000` | Dispatcher listener and metrics |
+| ZTWA web proxy | `19414` | Web proxy mode (separate service from the dispatcher) |
+| ZTWA web-worker | `9090` | Isolated browser worker service (internal service) |
+| ZTWA media server | `8889/TCP` (internal), `8189/UDP` on every node | Live view signaling and video |
 | Redis | `6379` | Cache and session support |

@@ -22,7 +22,7 @@ Use this page to deploy [Akeyless Gateway](https://docs.akeyless.io/docs/gateway
 You can get the [configuration files](https://github.com/akeylesslabs/docker-compose/blob/main/README.md) that will be used to deploy the gateway with the SRA by cloning the following repository to your environment:
 
 ```shell
-gh repo clone akeylesslabs/docker-compose
+git clone https://github.com/akeylesslabs/docker-compose.git
 ```
 
 The following files will be used:
@@ -39,9 +39,9 @@ This guide assumes you already have a Gateway deployment and focuses on SRA-rela
 
 ## Prerequisites
 
-- [Docker Installed](https://docs.docker.com/engine/install/) (version `20.10` or higher).
+- [Docker Installed](https://docs.docker.com/engine/install/) (version `25.0` or higher).
 
-- [Docker Compose](https://docs.docker.com/compose/) (version `1.29` or higher).
+- [Docker Compose](https://docs.docker.com/compose/) v2.
 
 - Akeyless Gateway deployed on [Docker Compose](https://docs.akeyless.io/docs/gateway-deploy-docker-compose#/).
 
@@ -55,11 +55,12 @@ For a full list of ports, outbound dependencies, and Redis/cache requirements, s
 
 The Docker Compose file defines the following services:
 
-| Service                                                                           | Description                                       | Ports                                     |
-| --------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------- |
-| [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-deploy-docker-compose#/) | Central access control and authentication gateway | 8000 (API), 8080 (Health), 8889 (metrics) |
-| SRA Web                                                                           | Web-based Zero Trust portal for remote access     | As specified in YAML                      |
-| SRA SSH Proxy                                                                     | Secure SSH-based remote access                    | 2222 (SSH), 9900 (Internal)               |
+| Service | Description | Published ports |
+| --- | --- | --- |
+| [Akeyless Gateway](https://docs.akeyless.io/docs/gateway-deploy-docker-compose#/) | Central access control and authentication gateway | 8000 (API), 8080 (health), 8889 (metrics) |
+| SRA Web | Web-based Zero Trust portal for remote access | 8888 |
+| SRA SSH Proxy | Secure SSH-based remote access | 2222 (SSH), 9900 (internal) |
+| Cache | Redis cache, required for SRA | 6379 (bound to `127.0.0.1`) |
 
 Each service runs within an isolated Docker bridge network (internal-net), ensuring secure internal communication.
 
@@ -67,7 +68,7 @@ Each service runs within an isolated Docker bridge network (internal-net), ensur
 
 To deploy a gateway with the SRA utility, run the following steps:
 
-1. For SSH access, configure the following in the `docker-compose.yaml` file:
+1. For SSH access, configure the following under the `akeyless-ssh` service in the `docker-compose.yaml` file. The `volumes` section of this service is commented out by default:
 
    ```yaml
    volumes:
@@ -94,9 +95,9 @@ To deploy a gateway with the SRA utility, run the following steps:
 
    [Read more about the available parameters](https://github.com/akeylesslabs/docker-compose/blob/main/sra.env).
 
-4. Optional - if Redis is enabled, configure the following in the `cache.env` file:
+4. SRA requires Redis. Set a strong password in the `cache.env` file, in place of the sample value:
 
-   - `REDIS_PASS=password`.
+   - `REDIS_PASS=<YOUR_REDIS_PASSWORD>`
 
    [Read more about the available parameters](https://github.com/akeylesslabs/docker-compose/blob/main/cache.env).
 
@@ -130,7 +131,7 @@ To start working with SRA, open your browser and login to the **Secure Remote Ac
 
 Log in with one of the [supported authentication methods](https://docs.akeyless.io/docs/sra-portal).
 
-Once logged in, you will see the [Dynamic Secrets](https://docs.akeyless.io/docs/how-to-create-dynamic-secret#/) with Secure Remote Access enabled. From there, you can securely access those resources using Just-In-Time credentials, either through the web interface or by way of an SSH connection.
+Once logged in, you will see the items with Secure Remote Access enabled, such as [Dynamic Secrets](https://docs.akeyless.io/docs/how-to-create-dynamic-secret) and [Rotated Secrets](https://docs.akeyless.io/docs/rotated-secrets). From there, you can securely access those resources using Just-In-Time credentials, either through the web interface or by way of an SSH connection.
 
 ## Advanced Configuration
 
