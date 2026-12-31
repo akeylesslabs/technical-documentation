@@ -16,9 +16,11 @@ You can enable Secure Remote Access to Azure Portal with a Dynamic Secret that g
 
 To enable Secure Remote Access to Azure Portal you need:
 
-* [Remote Access on Kubernetes](https://docs.akeyless.io/docs/sra-setup-k8s) deployed.
+* The [Secure Remote Access](https://docs.akeyless.io/docs/sra-setup-overview) deployed.
 
 * The [Akeyless Browser Extension](https://docs.akeyless.io/docs/sra-web-extension-sa).
+
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the Azure secret, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`.
 
 In addition, for users to access the Azure Portal in Isolated mode, you need:
 
@@ -52,17 +54,16 @@ akeyless rotated-secret update azure \
 --rotate-after-disconnect <true|false>
 ```
 
-where:
-
-By default, access to the Azure portal will use direct network access mode. To work with Akeyless [Web Access Bastion](https://docs.akeyless.io/docs/sra-web-access-on-k8s) for session isolation or as a secure proxy entry point, please set **one** of the following:
+By default, access to the Azure portal uses direct network access mode. To use Akeyless [Web Access Bastion](https://docs.akeyless.io/docs/sra-web-access-on-k8s) for session isolation or as a secure proxy entry point, set **one** of the following:
 
 * `secure-access-web-browsing`: Optional, secure browser by way of Akeyless Web Access Bastion.
+* `secure-access-web-proxy`: Optional, web proxy by way of Akeyless Web Access Bastion.
 
-Alternatively, if you prefer to work with the Akeyless bastions as a proxy entry point, set this parameter as true:
+Additional parameters:
 
-* `secure-access-web-proxy`: Optional, web-proxy by way of Akeyless Web Access Bastion.
 * `secure-access-url`: Required for Rotated Secret. The target URL where credentials will be injected.
 * `rotate-after-disconnect`: Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
+* `secure-access-disable-concurrent-connections`: Optional for Rotated Secret. Block concurrent use of the secret.
 * `secure-access-delay`: The delay duration, in seconds, to wait after generating just-in-time credentials. Accepted range: 0-120 seconds
 
 ## Set Up Remote Access to the Azure Portal from the Akeyless Console
@@ -81,7 +82,7 @@ Let's set up remote access to the Azure Portal from the Akeyless Console. If you
 
     * `Injection URL`: Required for Rotated Secret. The target URL where credentials will be injected.
 
-    * `Direct connection`: Default, using a direct connection to AWS portal by way of Akeyless Secure Remote Access Bastion.
+    * `Direct connection`: Default, using a direct connection to the Azure Portal by way of Akeyless Secure Remote Access Bastion.
 
     * `Secure Web Browsing`: Optional, only required to enable access to the Azure Portal in Isolated mode, which restricts user access to other websites while they are logged in to the portal. **available only with** [Web Access Bastion](https://docs.akeyless.io/docs/sra-web-access-on-k8s).
 

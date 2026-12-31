@@ -12,7 +12,13 @@ metadata:
 next:
   description: ''
 ---
-You can enable Secure Remote Access to a database using a [Dynamic Secret](https://docs.akeyless.io/docs/how-to-create-dynamic-secret) item that generates temporary credentials for that database or using a [Rotated Secret](https://docs.akeyless.io/docs/rotated-secrets). Users can then access the database from the Secure Remote Access Portal either over the web (using Adminer) or using the native database CLI.
+You can enable Secure Remote Access to a database using a [Dynamic Secret](https://docs.akeyless.io/docs/how-to-create-dynamic-secret) item that generates temporary credentials for that database or using a [Rotated Secret](https://docs.akeyless.io/docs/rotated-secrets). Users can then access the database from the Secure Remote Access Portal either over the web (using Adminer) or using the native database CLI, depending on the database engine:
+
+| Database | Web | CLI |
+| --- | --- | --- |
+| MySQL, MSSQL, PostgreSQL, MongoDB | Yes | Yes |
+| Oracle, Redshift | Yes | No |
+| Snowflake | Yes, from a separate Snowflake tile in the Portal | No |
 
 <Callout icon="ℹ️" theme="info">
   ### **Note:**
@@ -25,6 +31,8 @@ You can enable Secure Remote Access to a database using a [Dynamic Secret](https
 To enable Secure Remote Access to a database you need:
 
 * The [Secure Remote Access](https://docs.akeyless.io/docs/sra-setup-overview) deployed.
+
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the database secret, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`.
 
 In addition, for users to access the database using native CLI, you need:
 
@@ -42,8 +50,10 @@ Let's set up remote access to a database using the Akeyless CLI. If you’d pref
 
 Run the relevant command to define the following fields to the secret that specifies the database details and access credentials:
 
+#### MSSQL and PostgreSQL
+
 ```shell Dynamic Secret
-akeyless dynamic-secret update <mongodb/mssql/mysql/oracledb/postgresql/redshift/snowflake> \
+akeyless dynamic-secret update <mssql/postgresql> \
 --name <dynamic secret name> \
 --secure-access-enable true \
 --secure-access-db-name <database name> \
@@ -52,21 +62,77 @@ akeyless dynamic-secret update <mongodb/mssql/mysql/oracledb/postgresql/redshift
 --secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer>
 ```
 ```shell Rotated Secret
-akeyless rotated-secret update <mongodb/mssql/mysql/oracledb/postgresql/redshift/snowflake> \
+akeyless rotated-secret update <mssql/postgresql> \
 --name <rotated secret name> \
 --secure-access-enable true \
 --secure-access-db-name <database name> \
 --secure-access-host <database host:port> \
 --secure-access-db-schema <schema-name> \
---secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer>
+--secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer> \
 --rotate-after-disconnect <true|false>
 ```
+
+#### MySQL and MongoDB
+
+```shell Dynamic Secret
+akeyless dynamic-secret update <mysql/mongodb> \
+--name <dynamic secret name> \
+--secure-access-enable true \
+--secure-access-db-name <database name> \
+--secure-access-host <database host:port> \
+--secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer>
+```
+```shell Rotated Secret
+akeyless rotated-secret update <mysql/mongodb> \
+--name <rotated secret name> \
+--secure-access-enable true \
+--secure-access-db-name <database name> \
+--secure-access-host <database host:port> \
+--secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer> \
+--rotate-after-disconnect <true|false>
+```
+
+#### Oracle
+
+```shell Dynamic Secret
+akeyless dynamic-secret update oracledb \
+--name <dynamic secret name> \
+--secure-access-enable true \
+--secure-access-host <database host:port>
+```
+```shell Rotated Secret
+akeyless rotated-secret update oracledb \
+--name <rotated secret name> \
+--secure-access-enable true \
+--secure-access-db-name <database name> \
+--secure-access-host <database host:port> \
+--rotate-after-disconnect <true|false>
+```
+
+#### Redshift
+
+```shell Dynamic Secret
+akeyless dynamic-secret update redshift \
+--name <dynamic secret name> \
+--secure-access-enable true \
+--secure-access-host <database host:port>
+```
+```shell Rotated Secret
+akeyless rotated-secret update redshift \
+--name <rotated secret name> \
+--secure-access-enable true \
+--secure-access-db-name <database name> \
+--secure-access-host <database host:port> \
+--rotate-after-disconnect <true|false>
+```
+
+The `dynamic-secret update snowflake` and `rotated-secret update snowflake` commands have no `--secure-access-*` flags.
 
 where:
 
 * **secure-access-db-name:** The database name as defined in the dynamic secret.
 * **secure-access-host:** The hostname (or IP address) and port for accessing the database as defined in the dynamic secret.
-* **secure-access-db-schema:** Optional, only supported for MSSQL and PostgreSQL database Dynamic Secrets.
+* **secure-access-db-schema:** Optional, only supported for MSSQL and PostgreSQL.
 * **secure-access-certificate-issuer:** Optional, only required to enable CLI access to the database. The path to the SSH Certificate Issuer that should be used for certificate authentication for CLI access.
 * **rotate-after-disconnect:** Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
 * **secure-access-delay:** The delay duration, in seconds, to wait after generating just-in-time credentials. Accepted range: 0-120 seconds

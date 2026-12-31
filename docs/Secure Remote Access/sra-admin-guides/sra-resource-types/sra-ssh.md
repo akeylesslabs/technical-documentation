@@ -29,6 +29,8 @@ In this guide, we will connect to a remote target using an [SSH Certificate](htt
 
 * An [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) for certificate authentication.
 
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the item used to connect, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`. For an SSH Cert Issuer, `read` permission on the item also admits a user who has no SRA access rule on it.
+
 * SSH sessions behind a **GKE HTTP(S)** Load Balancer may disconnect after `30` seconds due to the default backend timeout. You can increase it by configuring a BackendConfig (`spec.timeoutSec`) and annotating your Service as described in the GCP docs on [backend service timeouts](https://docs.cloud.google.com/load-balancing/docs/backend-service#timeout-setting) and [Ingress BackendConfig](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/ingress-configuration#backendconfig).
 
 ## Set Up Certificate-Based SSH Access from the Akeyless CLI
@@ -38,14 +40,14 @@ Let's set up remote access to an SSH host using the Akeyless CLI.
 1. Run the `update-item` command to set the following fields on the SSH Certificate Issuer item:
 
 ```shell
-akeyless update-ssh-cert-issuer \
---name <SSH Cert Issuer Name > \
+akeyless update-item \
+--name <SSH Cert Issuer Name> \
 --secure-access-enable true \
 --secure-access-api <ssh-sra service control API endpoint URL> \
 --secure-access-ssh  <ssh-sra service server IP and Port> \
 --secure-access-ssh-creds-user <SSH username> \
---host-provider[=explicit] \
---secure-access-host <remote host> 
+--host-provider explicit \
+--secure-access-host <remote host>
 ```
 
 where:
@@ -132,6 +134,20 @@ Akeyless enables CLI access from any Unix terminal.
    akeyless connect -t <[user@]target/hostname/ip[:port]> -n [/path/to/dynamic-secret] -g <your-gateway-ip[:port]>
    ```
 
+## Set Up SSH Access with a Rotated Secret
+
+You can also connect with an [SSH Rotated Secret](https://docs.akeyless.io/docs/rotated-secrets) that holds a password or a private key:
+
+```shell
+akeyless rotated-secret update ssh \
+--name <rotated secret name> \
+--secure-access-enable true \
+--secure-access-host <Target SSH host> \
+--secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer>
+```
+
+A rotated secret that uses a private key works for CLI access only, not for browser sessions.
+
 ## Legacy SSH Versions
 
 Customers who have upgraded their Secure Remote Access (SRA) to the latest may experience SSH connection failures when using [Akeyless Connect](https://docs.akeyless.io/docs/sra-akeyless-connect)to access remote machines running OpenSSH version `7.4` or `7.6`. This occurs both in CLI and the Web portal.
@@ -166,7 +182,7 @@ Run the `update-item` command to set the following fields on the static secret t
 akeyless update-item --name <Path/to/static/secret> \
 --secure-access-enable true \
 --secure-access-ssh-creds <password/private-key> \
---secure-access-bastion-issuer </Path/of/SSH Cert Issuer> \
+--secure-access-certificate-issuer </Path/to/SSH/Cert/Issuer> \
 --secure-access-host <Target SSH host>
 ```
 
@@ -181,10 +197,12 @@ Where:
 Now, you can connect to your target SSH host by way of the `akeyless connect` command:
 
 ```shell
-akeyless connect -t <[user@]target/hostname/ip[:port]> -n [/path/to/secret] -v <professional-bastion-hostname/ip[:port]>
+akeyless connect -t <[user@]target/hostname/ip[:port]> -n [/path/to/secret] -g <your-gateway-ip[:port]>
 ```
 
 ## Upload/Download Files Using SSH
+
+File transfer requires the `upload_files` or `download_files` capability in an SRA access rule. To transfer files from the CLI, see [Akeyless File Transfer](https://docs.akeyless.io/docs/sra-akeyless-scp).
 
 We support upload and download of files in SSH sessions through the Zero Trust Web Portal. To support this, **the remote server must support SFTP**.
 
@@ -202,13 +220,13 @@ To upload a file, click on `Upload` button at the top and choose the file to upl
 
 To download a file:
 
-* First, copy the file to the download directory `/akl-downloads` which is already created in the user's $HOME directory on the remote machine (For example, `cp file-to-download.json /akl-downloads`).
+* First, copy the file to the download directory `~/akl-downloads`, which is created in the user's $HOME directory on the remote machine (For example, `cp file-to-download.json ~/akl-downloads`).
 * Then, click on the `Download` button at the top which will open a menu with all files located in that directory. Click on a file to start the download to your local machine. Note that larger files will only appear upon completion.
 
 <Callout icon="ℹ️" theme="info">
   ### **File size and free space:**
 
-  If there is a size limit issue on the SRA SSH server (exceeding 90% of space), a file named `NOT_ENOUGH_FREE_SPACE` is created in the `akl-downloads` folder, and the user will not be able to download it.
+  If there is a size limit issue on the SRA SSH server (exceeding 90% of space), a file named `<filename>_NOT_ENOUGH_SPACE_TO_DOWNLOAD` is created in the `akl-downloads` folder, and the user will not be able to download it.
 </Callout>
 
 **Transfer behavior:** File transfer authorization is controlled by SRA permissions for upload and download operations. The Gateway SRA configuration model does not expose a dedicated file-size limit setting for SSH upload and download. Transfer speed and completion time can vary by network conditions, target host performance, and available resources on the SRA SSH service.

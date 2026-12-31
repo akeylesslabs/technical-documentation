@@ -10,13 +10,18 @@ metadata:
 next:
   description: ''
 ---
-You can enable Secure Remote Access to an LDAP server with a Dynamic Secret that generates temporary credentials for the server or a Rotated Secret. Users can access the LDAP server from the Secure Remote Access Portal over the web.
+You can enable Secure Remote Access with LDAP or Active Directory credentials, using a Dynamic Secret that generates temporary credentials or a Rotated Secret:
+
+* **Remote Desktop**: Users sign in to a Windows host over RDP with the LDAP credentials. The item appears under Remote Desktop in the Secure Remote Access Portal, and the host is the Windows machine, not the LDAP server.
+* **Web applications**: A Rotated Secret can also inject its credentials into a web application.
 
 ## Prerequisites
 
-To enable Secure Remote Access to an LDAP server you need:
+To enable Secure Remote Access with LDAP credentials you need:
 
 * The [Secure Remote Access](https://docs.akeyless.io/docs/sra-setup-overview) deployed.
+
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the LDAP secret, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`.
 
 ## Create an LDAP Secret
 
@@ -46,13 +51,22 @@ akeyless rotated-secret update ldap \
 
 where:
 
-* **secure-access-host:** The hostname (or IP address) for accessing the LDAP server as defined in the secret. For multiple values repeat this flag.
+* **secure-access-host:** The hostname (or IP address) of the Windows host that users connect to. For multiple values repeat this flag.
 
 Optional:
 
-* **external-username:** Allow providing external user for a domain user \[true/false].
+* **external-username:** Dynamic Secret only. Allow providing external user for a domain user \[true/false].
 * **secure-access-rdp-domain:** Required only when `external-username` is set to true. Only required if the dynamic secret is configured to create credentials for a fixed user. This option defines the domain to which the LDAP user for whom credentials are created belongs.
 * **rotate-after-disconnect:** Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
+
+To inject a Rotated Secret into a web application, set the application URL:
+
+```shell
+akeyless rotated-secret update ldap \
+--name <rotated secret name> \
+--secure-access-enable true \
+--secure-access-url <Web Application URL>
+```
 
 ## Set Up Remote Access to an LDAP Server from the Akeyless Console
 
@@ -64,7 +78,7 @@ Let's set up remote access to a LDAP server from the Akeyless Console. If you'd 
 
 3. Click on the **Secure Remote Access** tab, select the pencil icon, and enable **Secure Remote Access**, then fill in the following fields:
 
-    * `Host(s)`: The hostname (or IP address) for accessing the LDAP server as defined in the secret.
+    * `Host(s)`: The hostname (or IP address) of the Windows host that users connect to.
     * `Externally Provided Username`: Optional for Dynamic Secret. Select to enable an external username to log into the target host.
     * `Override User`: Optional for Dynamic Secret. Override the RDP Domain username.
     * `Domain`: Optional for Dynamic Secret, required only when `Externally Provided Username` is ticked. Only required when the dynamic secret is configured to create credentials for a fixed user. This option defines the domain to which the LDAP user for whom credentials are created belongs.
