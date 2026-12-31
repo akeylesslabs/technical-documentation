@@ -37,8 +37,8 @@ This list matches the current forwarding endpoint family in the API reference.
 
 Use one of the following:
 
-* Console path: **Manage Gateway → Remote Access → Session Recording → Session Log Forwarding**. The page has a **Log Destination** section, where these forwarding destinations are configured, and a **Recording Content** section for the session recording settings - see [Session Recording Settings](https://docs.akeyless.io/docs/sra-advanced-configuration-k8s#session-recording-settings).
-* CLI command family: `gateway-update-remote-access-session-forwarding-*`
+* Console path: **Manage Gateway → Remote Access → Session Recording → Session Log Forwarding**. The page has a **Log Destination** section, where these forwarding destinations are configured, and a **Recording Content** section for the session recording settings - see [SSH Session Recording Settings](https://docs.akeyless.io/docs/sra-ssh-session-recording-settings).
+* CLI command family: `gateway update remote-access-session-forwarding <provider>`
 * API endpoint family: `gwupdateremoteaccesssessionlogs*`
 
 For full command flags and provider-specific payload details, see [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra) and [API and SDK Workflows](https://docs.akeyless.io/docs/sra-api-and-sdk-workflows).
@@ -49,9 +49,18 @@ For full command flags and provider-specific payload details, see [CLI Reference
 akeyless gateway update remote-access-session-forwarding <provider>
 ```
 
-Replace `<provider>` with the destination-specific command variant documented by the CLI reference.
+Replace `<provider>` with one of the following: `splunk`, `datadog`, `logstash`, `logz-io`, `sumologic`, `elasticsearch`, `azure-analytics`, `google-chronicle`, `syslog`, `stdout`, or `aws-s3`.
 
-Use [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra) for the full `gateway update remote-access-session-forwarding-*` command variants and flags.
+For example, to forward session logs to a syslog server over TCP:
+
+```shell
+akeyless gateway update remote-access-session-forwarding syslog \
+  --host <SYSLOG_HOST>:<PORT> \
+  --network tcp \
+  --gateway-url https://<YOUR_AKEYLESS_GW_URL>:8000
+```
+
+Use [CLI Reference - Gateway Secure Remote Access](https://docs.akeyless.io/docs/cli-reference-sra) for the flags of each provider.
 
 ## Related API Endpoints
 

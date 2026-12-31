@@ -12,7 +12,7 @@ next:
 ---
 SSH Session Recording Settings control what the SSH bastion writes to the session logs it forwards: whether the target's output is captured, whether every keystroke is recorded, whether known secret formats are masked, and any custom masking patterns.
 
-These four settings are part of the Gateway's Remote Access configuration, so a value you set from the Console, the CLI, or the API/SDK is stored once and applies the same way everywhere. The Gateway pushes the saved values to every running SSH bastion on that gateway, with no bastion restart required.
+These four settings are part of the Gateway's Remote Access configuration, so a value you set from the Console, the CLI, or the API/SDK is stored once and applies the same way everywhere. The Gateway pushes the saved values to every running SSH bastion on that gateway, with no bastion restart required. Changes apply to new sessions. Sessions that are already running keep their settings.
 
 > ℹ️ **Note:**
 >
@@ -25,7 +25,7 @@ These four settings are part of the Gateway's Remote Access configuration, so a 
 | Capture Output | On | Includes the target's terminal output in SSH session logs. Turn it off to record only the commands that were run, without their output. |
 | Capture Keystrokes | Off | Records every keystroke exactly as entered in SSH session logs, including input typed at hidden prompts such as password prompts. |
 | Mask Secrets | On | Redacts values that match known secret formats in SSH session logs, replacing them with `[masked]`. Masking is best effort: a secret that doesn't match a known format isn't masked. |
-| Custom Masking Patterns | Empty | Additional [RE2](https://github.com/google/re2/wiki/Syntax) regular expressions. Text that matches a pattern is replaced with `[masked]` in session logs, even when Mask Secrets is off. |
+| Custom Masking Patterns | Empty | Up to 50 patterns, each up to 1,024 characters. Additional [RE2](https://github.com/google/re2/wiki/Syntax) regular expressions. Text that matches a pattern is replaced with `[masked]` in session logs, even when Mask Secrets is off. |
 
 A setting that was never saved on the gateway reads back as its default above, not as off or missing. Leaving a setting out of an update keeps its last saved value — updating one setting (or an unrelated Remote Access setting, such as the key exchange algorithm) doesn't change the others.
 
@@ -43,7 +43,7 @@ Open the gateway's management UI, then go to **Remote Access -> Session Recordin
 * Turning **Mask Secrets** off shows a warning that known secret formats will reach the log destination in clear text.
 * **Custom Masking Patterns** is a multi-line field, one RE2 pattern per line. Blank lines are ignored. An invalid pattern blocks Save and the error names the failing line, since browser regex isn't RE2 and can't validate this client-side.
 
-If Remote Access isn't enabled in the gateway's Helm chart, the Recording Content controls are read-only, the same as the rest of the Remote Access settings. If an individual setting is instead fixed by a deployment environment variable (for example `SRA_RECORDING_CAPTURE_OUTPUT` set in `sra.env`), that control is read-only and shows "Set in deployment configuration".
+If Remote Access isn't enabled in the gateway's Helm chart, the Recording Content controls are read-only, the same as the rest of the Remote Access settings. If an individual setting is instead fixed by a deployment environment variable (`SRA_RECORDING_CAPTURE_OUTPUT`, `SRA_RECORDING_CAPTURE_KEYSTROKES`, `SRA_RECORDING_MASKING`, or `SRA_RECORDING_MASK_PATTERNS`, for example in `sra.env`), that control is read-only and shows "Set in deployment configuration". A variable that is set to an empty value also fixes the setting.
 
 ## CLI
 
@@ -86,7 +86,7 @@ A field left unset keeps its saved value, the same as `HideSessionRecording` tod
 
 ## Requirements
 
-Configuring these settings needs a gateway version that supports SSH session recording settings. An older gateway rejects the update with an error instead of silently dropping the values; upgrade the gateway first.
+Configuring these settings requires Gateway `5.9.0` or later and SRA `3.8.0` or later. An older gateway rejects the update with an error instead of silently dropping the values; upgrade the gateway first.
 
 ## Related Pages
 
