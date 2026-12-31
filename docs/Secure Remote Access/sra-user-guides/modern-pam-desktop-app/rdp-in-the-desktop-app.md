@@ -24,16 +24,23 @@ The session ends when the remote desktop app disconnects, or on **Disconnect**.
 
 ## RDP dynamic secrets on Windows hosts
 
-To create the temporary Windows user, the Gateway connects to the host with **WinRM** (TCP 5985). Make sure that:
+To create the temporary Windows user, the Gateway connects to the host with **WinRM**. A Windows target uses HTTPS on TCP 5986 by default. Make sure that:
 
-* The Gateway can reach the host on **TCP 5985**, and the SSH bastion can reach it on **TCP 3389**.
-* WinRM is running and Windows Firewall allows it. On the host, in PowerShell as administrator:
+* The Gateway can reach the host on **TCP 5986**, and the SSH bastion can reach it on **TCP 3389**.
+* WinRM has an HTTPS listener with a server certificate, and Windows Firewall allows it. On the host, in PowerShell as administrator:
 
   ```powershell
-  Enable-PSRemoting -SkipNetworkProfileCheck -Force
-  Set-NetFirewallRule -Name 'WINRM-HTTP-In-TCP-PUBLIC' -RemoteAddress Any
+  winrm quickconfig -transport:https
+  New-NetFirewallRule -DisplayName 'WinRM HTTPS' -Direction Inbound -Protocol TCP -LocalPort 5986 -RemoteAddress <GATEWAY_IP> -Action Allow
   ```
 
-  In production, restrict `-RemoteAddress` to your Gateway's addresses.
+* To have the Gateway verify the host's certificate, pass the issuing CA certificate in base64 format to the target with `--certificate`.
+
+To use WinRM over HTTP on TCP 5985 instead, create or update the Windows target with `--use-tls false --port 5985`, and on the host run:
+
+```powershell
+Enable-PSRemoting -SkipNetworkProfileCheck -Force
+Set-NetFirewallRule -Name 'WINRM-HTTP-In-TCP-PUBLIC' -RemoteAddress <GATEWAY_IP>
+```
 
 If WinRM is unreachable, the item's status shows `Failed to connect to WinRM server`.

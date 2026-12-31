@@ -89,12 +89,14 @@ akeyless create-ssh-cert-issuer --name /team/ssh-issuer --signer-key-name /team/
   -x 'permit-pty=' -x 'permit-port-forwarding=' \
   --secure-access-enable true --secure-access-host web-server-01 \
   --secure-access-ssh-creds-user ubuntu --secure-access-use-internal-ssh-access true \
-  --secure-access-gateway https://gw.example.com
+  --gateway-url https://gw.example.com
 ```
 
 The issuer must allow the `session_*` users and port forwarding.
 
 ## 5. Gateway remote access settings
+
+You need the `sra_config` [Gateway access permission](https://docs.akeyless.io/docs/gateway-access-permissions-reference) to change these settings. For deployment details, see [SRA setup on Kubernetes](https://docs.akeyless.io/docs/sra-setup-k8s) or [SRA setup with Docker](https://docs.akeyless.io/docs/sra-docker).
 
 In the Console (**Gateway** → **Remote Access**) or with the CLI:
 
@@ -109,8 +111,8 @@ akeyless gateway get remote-access -u $GW --json
 ```
 
 * **Allowed SSH URL:** the SSH bastion's public `host:port`, exactly as users reach it, with **no scheme**. On Gateway 5.6.0 and later, every user allowed to connect to an item can read it.
-* **Allowed URLs:** the **Gateway's own URL**, not the web bastion.
-* **Desktop App:** the Secure Web Access URL (for browsers) and the default SSH certificate issuer.
+* **Allowed URLs:** the **Gateway's own URL**, not the web bastion. `--allowed-urls` replaces the whole list, so include every URL that you want to keep, separated by commas.
+* **Desktop App:** the Secure Web Access URL (for browsers) and the default SSH certificate issuer. Each update replaces all the Desktop App settings. If you use a Secure Web Proxy, also pass `--desktop-app-secure-web-proxy <WEB_PROXY_URL>`.
 
 ## 6. Items
 
@@ -142,7 +144,7 @@ akeyless dynamic-secret create mssql      --name /team/mssql-dynamic    --target
 
 MongoDB needs a role with `changeOwnPassword`, and SQL Server needs a helper procedure. See [Databases in the Desktop App](doc:databases-in-the-desktop-app).
 
-For Oracle, leave out `--secure-access-db-name` and tag the item with its service name (`--add-tag 'db:FREEPDB1'`). Oracle opens in a browser only.
+For Oracle, leave out `--secure-access-db-name` and tag the item with its service name: use `--tag 'db:FREEPDB1'` when you create the item, or `akeyless update-item --name <ITEM_NAME> --add-tag 'db:FREEPDB1'` for an existing item. Oracle opens in a browser only.
 
 ### Kubernetes
 
@@ -154,7 +156,7 @@ akeyless dynamic-secret create k8s --name /team/k8s-dynamic --target-name /team/
   --gateway-url $GW --user-ttl 60m --secure-access-enable true --secure-access-web true \
   --secure-access-cluster-endpoint https://k8s.internal:6443 \
   --secure-access-dashboard-url http://k8s-dashboard.internal \
-  --secure-access-allow-port-forwading true --secure-access-certificate-issuer $ISSUER
+  --secure-access-allow-port-forwarding true --secure-access-certificate-issuer $ISSUER
 ```
 
 Port forwarding must be allowed for Kubernetes apps (Lens, Headlamp, k9s, kubectl). Web access needs a dashboard URL.
@@ -168,7 +170,7 @@ Port forwarding must be allowed for Kubernetes apps (Lens, Headlamp, k9s, kubect
   akeyless create-secret --name /team/ssh-password --value '<ssh password>' \
     --secure-access-enable true --secure-access-ssh-creds password \
     --secure-access-host legacy-server-01 --secure-access-ssh-user admin \
-    --secure-access-certificate-issuer $ISSUER --secure-access-gateway $GW
+    --secure-access-certificate-issuer $ISSUER --gateway-url $GW
   ```
 
 ### RDP
@@ -176,8 +178,20 @@ Port forwarding must be allowed for Kubernetes apps (Lens, Headlamp, k9s, kubect
 ```shell
 akeyless create-secret --name /team/rdp-desktop --value '<desktop password>' \
   --secure-access-enable true --secure-access-host win-desktop-01 \
-  --secure-access-rdp-user administrator --secure-access-gateway $GW
+  --secure-access-rdp-user administrator --gateway-url $GW
 ```
+
+For a dynamic secret that creates temporary Windows users, create a Windows target and an RDP dynamic secret:
+
+```shell
+akeyless target create windows --name /team/windows-target --hostname win-desktop-01 \
+  --username <ADMIN_USERNAME> --password '<ADMIN_PASSWORD>'
+akeyless dynamic-secret create rdp --name /team/rdp-dynamic --target-name /team/windows-target \
+  --rdp-user-groups 'Remote Desktop Users' --gateway-url $GW --user-ttl 60m \
+  --secure-access-enable true --secure-access-host win-desktop-01
+```
+
+The target uses WinRM over HTTPS by default. For the host requirements, see [RDP dynamic secrets on Windows hosts](https://docs.akeyless.io/docs/rdp-in-the-desktop-app#rdp-dynamic-secrets-on-windows-hosts).
 
 To open RDP items in remote desktop apps, users also need Read on the item. See [RDP in the Desktop App](doc:rdp-in-the-desktop-app).
 
@@ -186,7 +200,7 @@ To open RDP items in remote desktop apps, users also need Read on the item. See 
 ```shell
 R=/team/pam-users
 akeyless create-role --name $R
-akeyless set-role-rule --role-name $R --path '/team/*' -c allow_access --rule-type pam-rule   # browsers
+akeyless set-role-rule --role-name $R --path '/team/*' -c allow_access --rule-type sra-rule    # browsers
 akeyless set-role-rule --role-name $R --path '/team/ssh-issuer' -c read --rule-type item-rule  # installed apps
 akeyless assoc-role-am --role-name $R --am-name '/SAML/okta' --sub-claims groups=engineering
 ```
@@ -221,7 +235,7 @@ Make sure the issuer's Gateway holds the fragment.
 | SSH bastion → Gateway's `CLUSTER_URL` | Gateway port | Session setup |
 | Gateway → Akeyless SaaS | 443 outbound | Registration, items, dynamic secrets |
 | Bastions → targets | The targets' ports (22, 3306, 5432, 3389, 6443, …) | The sessions |
-| Gateway → Windows hosts | 5985 (WinRM) | RDP dynamic secrets |
+| Gateway → Windows hosts | 5986 (WinRM over HTTPS, default) or 5985 (WinRM over HTTP) | RDP dynamic secrets |
 
 Database, Kubernetes, and server ports stay internal: only the bastions connect to them.
 

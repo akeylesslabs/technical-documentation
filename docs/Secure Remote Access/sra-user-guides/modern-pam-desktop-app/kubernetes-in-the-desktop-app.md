@@ -7,6 +7,8 @@ metadata:
 ---
 The SSH bastion signs in to the cluster with the item's dynamic secret, so the user never sees the cluster's credentials.
 
+**Item requirement:** for Kubernetes apps, including your own `k9s` and `kubectl`, the dynamic secret must allow port forwarding ([Desktop App Admin Setup](doc:desktop-app-admin-setup)).
+
 If the item allows more than one namespace, choose one under **Connection options**.
 
 ## In a terminal
@@ -19,8 +21,6 @@ Choose the app and click **Connect**. The cluster appears in the app as `akeyles
 
 * A Kubernetes app reads new clusters only when it starts. If it was already open, quit it and click **Connect** again.
 * The session ends when the app disconnects from the cluster, or on **Disconnect**.
-
-**Item requirement:** the dynamic secret must allow port forwarding ([Desktop App Admin Setup](doc:desktop-app-admin-setup)).
 
 ## Your own k9s or kubectl
 
