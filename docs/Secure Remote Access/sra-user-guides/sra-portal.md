@@ -23,7 +23,7 @@ Currently, the SRA Portal supports the following authentication methods:
 - [SAML](https://docs.akeyless.io/docs/auth-with-saml)
 - [OIDC](https://docs.akeyless.io/docs/auth-with-oidc)
 - [Certificate](https://docs.akeyless.io/docs/auth-with-certificate)
-- [LDAP](https://docs.akeyless.io/docs/auth-with-ldap)
+- [LDAP](https://docs.akeyless.io/docs/auth-with-ldap) (Gateway portal only)
 
 <Callout icon="✅" theme="okay">
   ### **Tip&#x20;**
@@ -35,9 +35,10 @@ Currently, the SRA Portal supports the following authentication methods:
 
 1. Open the SRA Portal: `http://Your-Akeyless-Gateway-URL:8000/sra/portal`
 2. Select the relevant authentication method. The default is **SAML**. Enter your SAML **Access ID**, or choose a different method.
-3. If you are also working with [Zero Trust Web Access](https://docs.akeyless.io/docs/sra-web-access-on-k8s), set the **Web Application Dispatcher** with the external URL of your dispatcher service on port `9000`. If you are working with Secure Proxy, also set the **Web Proxy URL** using port `19414`. For instructions on how to retrieve these URLs from your cluster, see [Get the Dispatcher Service URL](https://docs.akeyless.io/docs/sra-web-access-on-k8s#get-the-dispatcher-service-url).
-4. Click the **Generate SAML Bookmark URL** to create a link to the completed form. The link is copied to your clipboard for you to save in a convenient place, such as your browser bookmarks, and use in the future to automatically complete the login details.
-5. Click **Sign in**.
+3. The **Web Application Dispatcher** and **Web Proxy URL** fields are under **Advanced Settings**. The public portal also shows **Gateway URL (Rest API)**, for the Akeyless API endpoint of your Gateway, and **Web Access URL**, for the address of the SRA web service that serves RDP, database, and SSH sessions.
+4. If you are also working with [Zero Trust Web Access](https://docs.akeyless.io/docs/sra-web-access-on-k8s), set the **Web Application Dispatcher** with the external URL of your dispatcher service on port `9000`. If you are working with Secure Proxy, also set the **Web Proxy URL** using port `19414`. For instructions on how to retrieve these URLs from your cluster, see [Get the Dispatcher Service URL](https://docs.akeyless.io/docs/sra-web-access-on-k8s#get-the-dispatcher-service-url).
+5. Click the **Generate SAML Bookmark URL** to create a link to the completed form. The link is copied to your clipboard for you to save in a convenient place, such as your browser bookmarks, and use in the future to automatically complete the login details.
+6. Click **Sign in**.
 
 The portal shows all [resource types](https://docs.akeyless.io/docs/sra-resource-types) that your identity is authorized to access.
 
@@ -61,7 +62,7 @@ From Gateway `4.53.0` and later, the portal supports Secure Remote Access reques
 
 Use this flow to track request progress and quickly identify whether an SRA access request still requires approver action.
 
-For setup and permissions, see [Request Access](https://docs.akeyless.io/docs/request-access) and [RBAC](https://docs.akeyless.io/docs/rbac).
+For setup and permissions, see [SRA RBAC Model](https://docs.akeyless.io/docs/sra-rbac-model) and [Request Access and Approval Flow](https://docs.akeyless.io/docs/sra-request-access-and-approval-flow).
 
 ## Switch the Portal Theme
 
@@ -71,31 +72,24 @@ Use the theme switch button on the right side of the portal header to toggle bet
 2. In the portal header, select **Switch to Dark mode** or **Switch to Light mode**.
 3. The portal updates immediately after the switch.
 
-## Clipboard Behavior for Long Text
+## Copy Long Text and Transfer Files
 
-Portal copy actions use browser clipboard APIs.
+Copy actions in the portal use the browser clipboard. In active sessions, clipboard limits for long text can vary by browser. For large content, use file transfer instead of copy and paste.
 
-In the frontend implementation, copy operations call the browser clipboard API with a fallback copy method. The implementation does not define a fixed character limit for copied text.
-
-For long text payloads in active SRA sessions, behavior can vary by browser and session components.
-
-For large payload transfers, use file transfer workflows instead of clipboard copy and paste.
+Upload and download in a session require the **Upload Files** and **Download Files** [SRA capabilities](https://docs.akeyless.io/docs/sra-rbac-model).
 
 ### Add a Custom Target for SSH or RDP
 
-In addition to existing hosts that are part of the allowed hosts on the [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh), you can add new hostnames or IP addresses on the fly by using a matching SSH Cert Issuer that can provide access.
+In addition to the hosts already listed, you can add a hostname or IP address as a custom target, using a Permission Profile that can provide access.
 
-<Callout icon="ℹ️" theme="info">
-  ### **Key Features:**
-
-  - **On-the-Fly Connections**: Users can provide a hostname or IP address for **RDP** or **SSH** sessions as needed.
-  - **Temporary Host Addition**: Hostnames added through this feature are temporary and stored in the browser’s cache.
-  - **Edit** and **Delete** Capability: Users can edit or remove the last added host from the list.
-</Callout>
+> ℹ️ **Note:**
+>
+> - Custom targets are saved in the browser's local storage for each Access ID.
+> - Any custom target that you added can be edited or deleted.
+> - If the Permission Profile enforces host restrictions, you can only select one of its allowed hosts.
 
 1. In the SSH or RDP window, choose **Custom Target** and click the **+** button.
-2. Select the **Permission Profile**. For example, [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh).
-3. Enter **Hostname** or **IP Address**.
-4. Select **Confirm**.
-
-Users can **Edit** or **Delete** the last added host, and it will be removed from the list of hosts in the portal.
+2. Select the **Permission Profile**: an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh) for SSH, or an [RDP dynamic secret](https://docs.akeyless.io/docs/sra-remote-desktop) for RDP.
+3. Optionally, enter a username.
+4. Enter or select the **Hostname** or **IP Address**.
+5. Select **Confirm**.
