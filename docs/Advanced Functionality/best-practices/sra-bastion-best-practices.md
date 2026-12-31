@@ -12,9 +12,9 @@ metadata:
 
 * **Configure TLS** - Akeyless Gateway should always be used with TLS. If you are working with Load Balancers or reverse proxies in front of your Bastion, TLS should be used for all network connections to ensure all traffic is encrypted in transit.
 
-* **Limit the access** for privileged items for specific Access IDs by creating a dedicated Authentication method for privileged users only who will have `read` permission for those privileged items.
+* **Limit access to privileged items** - Create a dedicated Authentication Method for privileged users, and grant Secure Remote Access capabilities on privileged items only to its Access Role.
 
-* **Principle of least privilege** - To follow PoLP using the Akeyless RBAC model, use the "list" permission, which provides Just-in-Time access to users without exposing the secret.
+* **Principle of least privilege** - Grant access with [SRA rules](https://docs.akeyless.io/docs/sra-rbac-model): `allow_access`, `request_access`, or `justify_access_only`. Users can then connect to targets without item `read` permission, which would expose the secret.
 
 * **SSH and CLI access required permissions** - Make sure your users have `read` permissions on the [SSH Certificate Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) to ensure they can issue a short-lived certificate to set up the connection.
 
