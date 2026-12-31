@@ -24,11 +24,16 @@ For complete syntax and flag behavior, use the Gateway CLI reference area and th
 * `gateway-update-remote-access-rdp-recording`: Configure RDP session recording storage, quality, compression, and encryption.
 * `gateway-update-remote-access-desktop-app`: Configure Secure Remote Access Desktop Application defaults and control-path settings.
 * `gateway-update-remote-access-session-forwarding-*`: Configure session log forwarding providers.
-* `list-sra-sessions`: List SRA sessions. Default behavior is scoped to active statuses and own-user scope unless explicit filters and permissions expand visibility.
-* `list-sra-bastions`: List bastion clusters and instances for operational inventory and health-oriented review.
+* `gateway-get-remote-access`: View the current SRA configuration of a Gateway.
+* `list-sra-sessions`: List SRA sessions. By default, only active sessions are returned. Your permissions determine which sessions you can see.
+* `list-sra-bastions`: List bastion clusters for operational inventory and health-oriented review.
+* `list-sra-access-requests`: List the SRA access requests raised by your Access ID (CLI v1.159.0 or later).
+* `connect`: Open SRA sessions and tunnels. See [Akeyless Connect](https://docs.akeyless.io/docs/sra-akeyless-connect).
+* `file upload` and `file download`: Transfer files through SRA. See [Akeyless File Transfer](https://docs.akeyless.io/docs/sra-akeyless-scp).
 
 ## Notes
 
-* Include closed session states (`failed`, `completed`, `terminated`) by applying `list-sra-sessions` filters when needed.
+* Include closed session states (`failed`, `completed`, `terminated`) by applying `list-sra-sessions` filters when needed. Sessions ended by revocation have the status `revoked`.
+* `list-sra-sessions` returns up to 1,000 sessions per response. Use `--pagination-token` to get the next page.
 * When reviewing bastion URL hardening configuration, run `list-sra-bastions --allowed-urls-only true`.
 * The CLI reference page is the source of truth for accepted aliases and parameter names.
