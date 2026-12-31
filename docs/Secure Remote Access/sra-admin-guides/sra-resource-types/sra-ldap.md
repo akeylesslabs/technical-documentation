@@ -45,6 +45,7 @@ akeyless dynamic-secret update ldap \
 akeyless rotated-secret update ldap \
 --name <rotated secret name> \
 --secure-access-enable true \
+--secure-access-rdp-domain <domain> \
 --secure-access-host <hostname or IP> \
 --rotate-after-disconnect <true|false>
 ```
@@ -56,7 +57,7 @@ where:
 Optional:
 
 * **external-username:** Dynamic Secret only. Allow providing external user for a domain user \[true/false].
-* **secure-access-rdp-domain:** Required only when `external-username` is set to true. Only required if the dynamic secret is configured to create credentials for a fixed user. This option defines the domain to which the LDAP user for whom credentials are created belongs.
+* **secure-access-rdp-domain:** Required for a Rotated Secret. For a Dynamic Secret, required when `external-username` is true and the secret creates credentials for a fixed user. The domain of the LDAP user.
 * **rotate-after-disconnect:** Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
 
 To inject a Rotated Secret into a web application, set the application URL:
@@ -65,6 +66,8 @@ To inject a Rotated Secret into a web application, set the application URL:
 akeyless rotated-secret update ldap \
 --name <rotated secret name> \
 --secure-access-enable true \
+--secure-access-rdp-domain <domain> \
+--secure-access-web true \
 --secure-access-url <Web Application URL>
 ```
 

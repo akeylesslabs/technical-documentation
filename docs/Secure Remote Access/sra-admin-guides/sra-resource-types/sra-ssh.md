@@ -29,7 +29,7 @@ In this guide, we will connect to a remote target using an [SSH Certificate](htt
 
 * An [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) for certificate authentication.
 
-* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the item used to connect, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`. For an SSH Cert Issuer, `read` permission on the item also admits a user who has no SRA access rule on it.
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the item used to connect, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`. For an SSH Cert Issuer, `read` permission on the item also admits a user who has no SRA access rule on it, when you pass the issuer with `-c`.
 
 * SSH sessions behind a **GKE HTTP(S)** Load Balancer may disconnect after `30` seconds due to the default backend timeout. You can increase it by configuring a BackendConfig (`spec.timeoutSec`) and annotating your Service as described in the GCP docs on [backend service timeouts](https://docs.cloud.google.com/load-balancing/docs/backend-service#timeout-setting) and [Ingress BackendConfig](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/ingress-configuration#backendconfig).
 
@@ -202,7 +202,7 @@ akeyless connect -t <[user@]target/hostname/ip[:port]> -n [/path/to/secret] -g <
 
 ## Upload/Download Files Using SSH
 
-File transfer requires the `upload_files` or `download_files` capability in an SRA access rule. To transfer files from the CLI, see [Akeyless File Transfer](https://docs.akeyless.io/docs/sra-akeyless-scp).
+File transfer in the Portal requires the `upload_files` or `download_files` capability in an SRA access rule. To transfer files from the CLI, see [Akeyless File Transfer](https://docs.akeyless.io/docs/sra-akeyless-scp).
 
 We support upload and download of files in SSH sessions through the Zero Trust Web Portal. To support this, **the remote server must support SFTP**.
 

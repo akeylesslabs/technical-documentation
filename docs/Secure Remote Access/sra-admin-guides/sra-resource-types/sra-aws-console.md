@@ -75,7 +75,7 @@ By default, access to the AWS portal uses direct network access mode. To use [Ze
 * `secure-access-web-browsing`: Optional, secure browser mode by way of Zero Trust Web Access.
 * `secure-access-web-proxy`: Optional, web proxy mode by way of Zero Trust Web Access.
 
-The `secure-access-web-browsing` and `secure-access-web-proxy` flags are available with `dynamic-secret update aws` only.
+The `secure-access-web-browsing` and `secure-access-web-proxy` flags are not available with `rotated-secret update aws`.
 
 Additional parameter:
 

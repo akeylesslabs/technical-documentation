@@ -61,10 +61,9 @@ By default, access to the Azure portal uses direct network access mode. To use A
 
 Additional parameters:
 
-* `secure-access-url`: Required for Rotated Secret. The target URL where credentials will be injected.
+* `secure-access-url`: Required for a Rotated Secret with `--secure-access-web true`. The target URL where credentials will be injected.
 * `rotate-after-disconnect`: Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
 * `secure-access-disable-concurrent-connections`: Optional for Rotated Secret. Block concurrent use of the secret.
-* `secure-access-delay`: The delay duration, in seconds, to wait after generating just-in-time credentials. Accepted range: 0-120 seconds
 
 ## Set Up Remote Access to the Azure Portal from the Akeyless Console
 
@@ -80,7 +79,7 @@ Let's set up remote access to the Azure Portal from the Akeyless Console. If you
 
     * `Block Concurrent Use`: Optional for Rotated Secret. Block concurrent use of this secret.
 
-    * `Injection URL`: Required for Rotated Secret. The target URL where credentials will be injected.
+    * `Injection URL`: Required for a Rotated Secret with `--secure-access-web true`. The target URL where credentials will be injected.
 
     * `Direct connection`: Default, using a direct connection to the Azure Portal by way of Akeyless Secure Remote Access Bastion.
 

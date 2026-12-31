@@ -17,8 +17,7 @@ You can enable Secure Remote Access to a database using a [Dynamic Secret](https
 | Database | Web | CLI |
 | --- | --- | --- |
 | MySQL, MSSQL, PostgreSQL, MongoDB | Yes | Yes |
-| Oracle, Redshift | Yes | No |
-| Snowflake | Yes, from a separate Snowflake tile in the Portal | No |
+| Oracle | Yes | No |
 
 <Callout icon="ℹ️" theme="info">
   ### **Note:**
@@ -135,7 +134,7 @@ where:
 * **secure-access-db-schema:** Optional, only supported for MSSQL and PostgreSQL.
 * **secure-access-certificate-issuer:** Optional, only required to enable CLI access to the database. The path to the SSH Certificate Issuer that should be used for certificate authentication for CLI access.
 * **rotate-after-disconnect:** Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
-* **secure-access-delay:** The delay duration, in seconds, to wait after generating just-in-time credentials. Accepted range: 0-120 seconds
+* **secure-access-delay:** (Dynamic Secrets for MySQL, MongoDB, MSSQL, and PostgreSQL only) The delay duration, in seconds, to wait after generating just-in-time credentials. Accepted range: 0-120 seconds
 
 ## Set Up Remote Access to a Database from the Akeyless Console
 
