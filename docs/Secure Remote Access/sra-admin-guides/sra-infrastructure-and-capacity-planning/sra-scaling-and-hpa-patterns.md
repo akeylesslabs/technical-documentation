@@ -30,7 +30,20 @@ Common settings include:
 
 In unified gateway chart deployments, these are configured under gateway and SRA component values (`gateway.hpa`, `sra.webConfig.hpa`, `sra.sshConfig.hpa`).
 
-In Zero Trust Web Access chart deployments, dispatcher and worker scaling controls are configured under `HPA.dispatcher` and `HPA.webWorker`.
+In the unified gateway chart, keep the following in mind:
+
+* HPA requires resource requests on the component that it scales.
+* Enable `sra.sshConfig.hpa` only when shared persistent storage is configured.
+* When the SSH bastion runs more than one replica, set `sra.sshConfig.sshHostKeysPath` so that replicas and restarts present the same host key.
+
+In Zero Trust Web Access (ZTWA) chart 4.x deployments, only the web workers scale:
+
+* Set `HPA.enabled` and `metrics.enabled`, and configure `HPA.webWorker.busyWorkersPercentage`, `HPA.webWorker.minReplicas`, and `HPA.webWorker.maxReplicas`.
+* Scaling uses the busy workers percentage, not CPU or memory. It requires Prometheus and [Prometheus Adapter](https://github.com/kubernetes-sigs/prometheus-adapter).
+* Set `webProxy.replicaCount` when HPA is enabled.
+* Each release runs one dispatcher, and the web workers run on the same node as the dispatcher. The capacity of that node limits how far the workers can scale.
+
+For an example, see [Autoscaling](https://docs.akeyless.io/docs/sra-web-access-on-k8s#autoscaling).
 
 ## Sticky Session Requirement
 
@@ -47,10 +60,10 @@ Scale-in events can terminate pods that still hold active user sessions.
 Use these safeguards together:
 
 * Configure a conservative scale-in window before terminating pods.
-* Add PodDisruptionBudget resources to reduce voluntary disruption during maintenance and autoscaler actions.
+* Add PodDisruptionBudget resources to reduce voluntary disruption from evictions, such as node drains. In the unified gateway chart, use `gateway.pdb`, `sra.webConfig.pdb`, and `sra.sshConfig.pdb`.
 * Roll out capacity changes gradually and watch active-session counts during each step.
 
-For ZTWA deployments, use the HPA session termination grace setting (`sessionTerminationGracePeriodSeconds`) to defer termination and reduce active session interruption.
+For ZTWA deployments, `webWorker.terminationGracePeriodSeconds` (default `3600`) sets how long a worker pod has to finish its live session before a scale-down or an upgrade stops it.
 
 ## Session-Based Autoscaling Signals
 

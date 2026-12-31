@@ -15,7 +15,7 @@ Use this page to configure session lifetime and key runtime security controls fo
 
 ## Session TTL
 
-Gateway remote access supports a default session time-to-live (TTL) value in minutes.
+Gateway remote access supports a default session time-to-live (TTL) value in minutes. The default is `60`. It applies when the session's secret does not return its own TTL, as dynamic secrets do.
 
 Example:
 
@@ -82,14 +82,6 @@ SRA access ID list settings changed by p-abc123def456: blocked_access_ids: +p-12
 
 Mask patterns are counted, never printed. Access list changes show up to 20 added and 20 removed IDs, then a count of the rest. A change to a setting that is fixed by a bastion deployment variable is suffixed `(fixed by a bastion deployment, whose value stays in effect)`.
 
-## DLP Attachment (ZTWA)
-
-For web session controls, ZTWA supports DLP integration under dispatcher and worker deployment configuration.
-
-DLP settings include enablement, host and path configuration, mode, log level, and audit forwarding.
-
-For configuration structure, see [Zero Trust Web Access on K8s Advanced Configuration](https://docs.akeyless.io/docs/sra-web-access-on-k8s-adv-config).
-
 ## Full screen and Browser Control Context
 
 ZTWA worker runtime can disable fullscreen mode and expose internal browser address bar by setting `DISABLE_FULLSCREEN=true` in the worker environment configuration.
@@ -100,7 +92,7 @@ Use this control when operations teams require explicit browser chrome visibilit
 
 Additional controls commonly configured with these settings include:
 
-- Keyboard layout mapping for remote desktop sessions.
+- Keyboard layout mapping for remote desktop sessions (`--keyboard-layout`).
 - Maximum unauthenticated startup connection thresholds.
 - Proxy and no-proxy configuration for bastion runtime egress.
 

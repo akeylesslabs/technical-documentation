@@ -27,8 +27,8 @@ akeyless gateway update remote-access \
 
 In Zero Trust Web Access (ZTWA) deployment configuration, allowlist controls include:
 
-* `dispatcher.config.allowedBastionUrls`
-* `dispatcher.config.allowedProxyUrls`
+* `config.allowedBastionUrls`
+* `config.allowedProxyUrls`
 
 For requirements context, see [SRA Requirements](https://docs.akeyless.io/docs/sra-requirements#redirect-url-allowlist-requirements).
 
@@ -42,6 +42,14 @@ For auth method reference, see [CLI Reference - Auth](https://docs.akeyless.io/d
 
 ## SSH Endpoint Hardening Context
 
+Set the SSH endpoint that users connect to with `--allowed-ssh-url`, in `host:port` format without a scheme:
+
+```shell
+akeyless gateway update remote-access \
+  --allowed-ssh-url <SSH_BASTION_HOST>:<PORT> \
+  --gateway-url https://<YOUR_AKEYLESS_GW_URL>:8000
+```
+
 For SSH-based SRA, combine URL allowlists with host restrictions on SSH Certificate Issuers and approved bastion endpoint configuration.
 
 For host restriction controls, see [SSH Access](https://docs.akeyless.io/docs/sra-ssh) and [SSH Certificates](https://docs.akeyless.io/docs/sra-ssh-certificates).
@@ -51,4 +59,4 @@ For host restriction controls, see [SSH Access](https://docs.akeyless.io/docs/sr
 1. Define allowed bastion URLs in Gateway configuration.
 2. Define allowed proxy URLs for ZTWA dispatcher where applicable.
 3. Verify authentication method redirect URIs are restricted.
-4. Confirm user-provided endpoints outside allowlists are rejected.
+4. Confirm the SRA portal does not redirect to, or keep, a user-provided endpoint URL that is outside the allowlists.

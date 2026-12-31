@@ -36,6 +36,12 @@ The primary controls are:
 
 These flags specify the claim name (for example, `email`) that should be used as the username source for the corresponding session type.
 
+## Defaults and Precedence
+
+* Web RDP sessions use the `rdp_username` claim by default. When the claim has no value for a user, the web bastion uses the `RDP_DEFAULT_USERNAME` environment variable, if it is set.
+* For an SSH Certificate Issuer that extracts the username from a sub-claim, the sub-claim key set on the issuer is used instead of the `--ssh-target-configuration` value.
+* With `akeyless connect` and an SSH Certificate Issuer, a username given in the target (`user@host`) takes precedence over the issuer settings.
+
 ## CLI Examples
 
 Configure both SSH and RDP mapping:

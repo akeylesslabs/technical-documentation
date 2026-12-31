@@ -24,12 +24,15 @@ For the canonical baseline inventory, also see [SRA Requirements](https://docs.a
 | Gateway | `8000` | External API and SRA portal and web paths | User-facing |
 | Gateway | `8080` | Internal API and health endpoint | Internal |
 | Gateway | `8889` | Metrics endpoint when metrics are enabled | Internal/monitoring |
-| SRA SSH bastion | `22` (Kubernetes), `2222` (Docker host mapping) | SSH data-plane sessions | User-facing |
+| SRA SSH bastion | `22` (Kubernetes Service, forwarded to pod port `2200`), `2222` (Docker host mapping) | SSH data-plane sessions | User-facing |
 | SRA SSH bastion | `9900` | SSH bastion control-plane API | Internal |
 | SRA web bastion | `8888` | Web bastion service endpoint | Internal |
 | ZTWA dispatcher | `9000` | Main web-session entrypoint | User-facing |
-| ZTWA dispatcher | `19414` | Web proxy mode entrypoint | User-facing |
-| ZTWA web-worker | `5800` | Worker service endpoint used by dispatcher | Internal |
+| ZTWA dispatcher | `2000` | Dispatcher metrics | Internal/monitoring |
+| ZTWA web proxy | `19414` | Web proxy mode entrypoint (separate service from the dispatcher) | User-facing |
+| ZTWA web-worker | `9090` | Worker service endpoint used by dispatcher | Internal |
+| ZTWA media server | `8889/TCP` | Live view publishing and signaling | Internal |
+| ZTWA media server | `8189/UDP` on every node (`hostPort` on Kubernetes) | Live view video to users' browsers | User-facing |
 | Redis/cache | `6379` | Session and cache backend | Internal |
 
 ## Component Dependency Graph
@@ -41,23 +44,30 @@ flowchart LR
   User[User or CLI Client] --> GW8000[Gateway :8000]
   User --> SSH22[SRA SSH Bastion :22]
   User --> DISP9000[Dispatcher :9000]
-  User --> DISP19414[Dispatcher :19414]
+  User --> PROXY19414[Web Proxy :19414]
+  User --> MEDIA8189[Media Server UDP :8189]
 
   GW8000 --> WEB8888[SRA Web Bastion :8888]
   GW8000 --> SSH9900[SRA SSH Bastion Control :9900]
+  WEB8888 --> SSH22
+  WEB8888 --> SSH9900
+  WEB8888 --> GW8000
+  SSH9900 --> GW8000
   WEB8888 --> GW8080[Gateway Internal API :8080]
   SSH9900 --> GW8080
 
   GW8000 --> REDIS6379[Redis :6379]
   WEB8888 --> REDIS6379
   SSH9900 --> REDIS6379
-  DISP9000 --> WORKER5800[ZTWA Web Worker :5800]
-  DISP19414 --> WORKER5800
+  DISP9000 --> WORKER9090[ZTWA Web Worker :9090]
+  WORKER9090 --> DISP9000
+  DISP9000 --> MEDIA8889[Media Server :8889]
+  WORKER9090 --> MEDIA8889
 ```
 
 ## Internal Service Wiring
 
-In containerized deployments, the following runtime variables commonly define service discovery:
+In containerized deployments, the following runtime variables commonly define service discovery. The example hostnames are Docker Compose service names. The unified Kubernetes chart sets these values itself, using `web-<FULLNAME>:8888` and `ssh-<FULLNAME>-internal:9900`.
 
 * `REMOTE_ACCESS_WEB_SERVICE_INTERNAL_URL` for gateway to web bastion control path (for example `http://akeyless-sra-web:8888`).
 * `REMOTE_ACCESS_SSH_SERVICE_INTERNAL_URL` for gateway to SSH bastion control path (for example `http://akeyless-sra-ssh:9900`).
@@ -80,8 +90,8 @@ For Kubernetes production deployments:
 
 * Deploy SRA-related workloads into a dedicated namespace per environment.
 * Apply namespace-scoped network policies so only required east-west paths are allowed.
-* Keep Redis and control-plane endpoints (`8080`, `8888`, `9900`, `5800`) cluster-internal.
-* Restrict user-facing exposure to only the required entrypoints (`8000`, `22`, `9000`, `19414`) based on enabled features.
+* Keep Redis and control-plane endpoints (`8080`, `8888`, `9900`, `9090`, `8889`) cluster-internal.
+* Restrict user-facing exposure to only the required entrypoints (`8000`, `22`, `9000`, `19414`, `8189/UDP`) based on enabled features.
 
 ### Implementation Pattern
 
@@ -114,7 +124,7 @@ metadata:
     security-zone: remote-access
 ```
 
-Add component labels in your workload manifests (for example `component: gateway`, `component: sra-ssh`, `component: sra-web`, `component: dispatcher`, `component: web-worker`, `component: redis`) so NetworkPolicy selectors remain explicit.
+Write NetworkPolicy selectors against the labels that the charts set on the pods. Run `kubectl get pods -n <sra-namespace> --show-labels` to confirm them. For example, the ZTWA chart uses `app: dispatcher`, `app: web-worker`, `app: web-proxy`, and `app: mediamtx`.
 
 ### Baseline Controls to Apply
 
@@ -124,9 +134,11 @@ Add component labels in your workload manifests (for example `component: gateway
 4. Network policies for:
 
 * Gateway to bastion control-plane ports (`8888`, `9900`).
-* Bastion components to Gateway internal API (`8080`).
+* Web bastion to SSH bastion (pod ports `2200` and `9900`).
+* Bastion components to the Gateway (`8000`) and the Gateway internal API (`8080`).
 * Runtime components to Redis (`6379`).
-* Dispatcher to web-worker (`5800`).
+* Dispatcher to web-worker (`9090`), and web-worker to dispatcher (`9000`).
+* Dispatcher and web-worker to the media server (`8889`).
 
 ### Example NetworkPolicy Pattern
 
@@ -145,7 +157,7 @@ spec:
     - Egress
 ```
 
-Then add explicit allow rules per dependency path. Example: allow dispatcher to web-worker on `5800`.
+Default deny also blocks egress, so each path needs both an egress rule on the source and an ingress rule on the destination. NetworkPolicy ports match pod ports, not Service ports. The following example shows only the ingress side of one path: dispatcher to web-worker on `9090`.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -156,24 +168,34 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      component: web-worker
+      app: web-worker
   policyTypes:
     - Ingress
   ingress:
     - from:
         - podSelector:
             matchLabels:
-              component: dispatcher
+              app: dispatcher
       ports:
         - protocol: TCP
-          port: 5800
+          port: 9090
 ```
 
-Replicate the same pattern for:
+Add rules for every path that the enabled features use:
 
-1. Gateway to `sra-web:8888` and `sra-ssh:9900`.
-2. Bastion components to gateway internal API `8080`.
-3. Runtime components to Redis `6379`.
+| Source | Destination and pod port |
+| --- | --- |
+| Users | Gateway `8000`, SSH bastion `2200`, dispatcher `9000`, web proxy `19414`, media server `8189/UDP` |
+| Gateway | Web bastion `8888`, SSH bastion `9900` |
+| Web bastion | SSH bastion `2200` and `9900`, Gateway `8000` and `8080` |
+| SSH bastion | Gateway `8000` and `8080` |
+| Gateway and SRA bastions | Redis `6379` |
+| Dispatcher | Web-worker `9090`, media server `8889` |
+| Web-worker | Dispatcher `9000`, media server `8889` |
+| Prometheus (when autoscaling is enabled) | Dispatcher `2000` |
+| All components | DNS, and as required: target hosts, the Akeyless API, session forwarding destinations, and recording storage |
+
+Validate the full policy set in a non-production environment before you enforce it.
 
 ### Example Validation Workflow
 
