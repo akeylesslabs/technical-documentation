@@ -17,7 +17,7 @@ Web access behavior depends on target configuration, user permissions, and the w
 <Callout icon="far fa-circle-info" theme="info">
   ### Version
 
-  This page describes ZTWA v3.0.0 (Helm chart 4.0.0).
+  This page describes ZTWA 3.x (Helm chart 4.x).
 </Callout>
 
 ## Before You Start
@@ -28,6 +28,8 @@ Confirm the following prerequisites:
 2. The target item has Secure Remote Access enabled and includes the required web fields.
 3. Your deployment has the dispatcher (port `9000`) reachable, and, for proxy mode, the Web Proxy service deployed and reachable (port `19414`).
 4. Redirect and proxy URL allowlists are configured for your environment.
+5. The auth method that users sign in with is listed in `config.ztwaAuth.authorizedAccessIDs` (`AUTHORIZED_ACCESS_IDS` on Docker Compose). The list is required.
+6. For Secure Web Browsing, UDP port `8189` on every node (or on the Docker host) is reachable from users' browsers. The live view uses it.
 
 For deployment requirements and endpoint planning, see [SRA Requirements](https://docs.akeyless.io/docs/sra-requirements) and [Zero Trust Web Access Topology](https://docs.akeyless.io/docs/sra-web-access-topology).
 
@@ -61,7 +63,7 @@ Typical scenarios:
 
 ### Secure Web Proxy
 
-Secure web proxy mode routes user browser traffic through the dedicated Web Proxy service while users remain in their local browser. The Web Proxy is a separate ZTWA service, with its own container image and Kubernetes Service on port `19414`. It uses HTTP by default, or SOCKS5 when `WEB_PROXY_TYPE` is set to `SOCKS` in `webProxy.env`".
+Secure web proxy mode routes user browser traffic through the dedicated Web Proxy service while users remain in their local browser. The Web Proxy is a separate ZTWA service, with its own container image and Kubernetes Service on port `19414`. It uses HTTP by default, or SOCKS5 when `WEB_PROXY_TYPE` is set to `SOCKS` in `webProxy.env`.
 
 Use this mode when users need direct browser interaction with internal web applications by way of approved proxy endpoints.
 
@@ -142,6 +144,7 @@ For infrastructure-level diagnostics, see [Session Drops and Timeout Runbooks](h
 | ------------------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Target does not appear in web access view  | Confirm identity and SRA permissions               | Confirm target is configured for web access                                                                                                                                                                                       |
 | Session opens in wrong mode                | Confirm target mode setting                        | Confirm dispatcher or proxy URL mapping                                                                                                                                                                                           |
+| Live view is black or blank                | Confirm UDP `8189` is reachable from the browser   | If users can't reach the node IPs, set a reachable address in `mediamtx.additionalHosts` (`MTX_WEBRTCADDITIONALHOSTS` on Docker Compose)                                                                                           |
 | Session launches, then drops quickly       | Confirm endpoint reachability and timeout behavior | Review ingress affinity and session routing patterns                                                                                                                                                                              |
 | Proxy launch fails for selected users only | Confirm approval and policy state                  | Confirm allowlist and identity mapping for that user group                                                                                                                                                                        |
 | Proxy launch fails for all users           | Confirm the `web-proxy-deployment` is running      | Confirm the web proxy URL and allowlist configuration. Also, confirm that `config.ztwaAuth.authorizedAccessIDs` includes the auth method the users sign in with. The web proxy rejects users whose auth method isn’t in the list. |

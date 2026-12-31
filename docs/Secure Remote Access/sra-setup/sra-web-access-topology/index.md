@@ -15,7 +15,7 @@ This page describes the Zero Trust Web Access (ZTWA) runtime topology and the ke
 <Callout icon="far fa-circle-info" theme="info">
   ### Using an earlier version
 
-  This page describes ZTWA Helm chart 4.0.0 (app version 3.0.0) and the current Docker Compose file. For earlier versions, see [Zero Trust Web Access (earlier versions)](https://docs.akeyless.io/docs/zero-trust-web-access-on-k8s-legacy).
+  This page describes ZTWA Helm chart 4.x (app version 3.x) and the current Docker Compose file. For earlier versions, see [Zero Trust Web Access (earlier versions)](https://docs.akeyless.io/docs/zero-trust-web-access-on-k8s-legacy-1).
 </Callout>
 
 ## Architecture and Traffic Flow
@@ -95,6 +95,8 @@ For SOCKS5 protocol details, see [RFC 1928](https://www.rfc-editor.org/rfc/rfc19
 ### HTTP Deployments
 
 When the dispatcher is served over `HTTP` instead of `HTTPS`, keep the secure cookie flag disabled (`disableSecureCookie: "true"`, the default). Otherwise, the browser doesn't send the session cookie.
+
+When the dispatcher is served over `HTTPS`, set `disableSecureCookie` to `"false"` so that the browser sends the session cookie only over HTTPS.
 
 For browser cookie security behavior, see [MDN Set-Cookie: Secure](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#secure).
 

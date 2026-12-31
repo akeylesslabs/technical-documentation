@@ -18,14 +18,14 @@ This chart deploys ZTWA on Kubernetes with Helm. For how the components fit toge
 <Callout icon="far fa-circle-info" theme="info">
   ### Using an earlier version
 
-  This page describes ZTWA Helm chart 4.0.0 (app version 3.0.0). For earlier versions, see [Zero Trust Web Access on K8s (earlier versions)](https://docs.akeyless.io/docs/zero-trust-web-access-on-k8s-legacy-1).
+  This page describes ZTWA Helm chart 4.x (app version 3.x). For earlier versions, see [Zero Trust Web Access on K8s (earlier versions)](https://docs.akeyless.io/docs/zero-trust-web-access-on-k8s-legacy-1).
 </Callout>
 
 ## Before you begin
 
 ### Requirements
 
-ZTWA v3.0.0 has [four components](https://docs.akeyless.io/docs/sra-web-access-topology): the dispatcher, the web workers, the web proxy and the media server. The web proxy and the media server are new in this version.
+ZTWA 3.x has [four components](https://docs.akeyless.io/docs/sra-web-access-topology): the dispatcher, the web workers, the web proxy and the media server. The web proxy and the media server are new in this version.
 
 * Helm installed.
 * Kubernetes installed.
@@ -38,9 +38,11 @@ ZTWA v3.0.0 has [four components](https://docs.akeyless.io/docs/sra-web-access-t
 | Web proxy         | Deployment                        | 0.5 vCPU    | 512 MiB / 1 GiB        |
 | Media server      | DaemonSet, one per node           | 0.1 vCPU    | 128 MiB / 1 GiB        |
 
+The chart runs one dispatcher, and requires every web worker to run on the same node as the dispatcher. Size that node for the dispatcher, all web workers, and the media server. With the default settings, their requests total 6.1 vCPU and about 6.1 GiB, not including other workloads on the node. Web workers that don't fit stay in the `Pending` state.
+
 > ⚠️ **Warning:**
 >
-> To enable Secure Remote Access features, request access to the Akeyless private repository from your account manager.
+> To enable Zero Trust Web Access (ZTWA), request access to the Akeyless private repository from your account manager.
 
 ### Network
 
@@ -138,7 +140,7 @@ ZTWA reads the secrets of the web targets with its own auth method, the **ZTWA A
 
 > ⚠️ **Warning:**
 >
-> `authorizedAccessIDs` is required. If it's empty, the dispatcher and the web proxy accept no users.
+> `authorizedAccessIDs` is required. If it's empty, the chart fails to install, and the dispatcher and the web proxy accept no users.
 
 Supported auth method types: [API Key](https://docs.akeyless.io/docs/auth-with-api-key), [AWS IAM](https://docs.akeyless.io/docs/auth-with-aws), [Azure AD](https://docs.akeyless.io/docs/auth-with-azure) and [GCP](https://docs.akeyless.io/docs/auth-with-gcp).
 
@@ -242,6 +244,8 @@ HPA:
 webProxy:
   replicaCount: 1
 ```
+
+Because web workers run on the dispatcher's node, autoscaling can't add more workers than that node can hold. At `maxReplicas: 14`, the workers and the dispatcher request 15 vCPU and 15 GiB.
 
 A worker pod gets `webWorker.terminationGracePeriodSeconds` (default `3600`) to finish its live session before a scale-down or an upgrade stops it.
 

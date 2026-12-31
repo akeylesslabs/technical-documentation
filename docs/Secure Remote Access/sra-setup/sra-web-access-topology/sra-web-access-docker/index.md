@@ -29,7 +29,7 @@ This guide deploys ZTWA with Docker Compose. For how the components fit together
 <Callout icon="⚠️" theme="warn">
   ### **Warning:**
 
-  To enable Secure Remote Access features, request access to the Akeyless private repository from your account manager.
+  To enable Zero Trust Web Access (ZTWA), request access to the Akeyless private repository from your account manager.
 </Callout>
 
 ### Services
@@ -39,7 +39,7 @@ The `docker-compose.yml` file runs these services:
 | Service      | Purpose                                                  | Host port  |
 | ------------ | -------------------------------------------------------- | ---------- |
 | `dispatcher` | Entry point; checks authentication and assigns sessions  | `9000`     |
-| `worker`     | Isolated Chromium browser that runs the user's session   | —          |
+| `worker`     | Isolated Chromium browser that runs the user's session   | `9190`     |
 | `proxy`      | Web proxy for proxy-mode sessions                        | `19414`    |
 | `mediamtx`   | Media server; streams the live view and records sessions | `8189/UDP` |
 | `autoheal`   | Restarts containers whose health check fails             | —          |
