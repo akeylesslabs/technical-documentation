@@ -43,10 +43,10 @@ SRA capabilities are set with `rule-type sra-rule`:
 | Request Access      | `request_access`      | The user must request access and wait for an approver to grant a time-bounded access window before connecting.                                                                                |
 | Justify Access Only | `justify_access_only` | The user can connect immediately, but must first enter a reason for access (no approval step).                                                                                                |
 | Approval Authority  | `approval_authority`  | The user is an eligible approver for SRA access requests on the specified path. The user can also [revoke active sessions](https://docs.akeyless.io/docs/sra-sessions-overview#session-revocation). |
-
-Which sessions a user sees also depends on the role's SRA reports access (`--sra-reports-access`). With `scoped`, users with **Allow Access** or **Approval Authority** see all sessions on the item, and users with **Request Access** or **Justify Access Only** see only their own. With `all`, users see all sessions.
 | Upload Files        | `upload_files`        | Allows uploading local files into a remote target. Granted on the item used to connect, such as an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) or an SSH or RDP secret.                                     |
 | Download Files      | `download_files`      | Allows downloading files from a remote target to a local machine. Granted on the item used to connect, such as an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) or an SSH or RDP secret.                      |
+
+Which sessions a user sees also depends on the role's SRA reports access (`--sra-reports-access`). With `scoped`, users with **Allow Access** or **Approval Authority** see all sessions on the item, and users with **Request Access** or **Justify Access Only** see only their own. With `all`, users see all sessions.
 
 For file transfers with `akeyless file` and the `--name` flag, Akeyless checks **Upload Files** and **Download Files** on the destination SSH item.
 
