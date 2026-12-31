@@ -80,7 +80,7 @@ The Gateway REST endpoint, identity file, generate key, and Kubernetes tunnel se
 >
 > Customers who have upgraded their Secure Remote Access (SRA) to the latest may experience SSH connection failures when using Akeyless Connect to access remote machines running OpenSSH version 7.4 or 7.6. This occurs both in CLI and the Web portal.
 >
-> It is possible to bypass this issue by setting the following environment variable in the Web bastion deployment, to all outgoing SSH connections:
+> It is possible to bypass this issue by setting the following environment variable in the SSH and Web bastion deployments, to all outgoing SSH connections:
 >
 > ```shell values.yaml
 > env:
@@ -110,11 +110,22 @@ For unified Gateway deployments, configure **Allowed SSH URL** in **Manage Gatew
 
 For the complete `akeyless connect` flag reference, see [CLI Reference - Connect](https://docs.akeyless.io/docs/cli-reference-connect).
 
+## Justification and Access Requests
+
+Your [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) on an item determines whether you can connect immediately:
+
+* With `justify_access_only`, pass a reason with `-J` or `--justification`.
+* With `request_access`, running `akeyless connect` with `-n <item>` raises an access request. Use `--requested-ttl` to set the requested duration in minutes (default: 60).
+
+```shell
+akeyless connect -t <[user@]target> -g <gateway-url> -n </path/to/item> -J "<reason>"
+```
+
 ## Examples
 
 ### SSH
 
-For SSH access through the SSH component, use both `-g <gateway-url>` and `-c <cert-issuer-name>`. Note that end-users require `read` permission on the cert issuer item which enables them access to the service.
+For SSH access through the SSH component, use both `-g <gateway-url>` and `-c <cert-issuer-name>`. Because Akeyless Connect issues an SSH certificate with your own permissions, you need `read` permission on the certificate issuer item. If your role also has SRA access rules on the issuer, those rules determine how you can connect.
 
 ```shell
 akeyless connect -t user@ssh-server[:port] -g <gateway-url> -c "<Path to SSH Cert Issuer>"
@@ -122,7 +133,7 @@ akeyless connect -t user@ssh-server[:port] -g <gateway-url> -c "<Path to SSH Cer
 
 > ℹ️ **Info:**
 >
-> For using different SSH cert-issuers that enable access to target-servers **without** providing `read` permission to the end-users (only `list` permission on the cert-issuers), you will need to also pass the flag: `-n cert-issuer-name` for the **other** cert-issuer. This will enable access through SRA based on its allowed-users list, where the bastion will read the secret (request the cert) on their behalf.
+> To connect to target servers with a different SSH certificate issuer, also pass `-n <cert-issuer-name>` for that issuer. The bastion then requests the certificate on your behalf, based on the allowed users list of that issuer. You need an SRA access rule, such as `allow_access`, on that issuer. The `list` permission alone is not enough.
 >
 > ℹ️ **Extract From Mode:**
 >

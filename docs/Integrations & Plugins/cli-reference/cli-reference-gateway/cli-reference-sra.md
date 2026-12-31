@@ -16,7 +16,7 @@ This page lists Secure Remote Access (SRA) commands for gateway configuration an
 
 ## Command Families
 
-SRA CLI commands in this page are grouped into two families:
+SRA CLI commands in this page are grouped into four families:
 
 * [**Gateway configuration**](#gateway-configuration-family) commands under `gateway update` (also available as alias commands)
 * [**File transfer**](#file-transfer-commands) commands under `file` for upload and download through SRA
@@ -35,6 +35,8 @@ akeyless gateway update remote-access
 ```shell Alias
 akeyless gateway-update-remote-access
 ```
+
+To open SRA sessions from the CLI, use `akeyless connect`. See [Akeyless Connect](https://docs.akeyless.io/docs/sra-akeyless-connect) and [CLI Reference - Connect](https://docs.akeyless.io/docs/cli-reference-connect).
 
 ## Core SRA Commands
 
@@ -94,6 +96,8 @@ akeyless gateway update remote-access \
   --gateway-url https://my-gw.example.com:8000
 ```
 
+> ℹ️ **Note:** The `--allowed-urls` value replaces the existing list. Include every URL that you want to keep.
+
 ### `gateway update remote-access-rdp-recording`
 
 Configures video recording of RDP sessions on this gateway. Controls whether recording is enabled, the storage backend (local gateway storage, AWS S3, or Azure Blob Storage), recording quality, optional compression, and optional encryption of uploaded recordings.
@@ -124,8 +128,6 @@ akeyless gateway update remote-access-rdp-recording
 `--aws-storage-access-key-id`: AWS access key ID (explicit credentials)
 
 `--aws-storage-secret-access-key`: AWS secret access key (explicit credentials)
-
-`--aws-storage-endpoint-url`: Custom endpoint URL for S3-compatible storage
 
 `--azure-storage-account-name`: Azure Storage account name
 
@@ -173,9 +175,13 @@ akeyless gateway update remote-access-desktop-app
 
 ```shell
 akeyless gateway update remote-access-desktop-app \
-  --desktop-app-ssh-cert-issuer /SRA/my-ssh-cert-issuer \
+  --desktop-app-ssh-cert-issuer </path/to/ssh-cert-issuer> \
+  --desktop-app-secure-web-access-url <secure-web-access-url> \
+  --desktop-app-secure-web-proxy <secure-web-proxy-url> \
   --gateway-url https://my-gw.example.com:8000
 ```
+
+> ⚠️ **Warning:** Each update replaces all desktop application settings. A setting that you omit is cleared. Run `akeyless gateway get remote-access` to view the current values, and pass every value that you want to keep. The certificate issuer is shown as an ID, so pass its name.
 
 ### `gateway update remote-access-session-forwarding <provider>`
 
@@ -371,7 +377,7 @@ The following commands are top-level CLI commands and are not under `gateway upd
 
 ### `list-sra-sessions`
 
-Lists SRA connection sessions associated with the authenticated user. Returns session metadata including resource type, connection status, and session identifiers. Useful for auditing active or recent connections. Results can be filtered by connection status and resource type.
+Lists the SRA connection sessions that the caller is allowed to see. Visibility depends on your permissions, for example an `sra-reports-rule` role rule or [SRA access rules](https://docs.akeyless.io/docs/sra-rbac-model) on an item. Returns session metadata including resource type, connection status, and session identifiers. Useful for auditing active or recent connections. Results can be filtered by connection status and resource type.
 
 #### Usage
 
@@ -381,9 +387,11 @@ akeyless list-sra-sessions
 
 #### Key flags
 
-`--status-type`: Session status types. If omitted, defaults to active statuses only (`connecting`, `connected`). Options: `connecting`, `connected`, `failed`, `completed`, `terminated`
+`--status-type`: Session status types. If omitted, defaults to active statuses only (`connecting`, `connected`). Options: `connecting`, `connected`, `failed`, `completed`, `terminated`. Sessions ended by revocation have the status `revoked`
 
 `--resource-type`: Connection type filter. Options: `aws`, `eks`, `gke`, `k8s`, `mongodb`, `mssql`, `mysql`, `postgres`, `rdp`, `ssh`
+
+`--pagination-token`: Token for the next page. Pass the `next_page` value from the previous response. Each response contains up to 1,000 sessions
 
 #### Example
 
@@ -393,13 +401,13 @@ akeyless list-sra-sessions --status-type connected --resource-type ssh
 
 #### Behavior notes
 
-By default, this command is own-only scoped in the command implementation.
+Without `--status-type`, only active sessions are returned. To review ended sessions, request each ended status that you need. For example, `completed` does not include failed or terminated sessions.
 
 This command does not appear in `akeyless --help` output; invoke it directly by name.
 
 ### `list-sra-bastions`
 
-Lists gateways registered to serve SRA connections (bastions), including their allowed URL configuration.
+Lists gateway clusters registered to serve SRA connections (bastions), including their allowed URL configuration. The output has one entry per cluster and does not list individual instances or their versions.
 
 #### Usage
 
@@ -421,6 +429,14 @@ akeyless list-sra-bastions --allowed-urls-only true
 
 `--allowed-urls-only` defaults to `false`.
 
+### `list-sra-access-requests`
+
+Lists the SRA access requests raised by the Access ID of the current CLI profile. This command is available from CLI v1.159.0.
+
+```shell
+akeyless list-sra-access-requests
+```
+
 ## Related API Reference
 
 For HTTP endpoint details that map to these commands, see:
@@ -435,13 +451,13 @@ For HTTP endpoint details that map to these commands, see:
 
 ## File Transfer Commands
 
-The Akeyless CLI supports SRA file transfer with `file upload` and `file download` when using version 1.146 or later.
+The Akeyless CLI supports SRA file transfer with `file upload` and `file download` when using version 1.146 or later. The `--name` flag requires version 1.156.0 or later.
 
-These commands run on the client machine and use SFTP over an SRA tunnel.
+These commands run on the client machine. The CLI reads connection settings from command flags or the CLI profile and requests short-lived access by way of the configured SSH certificate issuer. The SRA bastion then transfers the file to the target over SFTP.
 
-At runtime, the CLI resolves target and bastion connection parameters (from command flags or profile), requests short-lived access by way of the configured SSH certificate issuer, and then establishes the tunnel used by SFTP for upload and download.
+Without `--name`, the CLI opens an SRA tunnel and runs SFTP through it if you pass `--tunnel`, if the remote path is not absolute, or if the bastion does not support relayed transfers. The target server must support SFTP.
 
-The client must support SFTP; file transfer commands fail if SFTP capability is not available.
+For prerequisites and the permission model, see [Akeyless File Transfer](https://docs.akeyless.io/docs/sra-akeyless-scp).
 
 ```shell Command group
 akeyless file upload
@@ -457,9 +473,11 @@ Uploads a local file to a remote target through SRA.
 ```shell
 akeyless file upload \
   --target <user@remote-server[:port]> \
+  --name </path/to/ssh-item> \
   --source-path </full/local/path/file> \
   --destination-path </remote/path/file> \
-  --tunnel "-L :5555:0.0.0.0:5555"
+  --cert-issuer-name </path/to/cert-issuer> \
+  --gateway-url <gateway-url>
 ```
 
 #### Key flags
@@ -470,15 +488,21 @@ akeyless file upload \
 
 `--destination-path`: Required. Remote destination file path
 
-`-T, --tunnel`: Required. SSH tunnel parameter (IPv4 only), for example `-L :5555:0.0.0.0:5555`
+`-n, --name`: Path to the destination SSH item. The bastion performs the transfer itself, and the `upload_files` capability is checked on this item. Cannot be combined with `--tunnel`
+
+`-J, --justification`: Justification, for a destination that requires one
+
+`-T, --tunnel`: Optional. SSH tunnel override (IPv4 only), for example `-L 26879:<remote-host>:22`
 
 `-c, --cert-issuer-name`: Certificate issuer name. If omitted, the CLI profile value is used
 
 `-v, --via-sra`: SRA bastion host and port. If omitted, the CLI profile value is used
 
-`-g, --gateway-url`: Gateway configuration-management URL. If omitted, the CLI profile value is used
+`-u, --gateway-url`: Gateway configuration-management URL
 
-> ℹ️ **RBAC capability:** `sra_upload_files`
+`--debug`: Print debug output
+
+> ℹ️ **RBAC capability:** `upload_files` (rule type `sra-rule`)
 > ℹ️ **Alias:** `akeyless file-upload`
 
 ### `file download`
@@ -488,9 +512,11 @@ Downloads a remote file to the local machine through SRA.
 ```shell
 akeyless file download \
   --target <user@remote-server[:port]> \
+  --name </path/to/ssh-item> \
   --source-path </remote/path/file> \
   --destination-path </full/local/path/file> \
-  --tunnel "-L :5555:0.0.0.0:5555"
+  --cert-issuer-name </path/to/cert-issuer> \
+  --gateway-url <gateway-url>
 ```
 
 #### Key flags
@@ -501,13 +527,19 @@ akeyless file download \
 
 `--destination-path`: Required. Local destination file path
 
-`-T, --tunnel`: Required. SSH tunnel parameter (IPv4 only), for example `-L :5555:0.0.0.0:5555`
+`-n, --name`: Path to the destination SSH item. The bastion performs the transfer itself, and the `download_files` capability is checked on this item. Cannot be combined with `--tunnel`
+
+`-J, --justification`: Justification, for a destination that requires one
+
+`-T, --tunnel`: Optional. SSH tunnel override (IPv4 only), for example `-L 26879:<remote-host>:22`
 
 `-c, --cert-issuer-name`: Certificate issuer name. If omitted, the CLI profile value is used
 
 `-v, --via-sra`: SRA bastion host and port. If omitted, the CLI profile value is used
 
-`-g, --gateway-url`: Gateway configuration-management URL. If omitted, the CLI profile value is used
+`-u, --gateway-url`: Gateway configuration-management URL
 
-> ℹ️ **RBAC capability:** `sra_download_files`
+`--debug`: Print debug output
+
+> ℹ️ **RBAC capability:** `download_files` (rule type `sra-rule`)
 > ℹ️ **Alias:** `akeyless file-download`

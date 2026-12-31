@@ -15,6 +15,24 @@ Use this page as an overview of SRA automation workflows by using the Akeyless A
 
 This page intentionally links to the reference endpoints instead of duplicating request schema detail.
 
+## API Base URL and Authentication
+
+* Gateway configuration operations (`gateway-*`) target your Gateway: `https://<your-gateway-url>:8000/api/v2`.
+* Account-wide operations, such as `list-sra-sessions` and `list-sra-bastions`, target the Akeyless API: `https://api.akeyless.io`.
+
+Authenticate first, and then pass the returned token in the request body. For example:
+
+```shell
+curl -X POST https://api.akeyless.io/auth \
+  -H 'Content-Type: application/json' \
+  -d '{"access-id": "<access-id>", "access-key": "<access-key>"}'
+```
+```shell
+curl -X POST https://api.akeyless.io/list-sra-sessions \
+  -H 'Content-Type: application/json' \
+  -d '{"token": "<token>"}'
+```
+
 ## Core SRA API Endpoints
 
 * [Get Gateway Remote Access](https://docs.akeyless.io/reference/gatewaygetremoteaccess)
@@ -40,7 +58,7 @@ This page intentionally links to the reference endpoints instead of duplicating 
 
 ## SDK Coverage
 
-SDKs with SRA-relevant operations and examples include:
+SDKs with SRA-relevant operations include:
 
 * Go SDK: [https://github.com/akeylesslabs/akeyless-go](https://github.com/akeylesslabs/akeyless-go)
 * Python SDK: [https://github.com/akeylesslabs/akeyless-python](https://github.com/akeylesslabs/akeyless-python)
