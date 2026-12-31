@@ -77,7 +77,7 @@ akeyless gateway update remote-access-desktop-app -u $GW \
 
 > ❗ **Important:**
 >
-> Each update replaces all the desktop-app defaults. Pass every value that you want to keep, including values that are not changing.
+> Each update replaces all the desktop-app defaults. Pass every value that you want to keep, including values that are not changing. The current certificate issuer is returned as an ID, so pass the issuer by name.
 
 In the Console, the same values are on the desktop application settings screen under the Gateway's Remote Access settings: **SSH Cert Issuer**, **Secure Web Access URL**, and **Secure Web proxy**.
 

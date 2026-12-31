@@ -34,7 +34,7 @@ To create the temporary Windows user, the Gateway connects to the host with **Wi
   New-NetFirewallRule -DisplayName 'WinRM HTTPS' -Direction Inbound -Protocol TCP -LocalPort 5986 -RemoteAddress <GATEWAY_IP> -Action Allow
   ```
 
-* If the certificate is not publicly trusted, pass the CA certificate in base64 format to the target with `--certificate`.
+* To have the Gateway verify the host's certificate, pass the issuing CA certificate in base64 format to the target with `--certificate`.
 
 To use WinRM over HTTP on TCP 5985 instead, create or update the Windows target with `--use-tls false --port 5985`, and on the host run:
 

@@ -144,7 +144,7 @@ akeyless dynamic-secret create mssql      --name /team/mssql-dynamic    --target
 
 MongoDB needs a role with `changeOwnPassword`, and SQL Server needs a helper procedure. See [Databases in the Desktop App](doc:databases-in-the-desktop-app).
 
-For Oracle, leave out `--secure-access-db-name` and tag the item with its service name: use `--tag 'db:FREEPDB1'` when you create the item, or `--add-tag 'db:FREEPDB1'` when you update it. Oracle opens in a browser only.
+For Oracle, leave out `--secure-access-db-name` and tag the item with its service name: use `--tag 'db:FREEPDB1'` when you create the item, or `akeyless update-item --name <ITEM_NAME> --add-tag 'db:FREEPDB1'` for an existing item. Oracle opens in a browser only.
 
 ### Kubernetes
 
