@@ -181,7 +181,7 @@ akeyless gateway update remote-access-desktop-app \
   --gateway-url https://my-gw.example.com:8000
 ```
 
-> ⚠️ **Warning:** Each update replaces all desktop application settings. A setting that you omit is cleared. Run `akeyless gateway get remote-access` to view the current values, and pass every value that you want to keep.
+> ⚠️ **Warning:** Each update replaces all desktop application settings. A setting that you omit is cleared. Run `akeyless gateway get remote-access` to view the current values, and pass every value that you want to keep. The certificate issuer is shown as an ID, so pass its name.
 
 ### `gateway update remote-access-session-forwarding <provider>`
 
@@ -451,11 +451,11 @@ For HTTP endpoint details that map to these commands, see:
 
 ## File Transfer Commands
 
-The Akeyless CLI supports SRA file transfer with `file upload` and `file download` when using version 1.146 or later.
+The Akeyless CLI supports SRA file transfer with `file upload` and `file download` when using version 1.146 or later. The `--name` flag requires version 1.156.0 or later.
 
 These commands run on the client machine. The CLI reads connection settings from command flags or the CLI profile and requests short-lived access by way of the configured SSH certificate issuer. The SRA bastion then transfers the file to the target over SFTP.
 
-If you pass `--tunnel`, or the bastion does not support relayed transfers, the CLI opens an SRA tunnel and runs SFTP through it. The target server must support SFTP.
+Without `--name`, the CLI opens an SRA tunnel and runs SFTP through it if you pass `--tunnel`, if the remote path is not absolute, or if the bastion does not support relayed transfers. The target server must support SFTP.
 
 For prerequisites and the permission model, see [Akeyless File Transfer](https://docs.akeyless.io/docs/sra-akeyless-scp).
 

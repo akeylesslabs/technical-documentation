@@ -33,7 +33,7 @@ The `akeyless file` command enables secure file transfer to and from remote targ
 
 These commands run on the client machine. The CLI reads connection settings from command flags or the CLI profile and requests short-lived access by way of the configured SSH certificate issuer. The SRA bastion then transfers the file to the target over SFTP.
 
-If you pass `--tunnel`, or the bastion does not support relayed transfers, the CLI opens an SRA tunnel and runs SFTP through it. The target server must support SFTP.
+Without `--name`, the CLI opens an SRA tunnel and runs SFTP through it if you pass `--tunnel`, if the remote path is not absolute, or if the bastion does not support relayed transfers. The target server must support SFTP.
 
 SRA does not enforce a fixed file size limit for uploads or downloads. However, because transfers are routed through the Akeyless Gateway rather than directly to the target server, larger files may experience longer transfer times.
 
@@ -54,7 +54,7 @@ SRA does not enforce a fixed file size limit for uploads or downloads. However, 
 - An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) with the required file capability:
   - **Upload**: `upload_files`.
   - **Download**: `download_files`.
-- To use `--name`, SRA bastion v3.7.0 or later.
+- To use `--name`, CLI v1.156.0 or later and SRA bastion v3.7.0 or later.
 
 ### Permission Model
 
@@ -63,7 +63,7 @@ The item on which the `upload_files` or `download_files` capability is checked d
 - With `-n, --name`, the capability is checked on the destination SSH item. The bastion performs the transfer itself.
 - Without `--name`, the capability is checked on the [SSH certificate issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) item.
 
-The SRA bastion is the authoritative enforcement point. The same two capabilities also control file transfer in browser-based RDP and SSH sessions.
+For relayed transfers, the SRA bastion enforces the capability. The same two capabilities also control file transfer in browser-based RDP and SSH sessions.
 
 ### Usage
 
