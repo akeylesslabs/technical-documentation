@@ -56,7 +56,7 @@ Use this sequence from the requester perspective:
 3. Search and select the target.
 4. Choose the request action shown for approval-gated access.
 5. Enter the request details:
-   - **Comment**: The reason for access, up to 255 characters.
+   - **Comment**: The reason for access, up to 300 characters.
    - **Duration**: 1 hour by default, up to 24 hours. The duration can be set in hours or minutes.
 6. Submit the request.
 7. Confirm that the portal shows **Pending Approval**. To send the request again, select **Resend**.

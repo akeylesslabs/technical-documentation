@@ -39,10 +39,12 @@ SRA capabilities are set with `rule-type sra-rule`:
 
 | Capability          | CLI value             | Description                                                                                                                                                                                                                           |
 | ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Allow Access        | `allow_access`        | Full access to log in to the remote resource, no request or justification step required. The user can also view all sessions on the item.                                                                                             |
-| Request Access      | `request_access`      | The user must request access and wait for an approver to grant a time-bounded access window before connecting. The user views only their own sessions.                                                                                |
-| Justify Access Only | `justify_access_only` | The user can connect immediately, but must first enter a reason for access (no approval step). The user views only their own sessions.                                                                                                |
-| Approval Authority  | `approval_authority`  | The user is an eligible approver for SRA access requests on the specified path. The user can also view all sessions on the item and [revoke active sessions](https://docs.akeyless.io/docs/sra-sessions-overview#session-revocation). |
+| Allow Access        | `allow_access`        | Full access to log in to the remote resource, no request or justification step required.                                                                                             |
+| Request Access      | `request_access`      | The user must request access and wait for an approver to grant a time-bounded access window before connecting.                                                                                |
+| Justify Access Only | `justify_access_only` | The user can connect immediately, but must first enter a reason for access (no approval step).                                                                                                |
+| Approval Authority  | `approval_authority`  | The user is an eligible approver for SRA access requests on the specified path. The user can also [revoke active sessions](https://docs.akeyless.io/docs/sra-sessions-overview#session-revocation). |
+
+Which sessions a user sees also depends on the role's SRA reports access (`--sra-reports-access`). With `scoped`, users with **Allow Access** or **Approval Authority** see all sessions on the item, and users with **Request Access** or **Justify Access Only** see only their own. With `all`, users see all sessions.
 | Upload Files        | `upload_files`        | Allows uploading local files into a remote target. Granted on the item used to connect, such as an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) or an SSH or RDP secret.                                     |
 | Download Files      | `download_files`      | Allows downloading files from a remote target to a local machine. Granted on the item used to connect, such as an [SSH Cert Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) or an SSH or RDP secret.                      |
 
@@ -74,7 +76,7 @@ This is the rule set:
 
 - **Approval Authority + Request Access, same resource:** supported. When this user submits a request on that resource, only another user who also holds Approval Authority on that resource can approve it. The requester cannot approve their own request.
 - **Approval Authority + Justify Access Only, same resource:** supported, and self-service. Since Justify Access Only does not require approval, there is no approver/requester conflict to resolve - the user justifies access and connects.
-- If a user needs the ability to connect to a resource without waiting on another approver, **Justify Access Only** is the correct capability to pair with Approval Authority, not Request Access. No other role can grant the user **Request Access** on that path, because Request Access takes precedence.
+- If a user needs the ability to connect to a resource without waiting on another approver, **Justify Access Only** is the correct capability to pair with Approval Authority, not Request Access. Make sure that no other role grants the user **Request Access** on that path, because Request Access takes precedence.
 
 ## Related Pages
 
