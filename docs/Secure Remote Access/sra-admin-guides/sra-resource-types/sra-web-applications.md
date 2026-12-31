@@ -30,6 +30,8 @@ The following browsing modes are available:
 
 * Akeyless [Browser Extension](https://docs.akeyless.io/docs/sra-web-extension-sa).
 
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the static secret, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`.
+
 This application is used to inject credentials for any secured websites. To start using web access injection, the value of the secret must provide the credentials for the web service. Pattern of credentials: `username..password`. that is a concatenation of your username and password, with double dots as a delimiter.
 
 ## Set Up Remote Access to a Web Application from the Akeyless CLI
@@ -39,9 +41,9 @@ Let's set up remote access to your web application using the Akeyless CLI. If yo
 Run the `update-item` command to define the following fields on the static secret that specifies the web application access credentials:
 
 ```shell
-akeyless update-item --name <static secret name> /
---secure-access-enable true /
---secure-access-url <Web Application URL> / 
+akeyless update-item --name <static secret name> \
+--secure-access-enable true \
+--secure-access-url <Web Application URL> \
 --secure-access-web-browsing <true/false>
 ```
 
@@ -77,6 +79,6 @@ Let's set up remote access to the web application from the Akeyless Console. If 
 
 ### Secure Web Browsing (Isolated)
 
-Secure Web Browsing available for applications any web application, includes, self managed Kubernetes dashboard URL, AWS and Azure Portal, those application can be accessed in isolated mode. This method adds an extra layer of security in the usage of credentials injection. This mode requires A [Web Access Bastion](https://docs.akeyless.io/docs/sra-web-access-on-k8s).
+Secure Web Browsing is available for any web application, including a self-managed Kubernetes dashboard URL and the AWS and Azure portals. You can access these applications in isolated mode. This method adds an extra layer of security in the usage of credentials injection. This mode requires a [Web Access Bastion](https://docs.akeyless.io/docs/sra-web-access-on-k8s).
 
 All secrets which have **Secure Web Browsing** option enabled are marked with a badge in the Akeyless Secure Remote Access Portal.

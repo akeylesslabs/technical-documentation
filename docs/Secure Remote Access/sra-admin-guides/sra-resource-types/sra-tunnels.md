@@ -20,6 +20,8 @@ While your local machine uses the [Akeyless Connect](https://docs.akeyless.io/do
 
 * The [Secure Remote Access server](https://docs.akeyless.io/docs/sra-setup-k8s) deployed.
 
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the item that you connect with, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`.
+
 ## Limitations
 
 Because tunnel connections use end-to-end encryption between the client and the remote target, the SRA bastion cannot inspect the traffic. This has two important implications:
@@ -67,8 +69,8 @@ To connect to a remote desktop server by way of the Akeyless SRA server from you
 
 ```shell
 akeyless connect -t <RDP User>@<RDP Host> \
---via-sra sra-host:port [for example, 2222] \
---tunnel='-L 127.0.0.1:3389:<RDP Host>:3389'\
+--via-sra sra-host:port \
+--tunnel='-L 127.0.0.1:3389:<RDP Host>:3389' \
 -c "<Path/To/SSHCertIssuer>" \
 -n "/Path/To/RDP/Dynamic/Secret"
 ```
@@ -107,8 +109,8 @@ Then, use the following command to create the tunnel using the same port number 
 akeyless connect -t <k8s.server.host> \
  -n "/Path/To/K8s/Dynamic/Secret" \
  -c "/Path/To/SSHCertIssuer" \
- --via-sra sra-host:port [for example, 2222] \
- --bastion-ctrl-proto=https \
+ --via-sra sra-host:port \
+ --sra-ctrl-proto https \
  --k8s-tunnel 2345
 ```
 
@@ -152,7 +154,7 @@ To work with your native SSH tools, you can run a local tunnel on your host:
 
 ```shell
 akeyless connect -t <user>@<targetServer> \
- --via-sra sra-host:port [for example, 2222] \
+ --via-sra sra-host:port \
 --tunnel='-L 127.0.0.1:<localPort>:<targetServer>:<targetPort>'
 ```
 

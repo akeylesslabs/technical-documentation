@@ -26,6 +26,8 @@ To enable Secure Remote Access to AWS you need:
 
 * The [Akeyless Browser Extension](https://docs.akeyless.io/docs/sra-web-extension-sa).
 
+* An [SRA access rule](https://docs.akeyless.io/docs/sra-rbac-model) for each user on the AWS secret, with the `allow_access`, `request_access`, or `justify_access_only` capability. For example, `akeyless set-role-rule --role-name <role-name> --path </path/to/item> --rule-type sra-rule --capability allow_access`.
+
 In addition, for users to access the AWS Console using the CLI, you need:
 
 * An [SSH Certificate](https://docs.akeyless.io/docs/sra-ssh-certificates) for certificate authentication.
@@ -63,7 +65,7 @@ akeyless rotated-secret update aws \
 Where:
 
 * `secure-access-aws-account-id`: The AWS account ID, as defined in the dynamic secret.
-* `secure-access-aws-region`: Optional, only required to enable CLI access. the AWS region the user is permitted to access.
+* `secure-access-aws-region`: Optional, only required to enable CLI access. The AWS region the user is permitted to access. Set it with `akeyless update-item --name <secret name> --secure-access-aws-region <region>`.
 * `secure-access-aws-native-cli`: Optional, specifies to use the native AWS CLI wrapper.
 * `secure-access-certificate-issuer`: Optional, only required to enable CLI access. The path to the SSH certificate issuer that should be used for certificate authentication.
 * `rotate-after-disconnect`: Optional for Rotated Secret. Controls post-session rotation. Supported values are `false`, `true`, `0` (immediate), or a positive number of minutes to delay rotation.
@@ -71,10 +73,12 @@ Where:
 By default, access to the AWS portal uses direct network access mode. To use [Zero Trust Web Access](https://docs.akeyless.io/docs/sra-web-access-on-k8s) for session isolation or as a secure proxy entry point, set **one** of the following:
 
 * `secure-access-web-browsing`: Optional, secure browser mode by way of Zero Trust Web Access.
-
-Alternatively, if you prefer to work with the Akeyless bastions as a proxy entry point, set this parameter as true:
-
 * `secure-access-web-proxy`: Optional, web proxy mode by way of Zero Trust Web Access.
+
+The `secure-access-web-browsing` and `secure-access-web-proxy` flags are not available with `rotated-secret update aws`.
+
+Additional parameter:
+
 * `secure-access-delay`: The delay duration, in seconds, to wait after generating just-in-time credentials. Accepted range: 0-120 seconds
 
 ## Set Up Remote Access to the AWS Console from the Akeyless Console
@@ -83,7 +87,7 @@ Let's set up remote access to the AWS Console from the Akeyless Console. If you'
 
 1. Log in to the Akeyless Console and go to **Items**.
 
-2. Select the dynamic secret that specifies the AWS details and access credentials.
+2. Select the dynamic secret or rotated secret that specifies the AWS details and access credentials.
 
 3. Click on the **Secure Remote Access** tab, select the pencil icon, and enable **Secure Remote Access**, then fill in the following fields:
 

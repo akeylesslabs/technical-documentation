@@ -85,7 +85,7 @@ To enable certificate authentication, you will need to configure the target serv
 
    The output should contain three sections, one in a raw format, the second in an SSH format, and the third in a `PEM` key format, similar to the example in the previous section.
 
-2. Copy the Public Key with the **SSH** format from step 1 (starting from `ssh-rsa…` and ending before `- PEM`) to a file in the desired folder on the SSH server (for example `/etc/ssh/ca.pub`), then to a new file **on the target server that will be accepting SSH connections**.
+2. Copy the Public Key with the **SSH** format from step 1 (starting from `ssh-rsa…` and ending before `- PEM`) to a file **on the target server that will be accepting SSH connections** (for example `/etc/ssh/ca.pub`).
 
    Example of retrieving the SSH value and putting it into the `/etc/ssh/ca.pub` file
 
@@ -176,7 +176,7 @@ akeyless create-ssh-cert-issuer --name /prod/ssh-cert-issuer --signer-key-name /
   When SRA is enabled on an SSH Cert Issuer, you can restrict which hosts users may connect to by using the `--secure-access-host` and `--secure-access-enforce-hosts-restriction` flags. Starting with SRA v2.9.0, `--secure-access-host` accepts CIDR notation in addition to individual hostnames and IP addresses, for example:
 
   ```shell
-  akeyless update-ssh-cert-issuer \
+  akeyless update-item \
   --name /prod/ssh-cert-issuer \
   --secure-access-enforce-hosts-restriction true \
   --secure-access-host 10.0.0.5 \
@@ -194,7 +194,7 @@ After setting up a key and a certificate issuer, the following command will gene
 
 - `public-key-file-path`: The path to the file containing your SSH public key.
 
-{/* secret-stdout-scan:ok */}
+<!-- secret-stdout-scan:ok -->
 
 ```shell
 akeyless get-ssh-certificate --cert-username ubuntu --cert-issuer-name /prod/ssh-cert-issuer --public-key-file-path ~/.ssh/id_rsa.pub
@@ -208,7 +208,7 @@ akeyless get-ssh-certificate --cert-username ubuntu --cert-issuer-name /prod/ssh
 
 The outcome of this command will be creating a new file beside the public key by adding a suffix to its name with `-cert.pub`, for example, `~/.ssh/id_rsa-cert.pub`. This is a well-known convention that OpenSSH uses during authentication.
 
-After generating a certificate, you should be able to connect to the server without a key, using a standard command:
+After generating a certificate, you can connect without adding your public key to the server. Your SSH client uses your private key and the certificate with a standard command:
 
 ```shell SSH
 ssh user@server
@@ -278,6 +278,6 @@ To issue an SSH certificate using an existing CI through the console, go through
 
 4. Tap generate, and if all parameters are valid, you will get a string representing your certificate. Download the certificate, or copy it to a file, in the client's `ssh` relevant folder.
 
-5. After generating a certificate, you should be able to connect to the server without a key, just a standard `ssh user@server` command.
+5. After generating a certificate, you can connect without adding your public key to the server. Keep your private key and the certificate together, and use a standard `ssh user@server` command.
 
 <br />
