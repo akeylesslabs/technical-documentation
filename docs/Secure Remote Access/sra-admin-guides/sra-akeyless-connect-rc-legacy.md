@@ -14,8 +14,6 @@ next:
 >
 > The `~/.akeyless-connect.rc` file is deprecated. It's still read by the CLI, after the CLI profile, but new deployments should set defaults with `akeyless configure` instead. See [Akeyless Connect](https://docs.akeyless.io/docs/sra-akeyless-connect) for the current setup instructions.
 
-**Optional**: Download the [akeyless-connect.rc file](https://rest.akeyless.io/Akeyless_Artifacts/Linux/SSH/.akeyless-connect.rc) and open it in your preferred file editor. This file can be used to hold default variables, shortening your connect command. It can also be helpful for customizing information to your needs.
-
 > ℹ️ **RC File Notes:**
 >
 > The `~/.akeyless-connect.rc` file must be placed in your local `$HOME` directory to work.
@@ -87,7 +85,7 @@ SSH_EXTERNAL_CLIENT="ssh"
 
 Edit the settings as follows:
 
-`IDENTITY_FILE` - Default is `~/.ssh/id_rsa`. Full path to the public key to be signed and used for the Zero Trust session.
+`IDENTITY_FILE` - Default is `~/.ssh/id_rsa`. Full path to the private key used for the Zero Trust session. The CLI signs the matching public key, `<path>.pub`.
 
 `CERT_ISSUER_NAME` - Full path to the Akeyless [SSH Certificates Issuer](https://docs.akeyless.io/docs/sra-ssh-certificates) item.
 
@@ -107,9 +105,9 @@ Edit the settings as follows:
 
 **Optional**: When working with Application Load Balancers, you can set the exact path of your `ssh-sra` service, which listens to the bastion `api` control port:
 
-`BASTION_API_PREFIX` - Set your path prefix as your load balancer settings. This corresponds to the SRA control API port (CLI flag `--sra-ctrl-subdomain`).
+`BASTION_API_PREFIX` - Set your path prefix as your load balancer settings. This corresponds to the SRA control API URL prefix (CLI flag `--sra-ctrl-subdomain`).
 
-`BASTION_API_PATH` - Set your path as your load balancer settings. This corresponds to the SRA control API port (CLI flag `--sra-ctrl-path`).
+`BASTION_API_PATH` - Set your path as your load balancer settings. This corresponds to the SRA control API path (CLI flag `--sra-ctrl-path`).
 
 Where the URL will be set as follows:
 
@@ -130,7 +128,7 @@ Every `akeyless connect` command reads settings in this order, with each level o
 
 When `akeyless connect` runs under `sudo`, the CLI ignores `ssh_command` and `ssh_extra_args` from the CLI profile, and `SSH_EXTERNAL_CLIENT`, `SSH_EXTRA_ARGS`, `IDENTITY_FILE`, and `SRA_SSH_PORT` from the rc file.
 
-Every `akeyless connect` run prints a warning telling you to move these settings to the CLI profile with `akeyless configure` (run `akeyless configure -h` for the full list of options), or to pass them as `akeyless connect` flags, and then delete the rc file.
+When `akeyless connect` finds an rc file, it prints a warning telling you to move these settings to the CLI profile with `akeyless configure` (run `akeyless configure -h` for the full list of options), or to pass them as `akeyless connect` flags, and then delete the rc file.
 
 ## Migrating to the CLI Profile
 
@@ -151,6 +149,7 @@ Use `akeyless configure` to store the equivalent of each rc setting in your CLI 
 | `DISPLAY_STAGES` | `akeyless configure --display-stages true` or `false` |
 | `USE_SSH_LEGACY_ALG` | `akeyless configure --legacy-signing-alg-name` |
 | `AKEYLESS_GW_REST_API` (`AKEYLESS_API_GW`) | `akeyless connect --gateway-rest-endpoint` (no CLI profile setting) |
+| `API_TOKEN` | `akeyless connect --token` (no CLI profile setting) |
 | `IDENTITY_FILE` | `akeyless connect -i` / `--identity-file` (no CLI profile setting) |
 | `GENERATE_KEY` | `akeyless connect --generate-key` (no CLI profile setting) |
 | `K8S_TUNNEL` | `akeyless connect --k8s-tunnel` (no CLI profile setting) |

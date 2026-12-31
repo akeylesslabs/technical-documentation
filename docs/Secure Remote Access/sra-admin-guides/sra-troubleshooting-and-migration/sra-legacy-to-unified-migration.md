@@ -42,7 +42,7 @@ Operationally, migrate with explicit checks for internal service wiring, ingress
   ```
 
 1. Map legacy values to unified chart keys under gateway and SRA sections.
-  Build a mapping worksheet with three columns: legacy key, unified key, migration decision.
+  Build a mapping worksheet with three columns: legacy key, unified key, migration decision. Start from the [Legacy to Unified Key Mapping](#legacy-to-unified-key-mapping).
 
 2. Prepare DNS and load balancer traffic transition for unified entrypoints.
   Stage all listeners, health checks, and TLS bindings before moving user traffic.
@@ -67,14 +67,37 @@ Operationally, migrate with explicit checks for internal service wiring, ingress
 1. Decommission legacy deployment only after stability confirmation.
   Keep legacy resources intact until at least one full business-cycle validation window completes without critical drift or session regressions.
 
+## Legacy to Unified Key Mapping
+
+Use these mappings from the legacy `akeyless-secure-remote-access` chart as a starting point, and validate each one in pre-production.
+
+| Legacy setting | Unified equivalent |
+| --- | --- |
+| `apiGatewayURL` | Not needed. SRA components use the Gateway internally |
+| `privilegedAccess.accessID` and `privilegedAccess.accessKey` | `globalConfig.gatewayAuth` |
+| Allowed Access IDs (`privilegedAccess.allowedAccessIDs` or `privilegedAccess.existingSecretNames.allowedIDs`) | `globalConfig.authorizedAccessIDs` |
+| `ztbConfig.env` and `sshConfig.env` | `sra.env` |
+| `sshConfig.config.CAPublicKey` | `sra.sshConfig.CAPublicKey` |
+| `usernameSubClaim`, `RDPusernameSubClaim`, `SSHusernameSubClaim` | `akeyless gateway update remote-access` with `--rdp-target-configuration` and `--ssh-target-configuration` |
+| `legacySigningAlg` | `akeyless gateway update remote-access --legacy-ssh-algorithm` |
+| `ztbConfig.config.rdpRecord` | `akeyless gateway update remote-access-rdp-recording` |
+| `ztbConfig.allowedBastionUrls` and `sshConfig.allowedBastionUrls` | `akeyless gateway update remote-access --allowed-urls` |
+| `ztpConfig` (portal) | The SRA Portal is served by the Gateway at `/sra/portal` |
+
+Also plan for these items:
+
+* SSH host keys: `sra.sshConfig.sshHostKeysPath`.
+* Local recording storage: `sra.webConfig.persistence.volumes`.
+* New user-facing URLs and ports for SSH and web access.
+
 ## Configuration Items That Need Explicit Carryover
 
 The following settings do not reliably carry over unless you map them intentionally:
 
 * Custom TLS certificates and ingress TLS bindings.
 * Environment variable overrides for internal routing and proxy behavior.
-* Redirect allowlists such as `allowedBastionUrls` and `allowedProxyUrls`.
-* Redis endpoint and connection settings (for example `REDIS_ADDR` patterns).
+* Redirect allowlists. In unified deployments, set them with `akeyless gateway update remote-access --allowed-urls`.
+* Cache settings. The unified chart sets the Redis endpoint for SRA; configure the cache with `globalConfig.clusterCache` or `cacheHA`.
 
 ## DNS and Load Balancer Transition Guidance
 
@@ -142,7 +165,7 @@ Before production traffic transition:
 
 Decommission legacy deployment only when all criteria are met:
 
-1. Unified deployment shows stable bastion inventory with no unresolved version mismatch.
+1. Unified deployment shows stable bastion inventory, and the Console cluster view shows no unresolved version mismatch.
 2. Session success rates are within baseline for all critical access modes.
 3. Recording and forwarding pipelines are validated in production-like load.
 4. On-call rollback instructions are documented and tested.

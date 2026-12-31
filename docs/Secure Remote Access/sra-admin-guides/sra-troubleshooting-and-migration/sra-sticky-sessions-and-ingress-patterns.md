@@ -19,6 +19,11 @@ SRA traffic can include multi-step session state where requests must continue to
 
 When traffic is re-routed mid-session, users can experience dropped connections, failed status checks, or interrupted portal flows.
 
+## Service Paths in the Unified Chart
+
+* The web bastion is a `ClusterIP` Service behind the Gateway. Cookie affinity on the Gateway ingress applies to Gateway pods.
+* The SSH bastion has its own Service, of type `LoadBalancer` by default. HTTP cookie affinity does not apply to this path.
+
 ## Platform Patterns
 
 ### NGINX Ingress
@@ -66,13 +71,13 @@ For browser-driven SRA and Zero Trust Web Access (ZTWA) workflows, cookie-based 
 
 ## ZTWA Proxy Mode Considerations
 
-In ZTWA proxy mode, users enter through dispatcher endpoints (typically `9000` and `19414`).
+In ZTWA 4.x, the chart supports one dispatcher per worker pool. Users reach the dispatcher Service (port `9000`), and proxy mode sessions use a separate web proxy Service (port `19414`).
 
 Recommended controls:
 
-1. Keep dispatcher affinity behavior consistent during active web sessions.
+1. Keep `dispatcher.replicaCount` set to `1`.
 2. Ensure proxy and ingress timeout values match session duration targets.
-3. Use `allowedBastionUrls` and `allowedProxyUrls` controls so redirect and callback destinations stay deterministic.
+3. Use the `config.allowedBastionUrls` and `config.allowedProxyUrls` chart values so redirect and callback destinations stay deterministic.
 
 For baseline timeout and allowlist requirements, see [SRA Requirements](https://docs.akeyless.io/docs/sra-requirements).
 
