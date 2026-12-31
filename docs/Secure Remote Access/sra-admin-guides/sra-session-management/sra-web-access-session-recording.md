@@ -40,7 +40,7 @@ For ongoing Secure Remote Access session behavior, manage web and SSH settings t
 ## Recording Files and Upload
 
 * The media server writes each session as a fragmented MP4 file named `rec_<session>_<time>.mp4`. A session longer than 24 hours produces more than one file.
-* A recording is uploaded about 1 to 2 minutes after its session ends.
+* A recording is uploaded after its session ends.
 * A media server restart ends the live view and the recording of every session on its node. For this reason, `helm upgrade` doesn't restart the media server. To move it to a new version, delete its pod when the node has no active sessions.
 
 ## Session Correlation

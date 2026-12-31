@@ -12,7 +12,7 @@ next:
 ---
 SSH Session Recording Settings control what the SSH bastion writes to the session logs it forwards: whether the target's output is captured, whether every keystroke is recorded, whether known secret formats are masked, and any custom masking patterns.
 
-These four settings are part of the Gateway's Remote Access configuration, so a value you set from the Console, the CLI, or the API/SDK is stored once and applies the same way everywhere. The Gateway pushes the saved values to every running SSH bastion on that gateway, with no bastion restart required. Changes apply to new sessions. Sessions that are already running keep their settings.
+These four settings are part of the Gateway's Remote Access configuration, so a value you set from the Console, the CLI, or the API/SDK is stored once and applies the same way everywhere. The Gateway pushes the saved values to every running SSH bastion on that gateway, with no bastion restart required. Sessions that are already running keep their settings.
 
 > ℹ️ **Note:**
 >

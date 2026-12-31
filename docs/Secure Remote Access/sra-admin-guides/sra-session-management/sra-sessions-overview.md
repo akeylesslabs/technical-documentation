@@ -18,7 +18,7 @@ For CLI-driven monitoring and automation, use `list-sra-sessions` to query the s
 
 The Session Overview page displays detailed information for each session. The following key details are provided:
 
-* **Interface**: How the session was initiated. Options include Portal CLI, Portal Web, and CLI.
+* **Interface**: How the session was initiated. Options include Portal CLI, Portal Web, CLI, and Desktop App.
 * **User**: The username of the individual who initiated the session.
 * **Gateway**: The name of the gateway through which the session is managed.
 * **Target**: The target of the session.
