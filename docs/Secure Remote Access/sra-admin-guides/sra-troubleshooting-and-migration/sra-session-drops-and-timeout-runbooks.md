@@ -86,14 +86,14 @@ sra:
 
 ### Diagnostics
 
-1. Check the TTL of the item or dynamic secret used for the session. The Gateway default session TTL applies only when the item or secret has no TTL of its own.
+1. Check the TTL of the item or dynamic secret used for the session. The Gateway default session TTL applies when the session's secret does not return its own TTL, as dynamic secrets do.
 2. Review effective Gateway SRA config for default session TTL (`--default-session-ttl-minutes`).
 3. Compare session start/end timestamps to TTL policy.
 4. Confirm whether expiration behavior matches intended security policy.
 
 ### Resolution
 
-1. If the TTL is too short for operational use, update the item TTL, or the default session TTL for items without their own TTL.
+1. If the TTL is too short for operational use, update the dynamic secret TTL, or the default session TTL for secrets that do not return their own.
 2. Reconfirm timeout alignment across ingress, load balancer, and session policy.
 3. Communicate policy changes to operators and users.
 

@@ -75,7 +75,7 @@ Use these mappings from the legacy `akeyless-secure-remote-access` chart as a st
 | --- | --- |
 | `apiGatewayURL` | Not needed. SRA components use the Gateway internally |
 | `privilegedAccess.accessID` and `privilegedAccess.accessKey` | `globalConfig.gatewayAuth` |
-| Allowed Access IDs (`privilegedAccess.existingSecretNames.allowedIDs`) | `globalConfig.authorizedAccessIDs` |
+| Allowed Access IDs (`privilegedAccess.allowedAccessIDs` or `privilegedAccess.existingSecretNames.allowedIDs`) | `globalConfig.authorizedAccessIDs` |
 | `ztbConfig.env` and `sshConfig.env` | `sra.env` |
 | `sshConfig.config.CAPublicKey` | `sra.sshConfig.CAPublicKey` |
 | `usernameSubClaim`, `RDPusernameSubClaim`, `SSHusernameSubClaim` | `akeyless gateway update remote-access` with `--rdp-target-configuration` and `--ssh-target-configuration` |
