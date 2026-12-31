@@ -144,12 +144,6 @@ akeyless rotated-secret create aerospike \
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
 
-`--input-rule`: Deprecated, use `ai-connector add` instead. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors). Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Deprecated, use `ai-connector add` instead. Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Deprecated, use `ai-connector add --enable-agentic-runtime-authority` instead. Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
-
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
 `--password-policy-contains-capital-letters`: Require generated passwords to contain at least one uppercase letter (`A-Z`) (`true`/`false`)
@@ -500,12 +494,6 @@ akeyless rotated-secret create f5-big-ip \
 `--password-length`: Length of the generated password
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
-
-`--input-rule`: Deprecated, use `ai-connector add` instead. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors). Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Deprecated, use `ai-connector add` instead. Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Deprecated, use `ai-connector add --enable-agentic-runtime-authority` instead. Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
@@ -1548,12 +1536,6 @@ akeyless rotated-secret create aerospike \
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
 
-`--input-rule`: Deprecated, use `ai-connector add` instead. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors). Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Deprecated, use `ai-connector add` instead. Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Deprecated, use `ai-connector add --enable-agentic-runtime-authority` instead. Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
-
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
 `--password-policy-contains-capital-letters`: Require generated passwords to contain at least one uppercase letter (`A-Z`) (`true`/`false`)
@@ -1902,12 +1884,6 @@ akeyless rotated-secret update f5-big-ip \
 `--password-length`: Length of the generated password
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
-
-`--input-rule`: Deprecated, use `ai-connector add` instead. See [CLI Reference - AI Connectors](https://docs.akeyless.io/docs/cli-reference-ai-connectors). Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Deprecated, use `ai-connector add` instead. Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Deprecated, use `ai-connector add --enable-agentic-runtime-authority` instead. Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 

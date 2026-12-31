@@ -12,7 +12,7 @@ next:
 ---
 This section outlines the CLI commands relevant to [AI Connectors](https://docs.akeyless.io/docs/ai-connectors).
 
-The `ai-connector` commands are the recommended way to manage AI Connectors and their [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) settings. The Agentic Runtime Authority flags of `update-item`, the `--ai-connector-only` flag of `list-items`, and the deprecated Agentic Runtime Authority flags of the secret create and update commands still work, but use the `ai-connector` commands instead.
+The `ai-connector` commands are the recommended way to manage AI Connectors and their [Agentic Runtime Authority](https://docs.akeyless.io/docs/agentic-runtime-authority) settings. The Agentic Runtime Authority flags of `update-item` and the `--ai-connector-only` flag of `list-items` still work, but use the `ai-connector` commands instead.
 
 An AI Connector can be a Static Secret, a Rotated Secret, a Dynamic Secret, or an SSH Certificate Issuer. Items in a personal folder can't be AI Connectors. A Remote MCP secret that you create with `create-mcp-secret` is an AI Connector from the start.
 
@@ -39,8 +39,6 @@ akeyless ai-connector add \
 `-n, --name`: **Required**, Name of the item to add as an AI Connector
 
 `--enable-agentic-runtime-authority`: Turns Agentic Runtime Authority rule enforcement on or off for this AI Connector \[`true`/`false`]. When `false`, the custom input and output rules aren't enforced
-
-`--ara-enabled`: Same as `--enable-agentic-runtime-authority`, kept for existing scripts. Use `--enable-agentic-runtime-authority` instead
 
 `--enable-ai-quorum`: Turns AI Quorum checks on or off for this AI Connector \[`true`/`false`]. Quorum models are consulted in addition to the Default model before a risky action is allowed. AI Quorum runs only when it's also turned on for the account with `update-account-settings --enable-ai-quorum true`
 
