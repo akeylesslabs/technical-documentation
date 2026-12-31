@@ -33,8 +33,9 @@ Confirm the following first:
 
 1. You are using the unified Gateway control API endpoint (`:8000`).
 2. The SSH Certificate Issuer you plan to set as default is SRA-enabled.
-3. Dispatcher and proxy URLs match your active Zero Trust Web Access (ZTWA) topology.
+3. The Secure Web Access and Secure Web Proxy URLs match your active web access topology.
 4. Desktop clients in your environment are expected to use fallback defaults.
+5. Your identity has the `sra_config` (Remote Access Configuration) [Gateway access permission](https://docs.akeyless.io/docs/gateway-access-permissions-reference).
 
 If target items already define full desktop connection fields, those item-level values can still take precedence in user flows.
 
@@ -45,6 +46,8 @@ Desktop-app configuration uses these API endpoints:
 * GET `https://<gateway-url>:8000/config/sra/desktop_app`
 * PUT `https://<gateway-url>:8000/config/sra/desktop_app`
 
+Both requests require an `Authorization: Bearer <TOKEN>` header.
+
 For API request and response structure, see [Update Gateway Remote Access Desktop App](https://docs.akeyless.io/reference/gatewayupdateremoteaccessdesktopapp).
 
 ## Recommended Configuration Flow
@@ -53,27 +56,30 @@ Use this sequence for rollout:
 
 1. Read current desktop defaults from Gateway.
 2. Decide and validate the default SSH Certificate Issuer.
-3. Set dispatcher and proxy URLs used by desktop web-access workflows.
-4. Update desktop-app defaults through the `PUT` endpoint.
+3. Set the Secure Web Access and Secure Web Proxy URLs used by desktop web-access workflows.
+4. Update desktop-app defaults with the CLI or the Console.
 5. Validate from at least one Windows client and one macOS client in your environment.
 
 ### Example Workflow
 
 ```shell
-# 1) Read existing desktop defaults
-curl -X GET "https://<gateway-url>:8000/config/sra/desktop_app"
+GW=https://<gateway-url>:8000
+
+# 1) Read the existing Remote Access settings, including the desktop defaults
+akeyless gateway get remote-access -u $GW --json
 
 # 2) Update desktop defaults
-curl -X PUT "https://<gateway-url>:8000/config/sra/desktop_app" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "sshCertIssuer": "<ssh-cert-issuer-name>",
-    "secureWebAccessUrl": "https://<dispatcher-host>:9000",
-    "secureWebProxyUrl": "https://<dispatcher-host>:19414"
-  }'
+akeyless gateway update remote-access-desktop-app -u $GW \
+  --desktop-app-ssh-cert-issuer <SSH_CERT_ISSUER_NAME> \
+  --desktop-app-secure-web-access-url https://<web-access-host>/sra/web-client \
+  --desktop-app-secure-web-proxy http://<web-proxy-host>:19414
 ```
 
-Adjust field names and payload shape to match the current API reference for your deployed version.
+> ❗ **Important:**
+>
+> Each update replaces all the desktop-app defaults. Pass every value that you want to keep, including values that are not changing.
+
+In the Console, the same values are on the desktop application settings screen under the Gateway's Remote Access settings: **SSH Cert Issuer**, **Secure Web Access URL**, and **Secure Web proxy**.
 
 ## Practical Usage Pattern
 

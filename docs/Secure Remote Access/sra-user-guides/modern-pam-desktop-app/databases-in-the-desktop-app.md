@@ -38,7 +38,7 @@ Desktop and command-line clients work with **dynamic secret** items only. Rotate
 
 ## What the user sees
 
-The client opens already connected and signed in. It shows the server as `127.0.0.1`, because it connects through a local tunnel on the user's computer. The session ends when the client disconnects, or on **Disconnect**.
+The client opens already connected and signed in, except SQL Server Management Studio (see below). It shows the server as `127.0.0.1`, because it connects through a local tunnel on the user's computer. The session ends when the client disconnects, or on **Disconnect**.
 
 Command-line clients open in a terminal window, signed in the same way.
 
@@ -62,7 +62,7 @@ Set these up once per database. See [Desktop App Admin Setup](doc:desktop-app-ad
 
 ### SQL Server helper procedure
 
-SQL Server desktop and command-line clients need the helper procedure `master.dbo.akeyless_set_session_password`, installed once per server. It lets each Akeyless session login set its own session password, and nothing else.
+SQL Server desktop and command-line clients need the helper procedure `master.dbo.akeyless_set_session_password`, installed once per server. It lets each Akeyless session login set its own session password, and nothing else. The procedure accepts only logins whose names start with `tmp_`, as default dynamic secret usernames do. If you set a custom username template, keep that prefix.
 
 Run this as a sysadmin:
 
