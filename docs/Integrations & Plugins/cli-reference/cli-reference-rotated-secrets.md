@@ -102,9 +102,6 @@ akeyless rotated-secret create aerospike \
 --rotation-event-in <Days Before Rotation Notification> \
 --password-length <Generated Password Length> \
 --max-versions <Maximum Number of Versions> \
---input-rule "name=<Rule Name>,rule=<Rule Definition>" \
---output-rule "name=<Rule Name>,rule=<Rule Definition>" \
---ara-enabled <true|false> \
 --item-custom-fields <FieldName=Value> \
 --password-policy-contains-capital-letters <true|false> \
 --password-policy-contains-lower-letters <true|false> \
@@ -146,12 +143,6 @@ akeyless rotated-secret create aerospike \
 `--password-length`: Length of the generated password
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
@@ -503,12 +494,6 @@ akeyless rotated-secret create f5-big-ip \
 `--password-length`: Length of the generated password
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
@@ -1507,9 +1492,6 @@ akeyless rotated-secret create aerospike \
 --rotation-event-in <Days Before Rotation Notification> \
 --password-length <Generated Password Length> \
 --max-versions <Maximum Number of Versions> \
---input-rule "name=<Rule Name>,rule=<Rule Definition>" \
---output-rule "name=<Rule Name>,rule=<Rule Definition>" \
---ara-enabled <true|false> \
 --item-custom-fields <FieldName=Value> \
 --password-policy-contains-capital-letters <true|false> \
 --password-policy-contains-lower-letters <true|false> \
@@ -1553,12 +1535,6 @@ akeyless rotated-secret create aerospike \
 `--password-length`: Length of the generated password
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
@@ -1908,12 +1884,6 @@ akeyless rotated-secret update f5-big-ip \
 `--password-length`: Length of the generated password
 
 `--max-versions`: Maximum number of versions to retain, limited by account settings
-
-`--input-rule`: Agentic input rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--output-rule`: Agentic output rule in `name=...,rule=...` format. To specify multiple rules, repeat the flag
-
-`--ara-enabled`: Enable Agentic Runtime Authority (ARA) rule enforcement (`true`/`false`). When set to `false`, custom input and output rules are not enforced
 
 `--item-custom-fields`: Additional custom fields to associate with the item. To specify multiple fields, repeat the flag (for example: `--item-custom-fields fieldName1=value1`)
 
