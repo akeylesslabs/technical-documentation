@@ -30,6 +30,8 @@ Your app's config holds references to secrets instead of the secret values. When
 
 Repository: [akeyless-dotnet-integration](https://github.com/akeyless-community/akeyless-dotnet-integration)
 
+> ⚠️ **Warning:** These steps are for version 2.0.0 or later. Earlier versions let any process on the server read every secret the agent can read. If you use one, see [Upgrade to 2.0.0](#upgrade-to-200).
+
 ### Requirements
 
 * An Akeyless Gateway that the IIS machine can reach.
@@ -44,74 +46,91 @@ Create the secrets your app needs, for example `/prod/myapp/api-key` and `/prod/
 
 ### Step 2: Publish and install the agent
 
-The agent is a Windows service that runs on the IIS machine. It signs in to the Gateway on behalf of your apps, so app pools do not need credentials.
+The agent is a Windows service that runs on the IIS machine. It signs in to the Gateway on behalf of your apps, so app pools do not need credentials. Each app pool can read only the secrets you allow for its Windows account.
 
 1. Publish the agent:
 
-```powershell
-git clone https://github.com/akeyless-community/akeyless-dotnet-integration.git
-cd akeyless-dotnet-integration
-dotnet publish src/Akeyless.IIS.Agent/Akeyless.IIS.Agent.csproj -c Release -o "C:\Program Files\Akeyless\IIS-Agent"
-```
+   ```powershell
+   git clone https://github.com/akeyless-community/akeyless-dotnet-integration.git
+   cd akeyless-dotnet-integration
+   dotnet publish src/Akeyless.IIS.Agent/Akeyless.IIS.Agent.csproj -c Release -o "C:\Program Files\Akeyless\IIS-Agent"
+   ```
 
-2. Create `appsettings.json` next to the agent executable. `AccessType` sets how the agent signs in to the Gateway. This example uses an API key; for the other types, see [Agent authentication types](#agent-authentication-types).
+2. Edit `appsettings.json` next to the agent executable. `Clients` lists which secrets each app pool can read; replace `MyAppPool` with the name of your app pool. `AccessType` sets how the agent signs in to the Gateway. This example uses an API key; for the other types, see [Agent authentication types](#agent-authentication-types).
 
-```json
-{
-  "AkeylessAgent": {
-    "GatewayUrl": "https://api.akeyless.io",
-    "AccessType": "access_key",
-    "AccessId": "<your-access-id>",
-    "AccessKey": "<your-access-key>",
-    "ListenUrl": "http://127.0.0.1:17890"
-  }
-}
-```
+   ```json
+   {
+     "AkeylessAgent": {
+       "GatewayUrl": "https://api.akeyless.io",
+       "AccessType": "access_key",
+       "AccessId": "<your-access-id>",
+       "AccessKey": "<your-access-key>",
+       "ListenUrl": "http://127.0.0.1:17890",
+       "Clients": [
+         {
+           "Account": "IIS APPPOOL\\MyAppPool",
+           "AllowedPaths": ["/prod/myapp/*"]
+         }
+       ]
+     }
+   }
+   ```
 
-| Setting      | Description                                                                                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GatewayUrl` | The address of your Akeyless Gateway.                                                                                                                                  |
-| `AccessType` | How the agent signs in to the Gateway: `access_key`, `aws_iam`, `azure_ad`, `gcp`, `cert`, or `universal_identity`. Default: `access_key`.                             |
-| `AccessId`   | The Access ID of the Auth Method the agent signs in with.                                                                                                              |
-| `AccessKey`  | The access key of the API key. Used with `access_key` only. Each other type has its own settings, listed in [Agent authentication types](#agent-authentication-types). |
-| `ListenUrl`  | Must be a loopback address. Default: `http://127.0.0.1:17890`.                                                                                                         |
+   | Setting      | Description                                                                                                                                                                                  |
+   | --- | --- |
+   | `GatewayUrl` | The address of your Akeyless Gateway.                                                                                                                                                        |
+   | `AccessType` | How the agent signs in to the Gateway: `access_key`, `aws_iam`, `azure_ad`, `gcp`, `cert`, or `universal_identity`. Default: `access_key`.                                                   |
+   | `AccessId`   | The Access ID of the Auth Method the agent signs in with.                                                                                                                                    |
+   | `AccessKey`  | The access key of the API key. Used with `access_key` only. Each other type has its own settings, listed in [Agent authentication types](#agent-authentication-types).                       |
+   | `Clients`    | Required. Which Windows accounts can read which secrets. If it is empty, every request is denied. See [Control which secrets each site can read](#control-which-secrets-each-site-can-read). |
+   | `PipeName`   | The Windows named pipe that serves secrets to your apps. Default: `akeyless-iis-agent`.                                                                                                      |
+   | `ListenUrl`  | The address for health checks only. Must be a loopback address. Default: `http://127.0.0.1:17890`.                                                                                           |
 
-To keep credentials out of files, set environment variables on the service instead, using a double underscore for nested settings: `AkeylessAgent__GatewayUrl`, `AkeylessAgent__AccessType`, `AkeylessAgent__AccessId`, `AkeylessAgent__AccessKey`.
+   By default, other accounts on the server can read this file. A site that reads `AccessKey` or `UidToken` from it can bypass `Clients`. In an elevated PowerShell window, restrict the file to LocalSystem and administrators:
+
+   ```powershell
+   icacls "C:\Program Files\Akeyless\IIS-Agent\appsettings.json" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+   ```
+
+   If the service runs under another account, also give that account read access. If the file held a credential while other accounts could read it, rotate the credential.
+
+   You can also set environment variables on the service, using a double underscore for nested settings, for example `AkeylessAgent__GatewayUrl`. Other accounts can read these from the registry by default, so do not use them for `AccessKey` or `UidToken`.
 
 3. In an elevated PowerShell window, create and start the service:
 
-```powershell
-sc.exe create AkeylessIISAgent binPath= "\"C:\Program Files\Akeyless\IIS-Agent\Akeyless.IIS.Agent.exe\""
-sc.exe start AkeylessIISAgent
-```
+   ```powershell
+   $bin = "C:\Program Files\Akeyless\IIS-Agent\Akeyless.IIS.Agent.exe"
+   New-Service -Name AkeylessIISAgent -DisplayName "Akeyless IIS Agent" -BinaryPathName "`"$bin`"" -StartupType Automatic
+   Start-Service AkeylessIISAgent
+   ```
 
 4. Check the agent. Open `http://127.0.0.1:17890/health/ready` on the server. A `200` response means the agent reached the Gateway and signed in. The response also shows the active `accessType`:
 
-```json
-{
-  "status": "healthy",
-  "role": "akeyless-iis-agent",
-  "accessType": "access_key",
-  "gateway": "reachable",
-  "detail": "Gateway authentication succeeded."
-}
-```
+   ```json
+   {
+     "status": "healthy",
+     "role": "akeyless-iis-agent",
+     "accessType": "access_key",
+     "gateway": "reachable",
+     "detail": "Gateway authentication succeeded."
+   }
+   ```
 
-A `503` response means the agent could not sign in. The `gateway` field shows why:
+   A `503` response means the agent could not sign in. The `gateway` field shows why:
 
-| `gateway` value        | Meaning                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| `unreachable`          | The agent could not reach the Gateway. Check `GatewayUrl` and the network path.                      |
-| `missing_credentials`  | A setting that the selected `AccessType` needs is not set.                                           |
-| `auth_failed`          | The Gateway refused the sign-in. Check the Access ID and the settings for the selected `AccessType`. |
-| `identity_unavailable` | The cloud metadata service gave no identity. Applies to `aws_iam`, `azure_ad`, and `gcp`.            |
+   | `gateway` value        | Meaning                                                                                              |
+   | --- | --- |
+   | `unreachable`          | The agent could not reach the Gateway. Check `GatewayUrl` and the network path.                      |
+   | `missing_credentials`  | A setting that the selected `AccessType` needs is not set.                                           |
+   | `auth_failed`          | The Gateway refused the sign-in. Check the Access ID and the settings for the selected `AccessType`. |
+   | `identity_unavailable` | The cloud metadata service gave no identity. Applies to `aws_iam`, `azure_ad`, and `gcp`.            |
 
 ### Step 3: Point the app pool to the agent
 
 For each app pool that runs an app using Akeyless secrets:
 
 1. In IIS Manager, open **Application Pools**, select the pool, and open **Advanced Settings**.
-2. Under **Environment Variables**, add `AKEYLESS_AGENT_URL` with the value `http://127.0.0.1:17890`.
+2. Under **Environment Variables**, add `AKEYLESS_AGENT_URL` with the value `pipe://akeyless-iis-agent`.
 3. Recycle the pool.
 
 Do not set `AKEYLESS_ACCESS_ID` or `AKEYLESS_ACCESS_KEY` on the pool when you use the agent. Application pools are set up the same way for every `AccessType`.
@@ -166,14 +185,72 @@ builder.Configuration.AddAkeylessResolvedSecrets();
 
 Read your settings as usual, with `ConfigurationManager` or `IConfiguration`. On .NET Framework, read values through `ConfigurationManager` or `Akeyless.Bootstrap.AppConfiguration`, because some keys are held in memory.
 
+### Control which secrets each site can read
+
+The agent identifies an app by the Windows account of its app pool and checks that account against `AkeylessAgent:Clients`. Everything that is not listed is denied.
+
+```json
+{
+  "AkeylessAgent": {
+    "Clients": [
+      {
+        "Account": "IIS APPPOOL\\SiteA",
+        "AllowedPaths": ["/prod/siteA/*", "/prod/shared/smtp"]
+      },
+      {
+        "Account": "IIS APPPOOL\\SiteB",
+        "AllowedPaths": ["/prod/siteB/*"]
+      }
+    ]
+  }
+}
+```
+
+* **`Account`:** `IIS APPPOOL\<pool name>` for an app pool that uses the default `ApplicationPoolIdentity`. For other pools, use the Windows user, group, or SID.
+* **`AllowedPaths`:** the exact path of a secret, or a folder that ends in `/*` to include everything below it. Paths are case-sensitive.
+* If a request includes one path that is not allowed, the agent denies the whole request.
+* After you change `Clients`, restart the service.
+
+Limits:
+
+* The agent cannot separate app pools that run under the same Windows account. Give each site its own app pool with `ApplicationPoolIdentity`.
+* Administrators of the server, the agent's service account, and any account that can read the agent's credentials can bypass the agent.
+* Give the agent's role in Akeyless read access only to the secrets its sites need.
+
+The agent records each allowed or denied read in the Windows **Application** event log, under the source `Akeyless IIS Agent`. Records include the account and the secret paths, never the secret values. If an app asks the agent to read a `web.config` file and is denied, the record shows the file and the number of denied paths instead. Look for the `akeyless://` references in that file.
+
+If the service runs under an account other than LocalSystem or `NT SERVICE\<name>`, add the SID of that account to the address on each app pool: `pipe://akeyless-iis-agent?owner=<service-account-sid>`. Without it, apps refuse to connect, because another process could be posing as the agent.
+
+### Upgrade to 2.0.0
+
+Version 2.0.0 does not serve secrets to apps built with an earlier version, so upgrade the agent and the apps together in a maintenance window. An app that restarts before both are upgraded cannot load its secrets.
+
+1. Add `Clients` to the agent's `appsettings.json`, and keep a copy of the file.
+2. Rebuild each app with the 2.0.0 library.
+3. Stop the service, publish the new agent to the same folder, restore your `appsettings.json`, restrict the file again as in [Step 2](#step-2-publish-and-install-the-agent), including access for a custom service account, and start the service.
+4. Deploy the apps, set `AKEYLESS_AGENT_URL` to `pipe://akeyless-iis-agent` on each app pool, and recycle the pools.
+5. Check the event log for denied reads.
+
+If untrusted code may have run on the server with an earlier version, rotate the secrets the agent could read.
+
+### Troubleshooting
+
+| Error in the app                                     | What to do                                                                                                                                   |
+| --- | --- |
+| `403`, "is not allowed to read"                      | Add the account and path from the message to `Clients`, then restart the service.                                                            |
+| `403`, "is not allowed to read every secret referenced by this file" | Add the account and every `akeyless://` path in that file to `Clients`, then restart the service. |
+| `403`, "served only over the agent's named pipe"     | Set `AKEYLESS_AGENT_URL` to `pipe://akeyless-iis-agent` and rebuild the app with the 2.0.0 library.                                          |
+| "The Akeyless agent is not listening on pipe"        | Check that the service is running, is version 2.0.0 or later, and uses the same `PipeName`.                                                  |
+| "which is not trusted to run the Akeyless agent"     | Check that the SID in the message is the agent's service account. If it is, add `?owner=<service-account-sid>` to `AKEYLESS_AGENT_URL`.       |
+
 ### Agent authentication types
 
 `AkeylessAgent:AccessType` in the agent's `appsettings.json`, or `AkeylessAgent__AccessType` as an environment variable on the service, selects how the agent signs in to the Gateway. If it is not set, the agent uses `access_key`, so existing configurations keep working. The Auth Method must already exist in Akeyless and be associated with a role that can read the secrets.
 
-All settings below go under `AkeylessAgent`.
+All settings below go under `AkeylessAgent`. The examples show only the sign-in settings; keep your `Clients` setting next to them.
 
 | `AccessType`           | Auth Method                                                                      | Required settings                                              | Optional settings                                |
-| ---------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
+| --- | --- | --- | --- |
 | `access_key` (default) | [API Key](https://docs.akeyless.io/docs/auth-with-api-key)                       | `AccessId`, `AccessKey`                                        |                                                  |
 | `aws_iam`              | [AWS IAM](https://docs.akeyless.io/docs/auth-with-aws)                           | `AccessId`                                                     |                                                  |
 | `azure_ad`             | [Azure AD](https://docs.akeyless.io/docs/auth-with-azure)                        | `AccessId`                                                     | `AzureObjectId` or `AzureClientId`, `AzureCloud` |
@@ -231,25 +308,25 @@ The agent rotates the token when it starts and then every `UidRotationMinutes`, 
 
 1. Create a folder that only the service can use, so other users cannot replace the token file. This example is for a service that runs as LocalSystem:
 
-```powershell
-New-Item -ItemType Directory -Force C:\ProgramData\Akeyless\IIS-Agent
-icacls C:\ProgramData\Akeyless\IIS-Agent /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
-```
+   ```powershell
+   New-Item -ItemType Directory -Force C:\ProgramData\Akeyless\IIS-Agent
+   icacls C:\ProgramData\Akeyless\IIS-Agent /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
+   ```
 
 2. Set the token and the file path:
 
-```json
-{
-  "AkeylessAgent": {
-    "GatewayUrl": "https://api.akeyless.io",
-    "AccessType": "universal_identity",
-    "UidToken": "<your-uid-token>",
-    "UidTokenFile": "C:\\ProgramData\\Akeyless\\IIS-Agent\\uid-token"
-  }
-}
-```
+   ```json
+   {
+     "AkeylessAgent": {
+       "GatewayUrl": "https://api.akeyless.io",
+       "AccessType": "universal_identity",
+       "UidToken": "<your-uid-token>",
+       "UidTokenFile": "C:\\ProgramData\\Akeyless\\IIS-Agent\\uid-token"
+     }
+   }
+   ```
 
-Keep in mind:
+Rotation and storage:
 
 * Set `UidRotationMinutes` well below the token TTL. If the agent is stopped for longer than the TTL, the token expires and you need a new one.
 * Give each server its own token, for example a child token. After a rotation the previous token stops working, so two agents cannot share one token.
@@ -262,7 +339,7 @@ Keep in mind:
 * **Cache time:** `AkeylessAgent:CacheTtlSeconds` sets how long the agent keeps a secret before it asks the Gateway again.
 * **Refresh (.NET Framework only):** set `AKEYLESS_CACHE_TTL_SECONDS` on the app pool to a number above 0 to fetch secrets again on that interval. Otherwise secrets load again when the app pool recycles. In .NET 8, secrets load once at startup.
 * **Secret paths without references:** set `AKEYLESS_SECRET_NAMES` to a list such as `/path/one;/path/two`.
-* **Config file discovery:** `AkeylessAgent:AllowedConfigurationRoots` lists the folders the agent may read `web.config` files from when it discovers references on its own.
+* **Config file discovery:** `AkeylessAgent:AllowedConfigurationRoots` lists the folders the agent may read `web.config` files from when it discovers references on its own. The app's account still needs access to every secret the file refers to.
 * **Direct mode:** leave out `AKEYLESS_AGENT_URL` and set `AKEYLESS_ACCESS_ID` and `AKEYLESS_ACCESS_KEY` on the app process. `AKEYLESS_GW_URL` defaults to `https://api.akeyless.io`. Direct mode supports an API key only; the other authentication types apply to the agent. This places credentials on every app, so the agent is recommended for production.
 * **No references:** if the config has no `akeyless://` references, the Gateway is not called.
 * **Logging:** do not write secret values, connection strings, or raw API error messages to logs.
