@@ -86,7 +86,15 @@ The agent is a Windows service that runs on the IIS machine. It signs in to the 
    | `PipeName`   | The Windows named pipe that serves secrets to your apps. Default: `akeyless-iis-agent`.                                                                                                      |
    | `ListenUrl`  | The address for health checks only. Must be a loopback address. Default: `http://127.0.0.1:17890`.                                                                                           |
 
-   To keep credentials out of files, set environment variables on the service instead, using a double underscore for nested settings: `AkeylessAgent__GatewayUrl`, `AkeylessAgent__AccessType`, `AkeylessAgent__AccessId`, `AkeylessAgent__AccessKey`.
+   By default, other accounts on the server can read this file. A site that reads `AccessKey` or `UidToken` from it can bypass `Clients`. In an elevated PowerShell window, restrict the file to LocalSystem and administrators:
+
+   ```powershell
+   icacls "C:\Program Files\Akeyless\IIS-Agent\appsettings.json" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+   ```
+
+   If the service runs under another account, also give that account read access. If the file held a credential while other accounts could read it, rotate the credential.
+
+   You can also set environment variables on the service, using a double underscore for nested settings, for example `AkeylessAgent__GatewayUrl`. Other accounts can read these from the registry by default, so do not use them for `AccessKey` or `UidToken`.
 
 3. In an elevated PowerShell window, create and start the service:
 
@@ -206,10 +214,10 @@ The agent identifies an app by the Windows account of its app pool and checks th
 Limits:
 
 * The agent cannot separate app pools that run under the same Windows account. Give each site its own app pool with `ApplicationPoolIdentity`.
-* An administrator of the server can bypass the agent.
+* Administrators of the server, the agent's service account, and any account that can read the agent's credentials can bypass the agent.
 * Give the agent's role in Akeyless read access only to the secrets its sites need.
 
-The agent records each allowed or denied read in the Windows **Application** event log, under the source `Akeyless IIS Agent`. Records include the account and the secret paths, never the secret values.
+The agent records each allowed or denied read in the Windows **Application** event log, under the source `Akeyless IIS Agent`. Records include the account and the secret paths, never the secret values. If an app asks the agent to read a `web.config` file and is denied, the record shows the file and the number of denied paths instead. Look for the `akeyless://` references in that file.
 
 If the service runs under an account other than LocalSystem or `NT SERVICE\<name>`, add the SID of that account to the address on each app pool: `pipe://akeyless-iis-agent?owner=<service-account-sid>`. Without it, apps refuse to connect, because another process could be posing as the agent.
 
@@ -219,7 +227,7 @@ Version 2.0.0 does not serve secrets to apps built with an earlier version, so u
 
 1. Add `Clients` to the agent's `appsettings.json`, and keep a copy of the file.
 2. Rebuild each app with the 2.0.0 library.
-3. Stop the service, publish the new agent to the same folder, restore your `appsettings.json`, and start the service.
+3. Stop the service, publish the new agent to the same folder, restore your `appsettings.json`, run the `icacls` command from [Step 2](#step-2-publish-and-install-the-agent) again, and start the service.
 4. Deploy the apps, set `AKEYLESS_AGENT_URL` to `pipe://akeyless-iis-agent` on each app pool, and recycle the pools.
 5. Check the event log for denied reads.
 
@@ -230,6 +238,7 @@ If untrusted code may have run on the server with an earlier version, rotate the
 | Error in the app                                     | What to do                                                                                                                                   |
 | --- | --- |
 | `403`, "is not allowed to read"                      | Add the account and path from the message to `Clients`, then restart the service.                                                            |
+| `403`, "is not allowed to read every secret referenced by this file" | Add the account and every `akeyless://` path in that file to `Clients`, then restart the service. |
 | `403`, "served only over the agent's named pipe"     | Set `AKEYLESS_AGENT_URL` to `pipe://akeyless-iis-agent` and rebuild the app with the 2.0.0 library.                                          |
 | "The Akeyless agent is not listening on pipe"        | Check that the service is running, is version 2.0.0 or later, and uses the same `PipeName`.                                                  |
 | "which is not trusted to run the Akeyless agent"     | Check that the SID in the message is the agent's service account. If it is, add `?owner=<service-account-sid>` to `AKEYLESS_AGENT_URL`.       |
