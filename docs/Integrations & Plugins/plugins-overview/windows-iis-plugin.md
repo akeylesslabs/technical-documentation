@@ -227,7 +227,7 @@ Version 2.0.0 does not serve secrets to apps built with an earlier version, so u
 
 1. Add `Clients` to the agent's `appsettings.json`, and keep a copy of the file.
 2. Rebuild each app with the 2.0.0 library.
-3. Stop the service, publish the new agent to the same folder, restore your `appsettings.json`, run the `icacls` command from [Step 2](#step-2-publish-and-install-the-agent) again, and start the service.
+3. Stop the service, publish the new agent to the same folder, restore your `appsettings.json`, restrict the file again as in [Step 2](#step-2-publish-and-install-the-agent), including access for a custom service account, and start the service.
 4. Deploy the apps, set `AKEYLESS_AGENT_URL` to `pipe://akeyless-iis-agent` on each app pool, and recycle the pools.
 5. Check the event log for denied reads.
 
