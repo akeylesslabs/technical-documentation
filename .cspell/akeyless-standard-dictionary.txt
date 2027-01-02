@@ -22,3 +22,4 @@ tolerations
 SCEP
 pathlen
 MLDSA
+DPAPI
